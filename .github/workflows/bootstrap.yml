@@ -1,0 +1,51 @@
+name: Bootstrap
+on:
+  push:
+    branches: [master]
+permissions:
+  contents: write
+  pages: write
+jobs:
+  bootstrap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Add OG image
+        run: |
+          set -e
+          if [ -f assets/og-image.b64 ]; then
+            base64 -d assets/og-image.b64 > assets/og-image.png
+            git rm assets/og-image.b64
+            git add assets/og-image.png
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --cached --quiet; then
+            git commit -m "Add Open Graph preview image"
+            git push
+          fi
+      - name: Enable GitHub Pages
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set +e
+          if gh api "repos/${GITHUB_REPOSITORY}/pages" >/dev/null 2>&1; then
+            echo "GitHub Pages already enabled"
+            exit 0
+          fi
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" \
+            -H "Accept: application/vnd.github+json" \
+            -f build_type=legacy \
+            -F source[branch]=master \
+            -F source[path]=/
+          status=$?
+          if [ $status -eq 0 ]; then
+            echo "GitHub Pages enabled on master /"
+            exit 0
+          fi
+          echo "POST failed with $status; trying without build_type"
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages" \
+            -H "Accept: application/vnd.github+json" \
+            --input - <<JSON
+          {"source":{"branch":"master","path":"/"}}
+          JSON
