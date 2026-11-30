@@ -27,6 +27,7 @@ INDEX = os.path.join(ROOT, 'index.html')
 
 ARTICLE_TITLE_RE = re.compile(r'Love\s+at\s+Second\s+Sight\s+Chapter\s+(\d+)\s*$', re.I)
 CHAPTER_NUM_RE = re.compile(r'\bChapter\s+(\d+)\b', re.I)
+ARTICLE_URL_RE = re.compile(r'https?://(?:www\.)?(?:x|twitter)\.com/i/article/(\d+)', re.I)
 
 
 def load():
@@ -79,6 +80,47 @@ def article_title(p):
     return ''
 
 
+def article_id_of(p):
+    art = p.get('article') or {}
+    if isinstance(art, dict):
+        for key in ('rest_id', 'id'):
+            v = art.get(key)
+            if v and str(v).isdigit():
+                return str(v)
+    ents = (p.get('entities') or {}).get('urls') or []
+    for u in ents:
+        m = ARTICLE_URL_RE.search(u.get('expanded_url') or u.get('unwound_url') or u.get('url') or '')
+        if m:
+            return m.group(1)
+    m = ARTICLE_URL_RE.search(full_text(p) or '')
+    return m.group(1) if m else None
+
+
+def media_by_key(obj):
+    inc = (obj or {}).get('includes') or {}
+    out = {}
+    for m in inc.get('media') or []:
+        k = m.get('media_key')
+        if k:
+            out[k] = m
+    return out
+
+
+def cover_url_of(p, media_map=None):
+    art = p.get('article') or {}
+    if not isinstance(art, dict):
+        return None
+    cover = art.get('cover_media')
+    if isinstance(cover, dict):
+        info = cover.get('media_info') or {}
+        u = info.get('original_img_url') or cover.get('url')
+        if u:
+            return u
+    if isinstance(cover, str) and media_map and cover in media_map:
+        return media_map[cover].get('url')
+    return None
+
+
 def chapter_number(p):
     m = ARTICLE_TITLE_RE.search(article_title(p).strip())
     if m:
@@ -123,8 +165,10 @@ def ingest(d, files):
     seen = known | set(d.get('excluded', {})) | set(d.get('skipped', {}))
     added, skipped = [], []
     newest = int(d.get('newest_post_id') or 0)
+    media_maps = {}
     for f in files:
         for obj in parse_resp(f):
+            media_maps[id(obj)] = media_by_key(obj)
             for p in obj.get('data', []) if isinstance(obj.get('data'), list) else []:
                 pid = p['id']
                 if p.get('author_id') and p['author_id'] != author_id:
@@ -135,10 +179,13 @@ def ingest(d, files):
                 seen.add(pid)
                 d.setdefault('posts_cache', {})[pid] = {
                     'created_at': p.get('created_at'), 'text': clean(full_text(p)),
-                    'article_title': article_title(p) or None}
+                    'article_title': article_title(p) or None,
+                    'article_id': article_id_of(p)}
                 ok, why, n = looks_like_chapter(p, author_id, known)
                 if ok and n is not None:
                     t = clean(full_text(p))
+                    aid = article_id_of(p)
+                    cover = cover_url_of(p, media_maps.get(id(obj)))
                     entry = {
                         'arc': default_arc(n), 'chapter': n, 'post_ids': [pid],
                         'date': (p.get('created_at') or '')[:10],
@@ -146,6 +193,11 @@ def ingest(d, files):
                         'summary': t.replace('\n', ' ')[:140],
                         'text': t, 'article_title': article_title(p),
                         'needs_review': True}
+                    if aid:
+                        entry['article_id'] = aid
+                        entry['article_url'] = 'https://x.com/i/article/%s' % aid
+                    if cover:
+                        entry['cover_url'] = cover
                     insert_chapter(d, entry)
                     known.add(pid)
                     added.append((pid, 'Chapter %d' % n, t[:90].replace('\n', ' ')))
@@ -235,15 +287,26 @@ def build(d):
             sec.append('<article class="short" id="c%d">' % num)
             sec.append('<h3><span class="n">%s</span> %s</h3>' % (esc(str(num)), esc(s['title'])))
             sec.append('<p class="sum">%s</p>' % esc(s['summary']))
-            for pid in s['post_ids']:
-                url = 'https://twitter.com/%s/status/%s' % (handle, pid)
-                txt = s['text'] if pid == s['post_ids'][0] else d.get('posts_cache', {}).get(pid, {}).get('text', '')
-                paras = '<br>'.join(esc(x) for x in txt.split('\n'))
-                sec.append('<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-dnt="true" data-conversation="none">'
-                           '<p lang="en" dir="ltr">%s</p>&mdash; %s (@%s) <a href="%s">%s</a></blockquote></div>'
-                           % (paras, esc(name), esc(handle), url, esc(s.get('date', ''))))
-            sec.append('<p class="orig"><a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a> · '
-                       '<a href="#c%d">#%s</a> · <a href="#top">top</a></p>' % (esc(handle), s['post_ids'][0], num, num))
+            aid = s.get('article_id')
+            article_url = s.get('article_url') or (('https://x.com/i/article/%s' % aid) if aid else None)
+            cover = s.get('cover_url')
+            atitle = s.get('article_title') or ('Love at Second Sight Chapter %s' % num)
+            if article_url:
+                card = ['<a class="article-card" href="%s" target="_blank" rel="noopener">' % esc(article_url)]
+                if cover:
+                    card.append('<img src="%s" alt="" width="1672" height="669">' % esc(cover))
+                card.append('<span class="atitle">%s</span>' % esc(atitle))
+                card.append('<span class="read">Read the article on X</span></a>')
+                sec.append(''.join(card))
+            else:
+                sec.append('<p class="sum">No article id stored for this chapter yet.</p>')
+            links = []
+            if article_url:
+                links.append('<a href="%s" target="_blank" rel="noopener">Open article on X</a>' % esc(article_url))
+            links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>' % (esc(handle), s['post_ids'][0]))
+            links.append('<a href="#c%d">#%s</a>' % (num, num))
+            links.append('<a href="#top">top</a>')
+            sec.append('<p class="orig">%s</p>' % ' · '.join(links))
             sec.append('</article>')
         sec.append('</section>')
         body.append('\n'.join(sec))
@@ -268,13 +331,13 @@ TEMPLATE = u'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{series} by @{handle}</title>
-<meta name="description" content="An unofficial reading list of @{handle}'s {series} chapters on X, in story order, shown as the original X posts.">
+<meta name="description" content="An unofficial reading list of @{handle}'s {series} chapters on X, in story order. Each chapter opens the official X Article.">
 <link rel="canonical" href="{pages}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{series} reader">
 <meta property="og:url" content="{pages}">
 <meta property="og:title" content="{series} by @{handle}">
-<meta property="og:description" content="{count} chapters of {series} by @{handle}, in story order, shown as the original X posts.">
+<meta property="og:description" content="{count} chapters of {series} by @{handle}, in story order. Each chapter opens the official X Article.">
 <meta property="og:image" content="{pages}assets/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -283,10 +346,9 @@ TEMPLATE = u'''<!doctype html>
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:creator" content="@{handle}">
 <meta name="twitter:title" content="{series} by @{handle}">
-<meta name="twitter:description" content="{count} chapters of {series} by @{handle}, in story order, shown as the original X posts.">
+<meta name="twitter:description" content="{count} chapters of {series} by @{handle}, in story order. Each chapter opens the official X Article.">
 <meta name="twitter:image" content="{pages}assets/og-image.png">
 <meta name="twitter:image:alt" content="{series} by @{handle}, in story order">
-<meta name="twitter:widgets:theme" content="dark">
 <style>
 {css}
 </style>
@@ -295,66 +357,22 @@ TEMPLATE = u'''<!doctype html>
 <header class="hero">
   <p class="kicker">Stories by <a href="{prof}" target="_blank" rel="noopener">@{handle}</a> on X</p>
   <h1>{series}</h1>
-  <p class="credit">All {count} chapters were written and posted by <a href="{prof}" target="_blank" rel="noopener"><b>{name} (@{handle})</b></a>. Each one below is the original X post, embedded, so views, likes and reposts go to the author. <a href="{prof}" target="_blank" rel="noopener">Follow @{handle} on X</a>. There is also a <a href="{master}" target="_blank" rel="noopener">master chapter list</a> on that account.</p>
+  <p class="credit">All {count} chapters were written and posted by <a href="{prof}" target="_blank" rel="noopener"><b>{name} (@{handle})</b></a> as X Articles. X does not offer an official Article embed and does not allow the article pages to be framed, so each chapter here opens the official article on X. <a href="{prof}" target="_blank" rel="noopener">Follow @{handle} on X</a>. There is also a <a href="{master}" target="_blank" rel="noopener">master chapter list</a> on that account.</p>
   <nav class="jump">
   {toc}
   </nav>
-  <p class="meta">In story order, as official X embeds. Last checked {updated}.</p>
+  <p class="meta">In story order. Covers load from X; the stories themselves are read on X. Last checked {updated}.</p>
 </header>
 <main>
 {body}
 </main>
 <footer class="foot">
-  This is an unofficial fan reading list. Every story and image belongs to <a href="{prof}" target="_blank" rel="noopener">@{handle}</a>. Nothing is copied here except a text fallback of the post caption. The chapters are embedded straight from X, so please like and repost them there.
+  This is an unofficial fan reading list. Every story and image belongs to <a href="{prof}" target="_blank" rel="noopener">@{handle}</a>. The chapter text is not copied here. Please read, like and repost the articles on X.
   If you're the author and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
 </footer>
-<script>
-/* ES5 only (X in-app browser safe). Embeds are activated lazily, a few screens ahead. */
-(function () {{
-  var pending = [];
-  var started = false;
-  function all() {{ return document.querySelectorAll('blockquote.tw-pending'); }}
-  function activate(bq) {{
-    if (bq.className.indexOf('tw-pending') === -1) return;
-    bq.className = 'twitter-tweet';
-    if (window.twttr && window.twttr.widgets && window.twttr.widgets.load) {{
-      window.twttr.widgets.load(bq.parentNode);
-    }} else {{
-      pending.push(bq);
-    }}
-  }}
-  function flush() {{
-    if (!(window.twttr && window.twttr.widgets && window.twttr.widgets.load)) return;
-    for (var i = 0; i < pending.length; i++) window.twttr.widgets.load(pending[i].parentNode);
-    pending = [];
-  }}
-  window.twttr = (function (d, s, id) {{
-    var js, fjs = d.getElementsByTagName(s)[0], t = window.twttr || {{}};
-    if (d.getElementById(id)) return t;
-    js = d.createElement(s); js.id = id; js.async = true; js.charset = 'utf-8';
-    js.src = 'https://platform.twitter.com/widgets.js';
-    fjs.parentNode.insertBefore(js, fjs);
-    t._e = []; t.ready = function (f) {{ t._e.push(f); }};
-    return t;
-  }}(document, 'script', 'twitter-wjs'));
-  window.twttr.ready(function () {{ flush(); }});
-  var list = all();
-  if ('IntersectionObserver' in window) {{
-    var io = new IntersectionObserver(function (entries) {{
-      for (var i = 0; i < entries.length; i++) {{
-        if (entries[i].isIntersecting) {{ io.unobserve(entries[i].target); activate(entries[i].target); }}
-      }}
-    }}, {{ rootMargin: '2500px 0px' }});
-    for (var i = 0; i < list.length; i++) io.observe(list[i]);
-  }} else {{
-    for (var j = 0; j < list.length; j++) activate(list[j]);
-  }}
-}}());
-</script>
 </body>
 </html>
 '''
-
 
 def main():
     ap = argparse.ArgumentParser()
@@ -394,8 +412,16 @@ def main():
         if not c:
             sys.exit('no cached text for %s; ingest a response containing it first' % a.include)
         d.get('excluded', {}).pop(a.include, None); d.get('skipped', {}).pop(a.include, None)
-        d['chapters'].append({'arc': a.arc or 'new', 'post_ids': [a.include], 'date': (c.get('created_at') or '')[:10],
-                            'title': a.title or c['text'][:60], 'summary': a.summary or c['text'][:140], 'text': c['text']})
+        entry={'arc': a.arc or 'new', 'post_ids': [a.include], 'date': (c.get('created_at') or '')[:10],
+                            'title': a.title or c['text'][:60], 'summary': a.summary or c['text'][:140], 'text': c['text']}
+        if c.get('article_id'):
+            entry['article_id']=c['article_id']
+            entry['article_url']=c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+        if c.get('article_title'):
+            entry['article_title']=c['article_title']
+        if c.get('cover_url'):
+            entry['cover_url']=c['cover_url']
+        d['chapters'].append(entry)
         if a.after:
             move(d, a.include, a.after, a.arc)
     if a.updated:
