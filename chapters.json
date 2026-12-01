@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Karla's Malfoid Shorts, and Aurondarklord's Malfoid Fics. Each series has its own page, and each author is credited there. The stories are read on X. This page does not copy them."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Karla's Malfoid Shorts, and Aurondarklord's Malfoid Fics. Each series has its own page, and each author is credited there. Love at Second Sight, Karla's Malfoid Shorts, and Aurondarklord's Malfoid Fics are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, with a link to each original post."
  },
  "updated": "2026-12-01",
  "series": [
@@ -11,7 +11,8 @@
    "id": "love-at-second-sight",
    "title": "Love at Second Sight",
    "kind": "article",
-   "blurb": "Posted as X Articles.",
+   "blurb": "Posted as X Articles. Each chapter here uses the official title and cover, and opens the article on X. X does not offer an official Article embed, and the article pages cannot be framed.",
+   "page_credit": "Posted as X Articles.",
    "author": {
     "username": "Veydrick",
     "id": "2110169099573559296",
@@ -269,8 +270,11 @@
   {
    "id": "letters-to-my-cousin",
    "title": "Letters to My Cousin",
-   "kind": "embed",
-   "blurb": "Long-form posts on X.",
+   "kind": "extracted",
+   "ingest": "letter",
+   "blurb": "The letters as posted on X, with the author's permission: each part's text and pictures are shown here, with a link to the original post. Part 4.5 sits between Part 4 and Part 5.",
+   "media_dir": "letters-to-my-cousin/media",
+   "permission_url": "https://x.com/jardiniernormie/status/2127773107641557318",
    "author": {
     "username": "jardiniernormie",
     "id": "1267576165025398785",
@@ -424,6 +428,17 @@
      "date": "2026-12-01",
      "title": "Part 13",
      "summary": "Posted 2026-12-01."
+    },
+    {
+     "arc": "parts",
+     "part": "14",
+     "post_ids": [
+      "2127774905923977518"
+     ],
+     "date": "2026-12-01",
+     "title": "Part 14",
+     "summary": "Posted 2026-12-01.",
+     "needs_review": true
     }
    ],
    "excluded": {},
@@ -432,10 +447,12 @@
     "2125282634523939303": "Part 10 draft (superseded edit)",
     "2125288047545921891": "Part 10 draft (superseded edit)",
     "2125289061552210107": "Part 10 draft (superseded edit)",
-    "2124903128105435517": "Part 5 draft (superseded edit)"
+    "2124903128105435517": "Part 5 draft (superseded edit)",
+    "2124882989519655118": "Part 4.5 draft (superseded edit; first version had no heading)",
+    "2127763623829213474": "Part 14 draft (superseded edit)"
    },
    "posts_cache": {},
-   "newest_post_id": "2127747316698304932"
+   "newest_post_id": "2127774905923977518"
   },
   {
    "id": "karlas-malfoid-shorts",
@@ -1402,7 +1419,7 @@
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
-    "Unforgivable Curses",
+    "Unforgivable Curses: What it means to \"mean it\".",
     "The Purge of Tatooine"
    ],
    "arcs": [

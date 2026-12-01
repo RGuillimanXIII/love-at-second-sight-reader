@@ -41,3 +41,8 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
 .series-index h2 a:hover{color:var(--accent)}
 .series-index .byline{margin:.15rem 0 .35rem}
 .series-index .go{display:inline-block;margin-top:.35rem}
+/* extracted letters */
+.letter{white-space:pre-wrap;overflow-wrap:break-word;font-family:Georgia,"Palatino Linotype",Palatino,serif;font-size:1.05rem;line-height:1.6;margin:.2rem 0 .9rem}
+.letter-media{margin:.4rem 0 .8rem}
+.letter-media img,.letter-media video{display:block;max-width:100%;height:auto;border-radius:10px;background:#1a1216}
+.letter-media a{display:block}
