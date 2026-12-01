@@ -2,13 +2,20 @@
 """Malfoid story reader: maintain chapters.json and regenerate index.html.
 
 chapters.json holds one entry per series. Love at Second Sight chapters are
-X Article cards. Letters to My Cousin parts and Karla's Malfoid Shorts are
-official X post embeds. Article bodies, letter bodies, and short post bodies
-are never stored.
+X Article cards. Karla's Malfoid Shorts are official X post embeds. Letters
+to My Cousin is the one extracted series: the letter text and media live in
+letters-to-my-cousin/letters.json, and the page shows them with a link to
+the original post. Article bodies and short post bodies are never stored.
+No other series, including any future one, may store a post body.
 
 Usage:
   python3 scripts/update.py --build
       Regenerate index.html and each series page from chapters.json (no network).
+  python3 scripts/update.py --fetch-media
+      Download missing media for the extracted series into its media directory,
+      record bytes and sha256, then rebuild. This is the only network step.
+  python3 scripts/update.py --self-test
+      Check the no-body safeguard and the Letters rendering. Writes nothing.
   python3 scripts/update.py RESP.json [RESP2.json ...]
       Ingest raw X API v2 responses (search results; the MCP wrapper text
       around the JSON is fine). Posts are routed by author id.
@@ -18,6 +25,9 @@ Usage:
       (any case, hyphen or en/em dash or colon, flexible spacing, decimals
       such as 4.5) are added in part order with needs_review=true, using the
       latest edit id. A bare "Part N" is not a part. Quote posts are kept.
+      For the extracted series, the letter text and media are written to the
+      sidecar (note_tweet when present, otherwise text). A later edit replaces
+      that part's text and media. The quoted post is not stored as a letter.
       @KarlaBoban97 original posts that mention Malfoid and have an image are
       added to the "new" arc with needs_review=true. Quote posts and other
       replies are skipped. The stored caption is a short title and summary.
@@ -56,29 +66,72 @@ def load():
         return json.load(f)
 
 
+# These series stay cards or embeds. A letter body must never land on them,
+# even if a future edit flips their kind or adds a sidecar.
+PROTECTED_SERIES = ('love-at-second-sight', 'karlas-malfoid-shorts')
+
+
 def save(d):
-    for series in d.get('series', []):
-        assert_no_body(series)
+    assert_series_bodies(d)
     with open(DATA, 'w', encoding='utf-8') as f:
         json.dump(d, f, ensure_ascii=False, indent=1)
         f.write('\n')
 
 
+def assert_series_bodies(d):
+    ids = [s.get('id') for s in d.get('series', [])]
+    for sid in PROTECTED_SERIES:
+        if sid not in ids:
+            sys.exit('missing protected series %s' % sid)
+    for series in d.get('series', []):
+        assert_no_body(series)
+        if series.get('id') in PROTECTED_SERIES:
+            if series.get('kind') == 'extracted':
+                sys.exit('refusing to extract letter bodies for %s' % series['id'])
+            path = os.path.join(ROOT, series_dir(series), 'letters.json')
+            if os.path.exists(path):
+                sys.exit('refusing a letter sidecar for %s' % series['id'])
+
+
 def assert_no_body(series):
-    """Embeds are read on X. Refuse to write a post body into the JSON."""
-    if series.get('kind') != 'embed':
+    """Refuse a copied post body.
+
+    Letters to My Cousin (kind "extracted") may keep the letter in its sidecar
+    only. The chapter row stays a caption. Every other series is caption-sized,
+    and an embed series cannot carry a text field at all.
+    """
+    sid = series.get('id')
+    kind = series.get('kind')
+    if kind == 'extracted':
+        if sid in PROTECTED_SERIES:
+            sys.exit('refusing to extract letter bodies for %s' % sid)
+        for ch in series.get('chapters', []):
+            if ch.get('text'):
+                sys.exit('refusing to store a letter body on a chapter row of %s; it belongs in the sidecar' % sid)
+        limit_captions(series, ('summary', 'title', 'caption'))
         return
-    for ch in series.get('chapters', []):
-        if ch.get('text'):
-            sys.exit('refusing to store a post body on %s' % series.get('id'))
+    if kind == 'embed':
+        for ch in series.get('chapters', []):
+            if ch.get('text'):
+                sys.exit('refusing to store a post body on %s' % sid)
+        for c in (series.get('posts_cache') or {}).values():
+            if c.get('text'):
+                sys.exit('refusing to store a post body on %s' % sid)
+    limit_captions(series, ('text', 'summary', 'title', 'caption'))
+
+
+def limit_captions(series, keys):
     checked = list(series.get('chapters', []))
     for c in (series.get('posts_cache') or {}).values():
         checked.append(c)
     for obj in checked:
-        for key in ('text', 'summary', 'title', 'caption'):
+        for key in keys:
             val = obj.get(key) or ''
+            if not isinstance(val, str):
+                continue
             if len(val) > CAPTION_LIMIT:
-                sys.exit('refusing to store a post body in %s (%d chars)' % (key, len(val)))
+                sys.exit('refusing to store a post body in %s (%d chars) on %s' % (
+                    key, len(val), series.get('id')))
 
 
 def parse_resp(path):
@@ -226,6 +279,350 @@ def letter_heading(p):
         return None, None
     caption = re.sub(r'\s+', ' ', m.group(0)).strip()
     return m.group(1), caption
+
+
+STATUS_RE = re.compile(r'/(?:status|statuses)/\d+')
+TCO_TAIL_RE = re.compile(r'\s*(https://t\.co/\w+)\s*$')
+LETTER_CSS_MARK = '/* extracted letters */\n'
+
+
+def entities_of(p):
+    ents = (p.get('entities') or {}).get('urls') or []
+    return [u for u in ents if isinstance(u, dict)]
+
+
+def strip_trailing_pointer(text, p):
+    """Drop a trailing t.co that points at this post's media or a quoted status.
+
+    Used only when the body came from the plain text field. note_tweet text is
+    kept verbatim. Nothing earlier in the letter is removed.
+    """
+    ents = entities_of(p)
+    stripped = []
+    while text:
+        m = TCO_TAIL_RE.search(text)
+        if not m:
+            break
+        url = m.group(1)
+        ent = None
+        for u in ents:
+            if u.get('url') == url:
+                ent = u
+                break
+        if not ent:
+            break
+        expanded = ent.get('expanded_url') or ent.get('unwound_url') or ''
+        if ent.get('media_key') or STATUS_RE.search(expanded):
+            text = text[:m.start()].rstrip()
+            stripped.append({
+                'url': url,
+                'expanded_url': expanded,
+                'why': 'media link' if ent.get('media_key') else 'quote-of-previous-part link'})
+            continue
+        break
+    return text, stripped
+
+
+def letter_source_text(p):
+    note = (p.get('note_tweet') or p.get('note_post') or {}).get('text')
+    if note:
+        return note, 'note_tweet', []
+    text, stripped = strip_trailing_pointer(p.get('text') or '', p)
+    return text, 'text', stripped
+
+
+def part_from_text(text):
+    raw = text or ''
+    m = PART_RE.match(raw)
+    if not m:
+        # letter_heading strips first. NBSP is stripped there and is not \\s.
+        stripped = raw.strip()
+        m = PART_RE.match(stripped)
+        if not m:
+            return None, None, None
+        start = raw.find(stripped)
+        if start < 0:
+            start = 0
+        caption = re.sub(r'\s+', ' ', m.group(0)).strip()
+        return m.group(1), caption, start + m.end()
+    caption = re.sub(r'\s+', ' ', m.group(0)).strip()
+    return m.group(1), caption, m.end()
+
+
+def photo_download_url(url):
+    if not url:
+        return ''
+    base = re.sub(r'\.(?:jpg|jpeg|png|webp)(?:\?.*)?$', '', url, flags=re.I)
+    return base + '?format=jpg&name=orig'
+
+
+def best_video_url(media):
+    variants = media.get('variants') or []
+    mp4s = [v for v in variants if v.get('content_type') == 'video/mp4' and v.get('url')]
+    if not mp4s:
+        return media.get('url') or ''
+    best = max(mp4s, key=lambda v: v.get('bit_rate') or 0)
+    return best['url']
+
+
+def media_filename(part, n, kind, post_id=None):
+    label = str(part).replace('.', '-') if part else ('post-%s' % post_id)
+    if kind == 'video':
+        return 'media/part-%s-%d.mp4' % (label, n)
+    if kind == 'poster':
+        return 'media/part-%s-%d-poster.jpg' % (label, n)
+    return 'media/part-%s-%d.jpg' % (label, n)
+
+
+def media_items_from_post(series, p, media_map, part, post_id):
+    keys = ((p.get('attachments') or {}).get('media_keys')) or []
+    handle = series['author']['username']
+    items = []
+    n = 0
+    for key in keys:
+        src = media_map.get(key) or {}
+        n += 1
+        is_video = (src.get('type') or 'photo') in ('video', 'animated_gif')
+        kind = 'video' if is_video else 'photo'
+        item = {
+            'n': n,
+            'type': kind,
+            'media_key': key,
+            'alt_text': src.get('alt_text') or '',
+            'width': src.get('width'),
+            'height': src.get('height')}
+        if is_video:
+            variants = []
+            for v in src.get('variants') or []:
+                if not isinstance(v, dict) or not v.get('url'):
+                    continue
+                one = {'content_type': v.get('content_type'), 'url': v.get('url')}
+                if v.get('bit_rate') is not None:
+                    one['bit_rate'] = v.get('bit_rate')
+                variants.append(one)
+            url = best_video_url(src)
+            item['source_url'] = url
+            item['downloaded_from'] = url
+            item['file'] = media_filename(part, n, 'video', post_id)
+            item['repo_path'] = series_dir(series) + '/' + item['file']
+            if src.get('duration_ms') is not None:
+                item['duration_ms'] = src.get('duration_ms')
+            if variants:
+                item['variants'] = variants
+            poster_url = src.get('preview_image_url') or ''
+            if poster_url:
+                poster_file = media_filename(part, n, 'poster', post_id)
+                item['poster'] = {
+                    'source_url': poster_url,
+                    'width': src.get('width'),
+                    'height': src.get('height'),
+                    'file': poster_file,
+                    'repo_path': series_dir(series) + '/' + poster_file}
+            item['x_media_permalink'] = 'https://x.com/%s/status/%s/video/%d' % (handle, post_id, n)
+        else:
+            url = src.get('url') or ''
+            item['source_url'] = url
+            item['downloaded_from'] = photo_download_url(url)
+            item['file'] = media_filename(part, n, 'photo', post_id)
+            item['repo_path'] = series_dir(series) + '/' + item['file']
+            item['x_media_permalink'] = 'https://x.com/%s/status/%s/photo/%d' % (handle, post_id, n)
+        items.append(item)
+    return items
+
+
+def order_letter_record(rec):
+    keys = ('part', 'text_source', 'heading', 'body_offset', 'text', 'quoted_post_id',
+            'edit_history_post_ids', 'entities_urls', 'stripped_trailing_links', 'media')
+    out = {}
+    for key in keys:
+        if key not in rec:
+            continue
+        if rec[key] is None and key != 'quoted_post_id':
+            continue
+        out[key] = rec[key]
+    for key, val in rec.items():
+        if key not in out:
+            out[key] = val
+    return out
+
+
+def build_letter_record(series, p, media_map, part=None):
+    text, source, stripped = letter_source_text(p)
+    found, _caption, offset = part_from_text(text)
+    if part is None:
+        part = found
+    latest = latest_edit_id(p)
+    rec = {
+        'text_source': source,
+        'heading': _caption,
+        'body_offset': offset if offset is not None else 0,
+        'text': text,
+        'quoted_post_id': ref_map(p).get('quoted'),
+        'edit_history_post_ids': edit_ids_of(p),
+        'entities_urls': entities_of(p),
+        'media': media_items_from_post(series, p, media_map, part, latest)}
+    if part:
+        rec['part'] = str(part)
+    if stripped:
+        rec['stripped_trailing_links'] = stripped
+    return order_letter_record(rec)
+
+
+def sidecar_path(series):
+    return os.path.join(ROOT, series_dir(series), 'letters.json')
+
+
+def sidecar_sort_key(item):
+    pid, rec = item
+    part = (rec or {}).get('part')
+    if part:
+        return (0, tuple(int(x) for x in str(part).split('.')), pid)
+    return (1, (10 ** 9,), pid)
+
+
+def load_sidecar(series):
+    path = sidecar_path(series)
+    if not os.path.exists(path):
+        return {}
+    with open(path, encoding='utf-8') as f:
+        data = json.load(f)
+    if not isinstance(data, dict):
+        sys.exit('letter sidecar is not an object: %s' % path)
+    return data
+
+
+def save_sidecar(series, side):
+    path = sidecar_path(series)
+    folder = os.path.dirname(path)
+    if folder and not os.path.isdir(folder):
+        os.makedirs(folder)
+    ordered = dict(sorted(side.items(), key=sidecar_sort_key))
+    with open(path, 'w', encoding='utf-8') as f:
+        json.dump(ordered, f, ensure_ascii=False, indent=1)
+        f.write('\n')
+
+
+def safe_media_path(series, rel):
+    rel = (rel or '').replace('\\', '/').lstrip('/')
+    parts = rel.split('/')
+    if not rel or any(part in ('', '..') for part in parts):
+        sys.exit('unsafe media path: %s' % rel)
+    root = os.path.realpath(os.path.join(ROOT, series_dir(series)))
+    dest = os.path.realpath(os.path.join(root, rel))
+    if dest != root and not dest.startswith(root + os.sep):
+        sys.exit('unsafe media path: %s' % rel)
+    return dest
+
+
+def hash_file(path):
+    h = hashlib.sha256()
+    with open(path, 'rb') as f:
+        for chunk in iter(lambda: f.read(1 << 16), b''):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def remove_media_file(series, rel):
+    if not rel:
+        return
+    dest = safe_media_path(series, rel)
+    if os.path.isfile(dest):
+        os.remove(dest)
+
+
+def remove_media_files(series, item):
+    remove_media_file(series, item.get('file'))
+    poster = item.get('poster') or {}
+    remove_media_file(series, poster.get('file'))
+
+
+def carry_media_hashes(series, old, new):
+    """Keep bytes and sha256 when the same media file is still the one on disk.
+    A replaced picture is deleted so --fetch-media downloads the new one."""
+    if not old:
+        return new
+    old_items = old.get('media') or []
+    by_key = {m.get('media_key'): m for m in old_items}
+    for item in new.get('media') or []:
+        prev = by_key.get(item.get('media_key'))
+        if prev and prev.get('sha256') and prev.get('file') == item.get('file'):
+            item['sha256'] = prev['sha256']
+            if prev.get('bytes') is not None:
+                item['bytes'] = prev['bytes']
+            prev_poster = prev.get('poster') or {}
+            poster = item.get('poster') or {}
+            if poster and prev_poster.get('sha256') and prev_poster.get('file') == poster.get('file'):
+                poster['sha256'] = prev_poster['sha256']
+                if prev_poster.get('bytes') is not None:
+                    poster['bytes'] = prev_poster['bytes']
+        else:
+            remove_media_files(series, item)
+    new_keys = {m.get('media_key') for m in (new.get('media') or [])}
+    for item in old_items:
+        if item.get('media_key') not in new_keys:
+            remove_media_files(series, item)
+    return new
+
+
+def part_post_ids(series, side):
+    ids = {pid for ch in series['chapters'] for pid in ch['post_ids']}
+    for rec in (side or {}).values():
+        if rec.get('part'):
+            for eid in rec.get('edit_history_post_ids') or []:
+                ids.add(str(eid))
+    return ids
+
+
+def lookup_letter(side, pid):
+    if pid in side:
+        return side[pid]
+    for rec in side.values():
+        hist = [str(x) for x in (rec.get('edit_history_post_ids') or [])]
+        if pid in hist:
+            return rec
+    return None
+
+
+def posted_summary(date, media):
+    if not date:
+        return ''
+    if any((m.get('type') == 'video') for m in media or []):
+        return 'Posted %s. Includes a video.' % date
+    return 'Posted %s.' % date
+
+
+def normalize_letter_breaks(text):
+    return (text or '').replace('\u2028', '\n').replace('\u2029', '\n')
+
+
+def letter_body(text, body_offset):
+    """Drop the heading line. Keep every later line, including NBSP-only lines."""
+    text = normalize_letter_breaks(text)
+    body = text[int(body_offset or 0):]
+    nl = body.find('\n')
+    if nl != -1 and body[:nl].strip(' \t') == '':
+        body = body[nl + 1:]
+    return body.lstrip('\n')
+
+
+def letter_plain(ch, side):
+    chunks = []
+    media = []
+    ids = [str(x) for x in (ch.get('post_ids') or [])]
+    if not ids:
+        sys.exit('letter part %s has no post id' % ch.get('part'))
+    for i, pid in enumerate(ids):
+        rec = lookup_letter(side, pid)
+        if rec is None:
+            sys.exit('no extracted letter for %s (part %s)' % (pid, ch.get('part')))
+        if i == 0:
+            chunks.append(letter_body(rec.get('text'), rec.get('body_offset') or 0))
+        else:
+            extra = normalize_letter_breaks(rec.get('text')).strip('\n')
+            if extra:
+                chunks.append(extra)
+        media.extend(rec.get('media') or [])
+    return '\n\n'.join(chunks), media
 
 
 def sort_key(entry):
@@ -481,9 +878,11 @@ def find_part(series, part):
 
 
 def ingest_letters(series, rows):
+    extracted = series.get('kind') == 'extracted'
+    side = load_sidecar(series) if extracted else None
     seen = known_post_ids(series)
     added, skipped = [], []
-    for p, _media in rows:
+    for p, media in rows:
         pid = str(p['id'])
         latest = latest_edit_id(p)
         touch_newest(series, pid, latest)
@@ -506,6 +905,10 @@ def ingest_letters(series, rows):
         cache_post(series, latest, p, {})
         if not part:
             refs = ref_map(p)
+            if extracted and refs.get('replied_to') in part_post_ids(series, side):
+                # A self-reply is not letter text unless someone attaches it.
+                # Keep it in the sidecar so --attach can append it later.
+                side[latest] = build_letter_record(series, p, media, part=None)
             if 'retweeted' in refs:
                 why = 'repost'
             elif 'replied_to' in refs:
@@ -528,6 +931,11 @@ def ingest_letters(series, rows):
                 existing['needs_review'] = True
                 series.setdefault('skipped', {})[old] = 'superseded edit of part %s' % part
                 seen.add(old)
+                if extracted:
+                    rec = build_letter_record(series, p, media, part=part)
+                    side[latest] = carry_media_hashes(series, side.get(old), rec)
+                    if old != latest:
+                        side.pop(old, None)
                 added.append((latest, 'Part %s (latest edit, replaces %s)' % (part, old), caption))
             else:
                 series.setdefault('skipped', {})[latest] = 'earlier edit of part %s' % part
@@ -539,10 +947,17 @@ def ingest_letters(series, rows):
             'post_ids': [latest],
             'date': date,
             'title': 'Part %s' % part,
-            'summary': caption[:140],
             'needs_review': True}
+        if extracted:
+            rec = build_letter_record(series, p, media, part=part)
+            side[latest] = rec
+            entry['summary'] = posted_summary(date, rec.get('media')) or (caption or '')[:140]
+        else:
+            entry['summary'] = (caption or '')[:140]
         insert_entry(series, entry)
         added.append((latest, 'Part %s' % part, caption))
+    if extracted:
+        save_sidecar(series, side)
     print('[%s] Added %d new part(s) (needs_review):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
@@ -650,6 +1065,9 @@ def entry_label(series, ch, pos):
 
 
 def format_note(series):
+    if series.get('kind') == 'extracted':
+        return ("Letters posted on X, shown here with the author's permission. "
+                "Each part links to the original post.")
     if ingest_mode(series) == 'short':
         return 'Short stories on X, in in-universe order, read in the official post embeds.'
     if series.get('kind') == 'embed':
@@ -666,6 +1084,60 @@ def series_arcs(series):
     return arcs
 
 
+def neighbor_link(series, other, direction):
+    lab = label_of(other)
+    href = '#' + anchor_id(series['id'], lab)
+    text = ('← Part %s' % lab) if direction == 'prev' else ('Part %s →' % lab)
+    return '<a href="%s">%s</a>' % (esc(href), esc(text))
+
+
+def letter_media_html(item):
+    alt = item.get('alt_text') or ''
+    width = item.get('width')
+    height = item.get('height')
+    if item.get('type') == 'video':
+        poster = (item.get('poster') or {}).get('file') or ''
+        tag = '<video controls preload="none" playsinline'
+        if poster:
+            tag += ' poster="%s"' % esc(poster)
+        if width:
+            tag += ' width="%s"' % esc(str(width))
+        if height:
+            tag += ' height="%s"' % esc(str(height))
+        tag += '><source src="%s" type="video/mp4"></video>' % esc(item.get('file') or '')
+        return '<figure class="letter-media">%s</figure>' % tag
+    img = '<img src="%s" alt="%s"' % (esc(item.get('file') or ''), esc(alt))
+    if width:
+        img += ' width="%s"' % esc(str(width))
+    if height:
+        img += ' height="%s"' % esc(str(height))
+    img += ' loading="lazy" decoding="async">'
+    link = item.get('x_media_permalink')
+    if link:
+        inner = '<a href="%s" target="_blank" rel="noopener">%s</a>' % (esc(link), img)
+    else:
+        inner = img
+    return '<figure class="letter-media">%s</figure>' % inner
+
+
+def extracted_letter_lines(series, ch, label, aid, prev, nxt, side):
+    body, media = letter_plain(ch, side)
+    lines = ['<div class="letter">%s</div>' % esc(body)]
+    for item in media:
+        lines.append(letter_media_html(item))
+    handle = series['author']['username']
+    links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
+             % (esc(handle), esc(str(ch['post_ids'][0])))]
+    if prev is not None:
+        links.append(neighbor_link(series, prev, 'prev'))
+    if nxt is not None:
+        links.append(neighbor_link(series, nxt, 'next'))
+    links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
+    links.append('<a href="#top">top</a>')
+    lines.append('<p class="orig">%s</p>' % ' · '.join(links))
+    return lines
+
+
 def listing_html(series):
     """The chapter or part list for one series. Anchor ids stay stable."""
     handle = series['author']['username']
@@ -673,6 +1145,12 @@ def listing_html(series):
     arcs = series_arcs(series)
     pos = story_positions(series)
     shorts = ingest_mode(series) == 'short'
+    extracted = series.get('kind') == 'extracted'
+    side = load_sidecar(series) if extracted else None
+    ordered = []
+    for arc in arcs:
+        ordered.extend(ch for ch in series['chapters'] if ch['arc'] == arc['id'])
+    order_index = {id(ch): i for i, ch in enumerate(ordered)}
     inner = []
     blocks = []
     shown = 0
@@ -703,7 +1181,12 @@ def listing_html(series):
             block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
             if ch.get('summary'):
                 block.append('<p class="sum">%s</p>' % esc(ch['summary']))
-            if series.get('kind') == 'embed':
+            if extracted:
+                i = order_index[id(ch)]
+                prev = ordered[i - 1] if i else None
+                nxt = ordered[i + 1] if i + 1 < len(ordered) else None
+                block.extend(extracted_letter_lines(series, ch, label, aid, prev, nxt, side))
+            elif series.get('kind') == 'embed':
                 for pid in ch['post_ids']:
                     block.append(embed_html(series, ch, pid))
                 links = [
@@ -796,7 +1279,11 @@ def build(d):
     else:
         who = names[0] if names else ''
     image_alt = site_title + '. Stories by ' + who + '.'
-    css = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
+    css_all = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
+    # Letter rules are appended after this marker. Other pages keep the CSS
+    # that was already inlined, so a rebuild does not touch them.
+    cut = css_all.find(LETTER_CSS_MARK)
+    css_base = css_all if cut == -1 else css_all[:cut]
     updated = d.get('updated', '')
     takedown = ('If you wrote one of these and want this page changed or taken down, ask '
                 '<a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> '
@@ -804,6 +1291,7 @@ def build(d):
     cards = []
     article_total = 0
     embed_total = 0
+    extracted_total = 0
     for series in d['series']:
         handle = series['author']['username']
         name = series['author'].get('name') or handle
@@ -812,8 +1300,12 @@ def build(d):
         label = count_label(series)
         nav, listing, shown = listing_html(series)
         uses_embed = series.get('kind') == 'embed'
+        extracted = series.get('kind') == 'extracted'
         blurb_count = format_note(series)
-        if uses_embed:
+        if extracted:
+            extracted_total += shown
+            verify_vendored_media(series, load_sidecar(series))
+        elif uses_embed:
             embed_total += shown
         else:
             article_total += shown
@@ -825,19 +1317,32 @@ def build(d):
             % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
                esc(label), esc(blurb_count), esc(href)))
         bits = []
-        if series.get('blurb'):
-            bits.append('<p class="credit">%s</p>' % esc(series['blurb']))
+        # page_credit keeps a shortened on-page line (Love at Second Sight)
+        # while blurb stays the longer description in chapters.json.
+        credit = series.get('page_credit') or series.get('blurb')
+        if credit:
+            bits.append('<p class="credit">%s</p>' % esc(credit))
         if series.get('master_list_url'):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
         page_desc = '%s by @%s. %s. %s' % (series['title'], handle, label, blurb_count)
-        page_footer = ('This is an unofficial fan reading list of %s by '
-                       '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
-                       'The words and images belong to the author. Please read, like, and repost them on X. '
-                       '<a href="../">All series</a>. %s'
-                       % (esc(series['title']), esc(prof), esc(handle), takedown))
+        if extracted and series.get('permission_url'):
+            page_footer = ('This is an unofficial fan reading list of %s by '
+                           '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
+                           'The letters are <a href="%s" target="_blank" rel="noopener">shown with the author\'s permission</a>. '
+                           'The words and images belong to the author. Please read, like, and repost them on X. '
+                           '<a href="../">All series</a>. %s'
+                           % (esc(series['title']), esc(prof), esc(handle),
+                              esc(series['permission_url']), takedown))
+        else:
+            page_footer = ('This is an unofficial fan reading list of %s by '
+                           '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
+                           'The words and images belong to the author. Please read, like, and repost them on X. '
+                           '<a href="../">All series</a>. %s'
+                           % (esc(series['title']), esc(prof), esc(handle), takedown))
         page = render_page(
-            css=css, title='%s by @%s' % (series['title'], handle), desc=page_desc,
+            css=css_all if extracted else css_base,
+            title='%s by @%s' % (series['title'], handle), desc=page_desc,
             canonical=root + href, image=image, image_alt=image_alt,
             kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
             intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s%s'
@@ -849,6 +1354,8 @@ def build(d):
                   'In story order. Last checked %s.') % esc(series.get('updated') or updated))
         # The series id stays on the header so the old in-page hash still lands on the title.
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
+        if extracted and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
+            sys.exit('extracted series page must not embed an X post')
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
         print('Built %s/index.html: %s' % (series_dir(series), label))
         current_dirs = set(series_dir(s) for s in d['series'])
@@ -867,7 +1374,7 @@ def build(d):
         'An unofficial reading list of Malfoid stories on X. Each series has its own page, and each author is credited there. '
         'The stories are read on X. This page does not copy them.')
     home = render_page(
-        css=css, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=image_alt,
+        css=css_base, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=image_alt,
         kicker='Unofficial reader', heading=site_title, intro='<p class="credit">%s</p>' % esc(intro),
         nav='', body='<ul class="series-index">\n%s\n</ul>' % '\n'.join(cards),
         footer=home_footer, script='',
@@ -875,8 +1382,8 @@ def build(d):
     home = home.replace('</head>', HOME_SCRIPT + '\n</head>', 1)
     write_html(INDEX, home)
     version = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
-    print('Built index.html: %d series, %d article chapters, %d embedded parts, v=%s' % (
-        len(d['series']), article_total, embed_total, version))
+    print('Built index.html: %d series, %d article chapters, %d embedded parts, %d extracted parts, v=%s' % (
+        len(d['series']), article_total, embed_total, extracted_total, version))
 
 
 def article_card_html(ch, label):
@@ -1034,10 +1541,151 @@ EMBED_SCRIPT = r'''<script>
 '''
 
 
+def record_download(dest, record):
+    record['bytes'] = os.path.getsize(dest)
+    record['sha256'] = hash_file(dest)
+
+
+def download_if_missing(dest, url, record):
+    """Return True when the sidecar record gained bytes or a sha256."""
+    if os.path.isfile(dest) and record.get('sha256'):
+        return False
+    if os.path.isfile(dest):
+        record_download(dest, record)
+        return True
+    if not url:
+        print('No source URL for %s' % dest)
+        return False
+    if not url.startswith('https://'):
+        sys.exit('refusing non-https media URL: %s' % url)
+    import urllib.request
+    print('Fetching %s' % url)
+    req = urllib.request.Request(url, headers={'User-Agent': 'malfoid-reader fetch-media'})
+    os.makedirs(os.path.dirname(dest), exist_ok=True)
+    with urllib.request.urlopen(req, timeout=120) as resp:
+        data = resp.read()
+    with open(dest, 'wb') as f:
+        f.write(data)
+    record['bytes'] = len(data)
+    record['sha256'] = hashlib.sha256(data).hexdigest()
+    return True
+
+
+def ensure_media_record(series, record, file_key='file'):
+    rel = record.get(file_key)
+    if not rel:
+        return False
+    url = record.get('downloaded_from') or record.get('source_url')
+    return download_if_missing(safe_media_path(series, rel), url, record)
+
+
+def fetch_media(d):
+    """Download extracted media that is not on disk yet. --build never calls this."""
+    got = 0
+    for series in d['series']:
+        if series.get('kind') != 'extracted':
+            continue
+        side = load_sidecar(series)
+        changed = False
+        for rec in side.values():
+            for item in rec.get('media') or []:
+                if ensure_media_record(series, item):
+                    changed = True
+                    got += 1
+                poster = item.get('poster')
+                if poster and ensure_media_record(series, poster):
+                    changed = True
+                    got += 1
+        if changed:
+            save_sidecar(series, side)
+    print('Fetched %d media file(s).' % got)
+
+
+def verify_vendored_media(series, side):
+    for pid, rec in (side or {}).items():
+        for item in rec.get('media') or []:
+            check_vendored(series, item.get('file'), item.get('sha256'), pid)
+            poster = item.get('poster') or {}
+            if poster:
+                check_vendored(series, poster.get('file'), poster.get('sha256'), pid)
+
+
+def check_vendored(series, rel, expect, pid):
+    if not rel or not expect:
+        if rel and not expect:
+            print('warning: %s has no sha256 yet (part post %s)' % (rel, pid))
+        return
+    dest = safe_media_path(series, rel)
+    if not os.path.isfile(dest):
+        print('warning: missing %s' % rel)
+        return
+    got = hash_file(dest)
+    if got != expect:
+        sys.exit('sha256 mismatch for %s (part post %s)' % (rel, pid))
+
+
+def self_test(d):
+    import copy
+    assert_series_bodies(d)
+    letters = next(s for s in d['series'] if s['id'] == 'letters-to-my-cousin')
+    if letters.get('kind') != 'extracted':
+        sys.exit('self-test: Letters to My Cousin is not extracted')
+    love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
+    karla = next(s for s in d['series'] if s['id'] == 'karlas-malfoid-shorts')
+    if love.get('kind') == 'extracted' or karla.get('kind') == 'extracted':
+        sys.exit('self-test: a protected series is extracted')
+
+    def expect_refuse(series, mutate, label):
+        trial = copy.deepcopy(series)
+        mutate(trial)
+        try:
+            assert_no_body(trial)
+        except SystemExit:
+            return
+        sys.exit('self-test: accepted a body on %s (%s)' % (series['id'], label))
+
+    expect_refuse(love, lambda s: s['chapters'][0].__setitem__('text', 'x' * 500), 'long text')
+    expect_refuse(karla, lambda s: s['chapters'][0].__setitem__('text', 'a short body'), 'embed text')
+    expect_refuse(karla, lambda s: s['chapters'][0].__setitem__('summary', 'y' * 500), 'long summary')
+    expect_refuse(letters, lambda s: s['chapters'][0].__setitem__('text', 'Dear Dudley'), 'chapter row text')
+    flipped = copy.deepcopy(love)
+    flipped['kind'] = 'extracted'
+    try:
+        assert_no_body(flipped)
+    except SystemExit:
+        pass
+    else:
+        sys.exit('self-test: Love at Second Sight was allowed to become extracted')
+    # The real letter series passes, sidecar text included.
+    assert_no_body(letters)
+    side = load_sidecar(letters)
+    if not any(len(rec.get('text') or '') > CAPTION_LIMIT for rec in side.values()):
+        sys.exit('self-test: sidecar has no letter body')
+    _nav, html, shown = listing_html(letters)
+    if shown != len(letters['chapters']):
+        sys.exit('self-test: rendered part count mismatch')
+    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending'):
+        if banned in html:
+            sys.exit('self-test: Letters page contains %s' % banned)
+    if html.count('Original post on X') != shown:
+        sys.exit('self-test: not every part links to the original post')
+    if 'letters-to-my-cousin-c-4-5' not in html or 'letters-to-my-cousin-c-14' not in html:
+        sys.exit('self-test: missing part anchors')
+    if '\u2028' in html or '\u2029' in html:
+        sys.exit('self-test: a line separator was not turned into a newline')
+    if 'Dear Mr Dursley' not in html or 'media/part-5-1.mp4' not in html:
+        sys.exit('self-test: missing letter text or the Part 5 video')
+    if '<div class="letter">Letters to my cousin' in html:
+        sys.exit('self-test: the heading line was left in a letter body')
+    print('self-test ok (%d parts)' % shown)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='*')
     ap.add_argument('--build', action='store_true')
+    ap.add_argument('--fetch-media', action='store_true')
+    ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--move'); ap.add_argument('--after'); ap.add_argument('--arc')
     ap.add_argument('--set'); ap.add_argument('--title'); ap.add_argument('--summary')
     ap.add_argument('--reviewed', action='store_true')
@@ -1048,6 +1696,9 @@ def main():
     d = load()
     if 'series' not in d:
         sys.exit('chapters.json has no series list; it should be the multi-series reader file')
+    if a.self_test:
+        self_test(d)
+        return
     if a.files:
         ingest(d, a.files)
     if a.move:
@@ -1066,6 +1717,11 @@ def main():
             ch['post_ids'].append(a.attach)
         series.get('skipped', {}).pop(a.attach, None)
         series.get('excluded', {}).pop(a.attach, None)
+        if series.get('kind') == 'extracted':
+            side = load_sidecar(series)
+            if lookup_letter(side, a.attach) is None:
+                sys.exit('no extracted text for %s; ingest a response containing it first' % a.attach)
+            ch['needs_review'] = True
         for x in list(series['chapters']):
             if x is not ch and x['post_ids'] == [a.attach]:
                 series['chapters'].remove(x)
@@ -1093,7 +1749,7 @@ def main():
         if ingest_mode(series) == 'short':
             if len(entry.get('summary') or '') > 140 and not a.summary:
                 entry['summary'] = (entry.get('summary') or '')[:140]
-        elif series.get('kind') == 'embed':
+        elif series.get('kind') in ('embed', 'extracted'):
             entry['part'] = c.get('part') or a.title or a.include
             if caption:
                 entry['summary'] = a.summary or caption[:140]
@@ -1111,6 +1767,8 @@ def main():
             move(d, a.include, a.after, a.arc)
     if a.updated:
         d['updated'] = a.updated
+    if a.fetch_media:
+        fetch_media(d)
     save(d)
     build(d)
 
