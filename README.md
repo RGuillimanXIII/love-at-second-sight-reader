@@ -1,51 +1,57 @@
-# Love at Second Sight by @Veydrick
+# Malfoid story reader
 
-This is an unofficial reading list of **[Veydrick (@Veydrick)](https://x.com/Veydrick)**'s
-*Love at Second Sight* chapters, in story order.
+Unofficial reading list of Malfoid stories on X, in story order. Each series stays with its author. The stories are read on X. This page does not copy them.
 
-Each chapter is an [X Article](https://x.com/i/article/2119462137324023808). X does **not** offer an official Article embed (`publish.x.com/oembed` returns 404 for `x.com/i/article/…` URLs; `widgets.js` has no article embed type; `platform.twitter.com/embed/article.html` returns 403). Article pages also cannot be framed (`X-Frame-Options: SAMEORIGIN` and `Content-Security-Policy: frame-ancestors 'self' https://x.com https://twitter.com`). Official tweet embeds only show the short announcement post, not the article body.
-
-So this site does not embed ordinary posts, and it does not copy the stories. Each chapter is a card with the official title and cover (the cover image is loaded from X's `pbs.twimg.com` CDN) and a **Read the article on X** link to `https://x.com/i/article/<article id>`.
+* **[Love at Second Sight](https://x.com/Veydrick)** by [Veydrick (@Veydrick)](https://x.com/Veydrick). X Articles, Book 1 then Book 2. X does not offer an official Article embed (`publish.x.com/oembed` returns 404 for `x.com/i/article/…` URLs; `widgets.js` has no article embed type; `platform.twitter.com/embed/article.html` returns 403). Article pages also cannot be framed (`X-Frame-Options: SAMEORIGIN` and `Content-Security-Policy: frame-ancestors 'self' https://x.com https://twitter.com`). Each chapter is a card with the official title and cover (the cover loads from X's `pbs.twimg.com` CDN) and a **Read the article on X** link to `https://x.com/i/article/<article id>`. The announcement post is a second link. The article body is not copied.
+* **[Letters to My Cousin](https://x.com/jardiniernormie)** by [jardiniernormie (@jardiniernormie)](https://x.com/jardiniernormie), numeric id `1267576165025398785`. These are long-form posts (`note_tweet`), not X Articles. Each part quotes the previous part and carries photos or video. Each part is an official X post embed (`blockquote.twitter-tweet` plus `platform.twitter.com/widgets.js`), so the letter is read on X and views can count. The letter body is not copied into the page. Part 4.5 sits between Part 4 and Part 5. Only the latest edit id of each part is listed.
 
 Live site: https://rguillimanxiii.github.io/love-at-second-sight-reader/
 
-The author also keeps a [master chapter list](https://x.com/Veydrick/status/2120556483221897255) on X.
+The repository name stays `love-at-second-sight-reader`. GitHub Pages serves `master` from the repo root.
+
+Veydrick also keeps a [master chapter list](https://x.com/Veydrick/status/2120556483221897255) on X.
 
 ## Files
 
-* `chapters.json`: the source of truth.
-  * `author`: handle and numeric X id (`2110169099573559296`)
-  * `site`: series title, GitHub Pages URL, repo URL, and the master-list post
-  * `arcs[]`: Book 1 (chapters 1–7) and Book 2 (chapter 8 on)
-  * `chapters[]`: **in story order**. Each has `arc`, `chapter`, `post_ids` (the announcement post; more than one if it's a thread), `article_id`, `article_url` (`https://x.com/i/article/<id>`), `cover_url` (X CDN), `date`, `title`, `summary`, `text` (the announcement-post caption only, never the article body), and `article_title`. New ingestions may also have `needs_review`.
-  * `excluded` / `skipped`: posts that were deliberately left out (the master list and its link replies, polls, quote posts, announcements), so updates don't suggest them again.
-  * `newest_post_id`: the newest of the author's posts seen so far. Use it as `since_id`.
-* `index.html` is **generated**, so don't edit it. It's one static page with the CSS inlined. No `widgets.js`.
-* `assets/style.css` gets inlined into `index.html` at build time.
-* `scripts/update.py` ingests new posts, edits the order and rebuilds the page (`--help`).
+* `chapters.json`: the source of truth. One site, a `series` list.
+  * `site`: reader title, GitHub Pages URL, and repo URL.
+  * `updated`: the day the list was last checked.
+  * `series[]`: one object per series.
+    * `id`, `title`, `kind` (`article` or `embed`), `blurb`, `author` (`username`, numeric `id`, `name`)
+    * `source_query`: the X search used on update day
+    * `newest_post_id`: the newest post id seen for **that author**. Use it as `since_id`. Tracked per author, on the series.
+    * `arcs[]`: sections inside the series. Love at Second Sight has Book 1 (chapters 1–7) and Book 2 (chapter 8 on). Letters has a single Parts arc.
+    * `chapters[]`: **in story order**.
+      * Love at Second Sight: `arc`, `chapter`, `post_ids` (the announcement post), `article_id`, `article_url` (`https://x.com/i/article/<id>`), `cover_url`, `date`, `title`, `summary`, `text` (the announcement caption only, never the article body), `article_title`. New ingestions may also have `needs_review`.
+      * Letters to My Cousin: `arc`, `part` (`"4.5"` sorts between `"4"` and `"5"`), `post_ids` (the latest edit id only), `date`, `title`, `summary` (a short caption, never the letter). No letter body.
+    * `excluded` / `skipped`: posts deliberately left out, so updates don't suggest them again. Superseded letter edits live in `skipped`.
+    * `posts_cache`: short records from ingest. Letter entries store the heading caption only.
+* `index.html` is **generated**, so don't edit it. One static page, CSS inlined. Love at Second Sight has no post embed. Letters embeds are activated by a small ES5 script (safe on iOS Safari) that loads `widgets.js` as each part nears the screen.
+* `assets/style.css` is inlined into `index.html` at build time.
+* `assets/og-image.png` is the link preview. Rebuild it with `python3 tools/build_og_image.py` after changing the title lockup.
+* `scripts/update.py` ingests new posts, edits the order, and rebuilds the page (`--help`).
 
 ## Updating (twice weekly)
 
-Local clone: `/workspace/love-at-second-sight-reader`  
 Repo: `https://github.com/RGuillimanXIII/love-at-second-sight-reader` (branch `master`)
 
-1. `cd /workspace/love-at-second-sight-reader && git pull`
-2. Fetch posts newer than `newest_post_id` with the X API v2 (the X MCP `search_posts_all`, saving with write_to_file):
-   `query="from:Veydrick -is:retweet"`, `since_id=<newest_post_id>`, `max_results=25`,
-   `post.fields=created_at,author_id,conversation_id,referenced_tweets,note_tweet,attachments,article,article_title,text,entities`,
-   `expansions=attachments.media_keys,article.cover_media`. Follow `pagination_token` (`meta.next_token`) until it runs out.
-   Keep each raw response file. Do not page with the `next_token` argument; pass `pagination_token`.
-3. `python3 scripts/update.py resp1.txt [resp2.txt ...] --updated YYYY-MM-DD`
-   * A new original post whose X Article title is `Love at Second Sight Chapter N` is inserted in chapter order
-     (Book 1 if N ≤ 7, otherwise Book 2) with `needs_review: true`. The script stores `article_id` / `article_url` (from `article.rest_id` or an `x.com/i/article/…` entity URL) and `cover_url` when present.
-     Everything else goes into `skipped`, with the reason printed.
+1. `git pull` in the clone.
+2. Fetch posts newer than each series' `newest_post_id` with the X API v2 (the X MCP `search_posts_all`, saving with write_to_file). Do this once per author. Use `max_results=25` and
+   `post.fields=created_at,author_id,conversation_id,referenced_tweets,note_tweet,attachments,article,article_title,text,entities,edit_history_tweet_ids`,
+   `expansions=attachments.media_keys,article.cover_media`.
+   Follow `pagination_token` (`meta.next_token`) until it runs out. Keep each raw response file. Do not page with the `next_token` argument; pass `pagination_token`.
+   * Veydrick: `query="from:Veydrick -is:retweet"`, `since_id=<Love at Second Sight newest_post_id>`
+   * jardiniernormie: `query="from:jardiniernormie -is:retweet"`, `since_id=<Letters to My Cousin newest_post_id>`
+3. `python3 scripts/update.py resp_veydrick.txt resp_letters.txt --updated YYYY-MM-DD`
+   * A new original @Veydrick post whose X Article title is `Love at Second Sight Chapter N` is inserted in chapter order (Book 1 if N ≤ 7, otherwise Book 2) with `needs_review: true`. The script stores `article_id` / `article_url` (from `article.rest_id` or an `x.com/i/article/…` entity URL) and `cover_url` when present. Everything else goes into that series' `skipped`, with the reason printed.
+   * A new @jardiniernormie post is a part only when its text starts with the series title and a part number, such as `Letters to my cousin - Part 13` or `Letters to my cousin - part 4.5`. Case does not matter. A hyphen, en dash, em dash, or colon may separate the title and `Part`, and the spacing around it can vary. A decimal part such as `4.5` is allowed. A post that merely starts with `Part N` is not ingested. Quote-of-previous and photos or video are expected, and a quote post is not rejected. The id stored is the latest edit id (`edit_history_tweet_ids` / `edit_history_post_ids` when present, otherwise the post id). An older edit of a part already on the list is skipped. The script stores the heading as the caption and does not store the letter.
    * It's safe to re-run, because known ids are skipped.
-   * Do not paste article body text (`article.plain_text`) into `chapters.json`. The announcement caption is enough.
-4. Review any new chapter, then mark it reviewed and tidy the title/summary if needed:
+   * Do not paste article body text (`article.plain_text`) or a letter body (`note_tweet` / `note_post`) into `chapters.json`.
+4. Review anything new, then mark it reviewed and tidy the title or summary if needed:
    * `python3 scripts/update.py --set <ID> --title "Chapter N" --summary "…" --reviewed`
    * A thread continuation: `--attach <ID> --to <FIRST_POST_ID>`. A wrongly added post: `--exclude <ID>`.
-     A skipped post that's really a chapter: `--include <ID> --after <PREV_ID> --title … --summary …`.
-   * To move one: `python3 scripts/update.py --move <ID> --after <PREV_ID> [--arc book2]`
-5. `git add -A && git commit -m "Update chapters" && git push`. GitHub Pages serves `master` (root) and usually goes live within a minute.
+     A skipped post that belongs on the list: `--include <ID> --after <PREV_ID> --title … --summary …`.
+   * To move one inside its series: `python3 scripts/update.py --move <ID> --after <PREV_ID> [--arc book2]`
+5. `git add -A && git commit -m "Update stories" && git push`. GitHub Pages serves `master` (root) and usually goes live within a minute.
 
-Takedown: if the author wants this changed or removed, contact [@RGuillimanXIII](https://x.com/RGuillimanXIII).
+Takedown: if an author wants this changed or removed, contact [@RGuillimanXIII](https://x.com/RGuillimanXIII).

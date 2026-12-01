@@ -3,18 +3,30 @@ import os
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-G = '/usr/share/fonts/truetype/sand-box/google/'
 W, H = 1200, 630
 BG, GOLD, ROSE, CREAM, MUTED = (18, 12, 16), (212, 175, 119), (224, 168, 173), (243, 235, 228), (196, 168, 154)
 
-def font(path, size, wght=None):
-    f = ImageFont.truetype(G + path, size)
-    if wght is not None:
-        try:
-            f.set_variation_by_axes([wght] if 'opsz' not in path else [14 if size < 40 else 32, wght])
-        except Exception:
-            pass
-    return f
+CANDIDATES = {
+    'sans': [
+        '/usr/share/fonts/truetype/sand-box/google/Inter/Inter-VariableFont_opsz,wght.ttf',
+        '/usr/share/fonts/truetype/macos/Inter-Medium.ttf',
+        '/usr/share/fonts/truetype/macos/Inter-Regular.ttf',
+    ],
+    'italic': [
+        '/usr/share/fonts/truetype/sand-box/google/Playfair Display/PlayfairDisplay-Italic-VariableFont_wght.ttf',
+        '/usr/share/fonts/truetype/sand-box/google/Cormorant Garamond/CormorantGaramond-Italic-VariableFont_wght.ttf',
+        '/usr/share/fonts/truetype/noto/NotoSerif-Italic.ttf',
+        '/usr/share/fonts/truetype/macos/Inter-Italic.ttf',
+    ],
+}
+
+
+def font(kind, size):
+    for path in CANDIDATES[kind]:
+        if os.path.exists(path):
+            return ImageFont.truetype(path, size)
+    raise SystemExit('no %s font found' % kind)
+
 
 img = Image.new('RGB', (W, H), BG)
 glow = Image.new('RGB', (W, H), BG)
@@ -28,26 +40,36 @@ d = ImageDraw.Draw(img)
 d.rectangle((36, 36, W - 37, H - 37), outline=(58, 42, 48), width=2)
 d.rectangle((48, 48, W - 49, H - 49), outline=(212, 175, 119), width=1)
 
+
 def center(text, y, f, fill):
     w = d.textlength(text, font=f)
     d.text(((W - w) / 2, y), text, font=f, fill=fill)
 
-kicker = font('Inter/Inter-VariableFont_opsz,wght.ttf', 26, 500)
-title = font('Playfair Display/PlayfairDisplay-Italic-VariableFont_wght.ttf', 96, 600)
-try:
-    title = font('Playfair Display/PlayfairDisplay-Italic-VariableFont_wght.ttf', 96, 600)
-except Exception:
-    title = font('Cormorant Garamond/CormorantGaramond-Italic-VariableFont_wght.ttf', 110, 600)
-sub = font('Cormorant Garamond/CormorantGaramond-Italic-VariableFont_wght.ttf', 44, 500)
-small = font('Inter/Inter-VariableFont_opsz,wght.ttf', 24, 400)
 
-center('A N   U N O F F I C I A L   R E A D E R', 130, kicker, GOLD)
-center('Love at Second Sight', 200, title, ROSE)
-cy = 360
+def fit(kind, text, start, minimum):
+    size = start
+    while size > minimum:
+        f = font(kind, size)
+        if d.textlength(text, font=f) <= W - 160:
+            return f
+        size -= 2
+    return font(kind, minimum)
+
+
+kicker = font('sans', 26)
+title = fit('italic', 'Malfoid story reader', 84, 56)
+sub = fit('italic', 'Love at Second Sight  ·  Letters to My Cousin', 40, 28)
+by = font('sans', 26)
+small = font('sans', 22)
+
+center('A N   U N O F F I C I A L   R E A D E R', 118, kicker, GOLD)
+center('Malfoid story reader', 188, title, ROSE)
+cy = 330
 d.line((W / 2 - 180, cy, W / 2 - 22, cy), fill=GOLD, width=2)
 d.line((W / 2 + 22, cy, W / 2 + 180, cy), fill=GOLD, width=2)
 d.polygon([(W / 2, cy - 8), (W / 2 + 8, cy), (W / 2, cy + 8), (W / 2 - 8, cy)], fill=GOLD)
-center('Chapters by @Veydrick, in story order', 400, sub, CREAM)
+center('Love at Second Sight  ·  Letters to My Cousin', 368, sub, CREAM)
+center('@Veydrick  ·  @jardiniernormie', 440, by, CREAM)
 center('rguillimanxiii.github.io/love-at-second-sight-reader', 520, small, MUTED)
 
 out = os.path.join(ROOT, 'assets', 'og-image.png')
