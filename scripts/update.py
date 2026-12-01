@@ -31,6 +31,16 @@ Usage:
       @KarlaBoban97 original posts that mention Malfoid and have an image are
       added to the "new" arc with needs_review=true. Quote posts and other
       replies are skipped. The stored caption is a short title and summary.
+      @Aurondarklord posts are not placed in the chronology. An original post
+      with an X Article whose title is not an exact non_fic_article_titles
+      entry is appended to the "new" arc as an article card with
+      needs_review=true. The cover is stored only from article cover media,
+      the same way Love at Second Sight stores one. Article plain text is
+      never stored. A long-form story post is appended as an embed with
+      needs_review=true. The embed title is the first line, at most 60
+      characters. Retweets, list posts, quote-only chronology labels, short
+      replies, and announcement-only posts are skipped. Place a reviewed
+      entry with --move.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -59,6 +69,18 @@ PART_RE = re.compile(
     r"^\s*letters\s+to\s+my\s+cousin\b\s*[-–—:]*\s*part\s+(\d+(?:\.\d+)?)\b",
     re.I)
 CAPTION_LIMIT = 400
+# A standard post is at most 280 characters. Longer than that is a long post.
+LONG_FORM_MIN = 280
+# A chronology list links out to many posts. A story does not.
+LIST_LINK_MIN = 3
+LIST_TCO_MIN = 5
+FIC_TITLE_LIMIT = 60
+STATUS_URL_RE = re.compile(
+    r'https?://(?:www\.)?(?:x|twitter)\.com/(?:i/article/\d+|[A-Za-z0-9_]+/status/\d+)',
+    re.I)
+ANNOUNCEMENT_RE = re.compile(
+    r'\b(hiatus|announcement|announcing|new chapter|chapter is up|now up|read it here)\b',
+    re.I)
 
 
 def load():
@@ -109,6 +131,17 @@ def assert_no_body(series):
             if ch.get('text'):
                 sys.exit('refusing to store a letter body on a chapter row of %s; it belongs in the sidecar' % sid)
         limit_captions(series, ('summary', 'title', 'caption'))
+        return
+    if ingest_mode(series) == 'fic' or kind == 'mixed':
+        for ch in series.get('chapters', []):
+            if ch.get('text'):
+                sys.exit('refusing to store a post body on %s' % sid)
+            if ch.get('kind') == 'embed' and len(ch.get('title') or '') > FIC_TITLE_LIMIT:
+                sys.exit('refusing to store a long embed title on %s' % sid)
+        for c in (series.get('posts_cache') or {}).values():
+            if c.get('text'):
+                sys.exit('refusing to store a post body on %s' % sid)
+        limit_captions(series, ('text', 'summary', 'title', 'caption', 'article_title'))
         return
     if kind == 'embed':
         for ch in series.get('chapters', []):
@@ -230,7 +263,7 @@ def ingest_mode(series):
 
 
 def default_arc(series, n):
-    if ingest_mode(series) == 'short':
+    if ingest_mode(series) in ('short', 'fic'):
         return 'new'
     if ingest_mode(series) == 'letter':
         arcs = series.get('arcs') or []
@@ -694,6 +727,130 @@ def looks_like_chapter(p, known_ids):
     return False, 'not a Love at Second Sight chapter article', None
 
 
+def norm_title(title):
+    """Full-title key. A shorter title is not a match."""
+    t = title or ''
+    t = t.replace('\u201c', '"').replace('\u201d', '"').replace('\u2018', "'").replace('\u2019', "'")
+    return re.sub(r'\s+', ' ', t).strip().casefold()
+
+
+def fic_first_line(p):
+    raw = clean(full_text(p)).split('\n')[0].strip()
+    return raw[:FIC_TITLE_LIMIT]
+
+
+def attached_article(p):
+    """True when the post itself is an X Article, not merely a link in prose."""
+    art = p.get('article')
+    if isinstance(art, dict) and any(art.get(k) for k in ('rest_id', 'id', 'title')):
+        return True
+    if isinstance(art, str) and art.strip().isdigit():
+        return True
+    at = p.get('article_title')
+    if isinstance(at, dict) and at.get('title'):
+        return True
+    if isinstance(at, str) and at.strip():
+        return True
+    return False
+
+
+def fic_article_id(p):
+    """Article id for a fic ingest. A long story that only mentions an article URL stays a story."""
+    if attached_article(p):
+        aid = article_id_of(p)
+        if aid:
+            return aid
+        art = p.get('article')
+        if isinstance(art, str) and art.strip().isdigit():
+            return art.strip()
+        return None
+    if is_long_form(p):
+        return None
+    return article_id_of(p)
+
+
+def story_plain(p):
+    note = (p.get('note_tweet') or p.get('note_post') or {}).get('text') or ''
+    raw = note or p.get('text') or ''
+    body = re.sub(r'https?://\S+', ' ', raw)
+    body = re.sub(r'\s+', ' ', body).strip()
+    return body
+
+
+def is_long_form(p):
+    return len(story_plain(p)) > LONG_FORM_MIN
+
+
+def status_link_count(p):
+    found = set(STATUS_URL_RE.findall(full_text(p) or ''))
+    for u in ((p.get('entities') or {}).get('urls') or []):
+        for key in ('expanded_url', 'unwound_url', 'url'):
+            found.update(STATUS_URL_RE.findall(u.get(key) or ''))
+    return len(found)
+
+
+def is_list_post(p):
+    if attached_article(p):
+        return False
+    if status_link_count(p) >= LIST_LINK_MIN:
+        return True
+    return len(re.findall(r'https://t\.co/\w+', full_text(p) or '')) >= LIST_TCO_MIN
+
+
+def non_fic_titles(series):
+    return {norm_title(t) for t in (series.get('non_fic_article_titles') or []) if norm_title(t)}
+
+
+def fic_article_block(series, aid, title):
+    """Why this article must not become a chapter, or None when it should.
+
+    The title has to equal a known meta title. A shorter title is kept.
+    """
+    if title and norm_title(title) in non_fic_titles(series):
+        return 'meta or non-fic article: ' + title[:80]
+    if not aid:
+        return None
+    for ch in series.get('chapters') or []:
+        if str(ch.get('article_id') or '') == str(aid):
+            return 'article already on the list'
+    for bucket in ('excluded', 'skipped'):
+        why = (series.get(bucket) or {}).get(str(aid))
+        if why:
+            return why
+    return None
+
+
+def classify_fic(p, series):
+    """Return ('article'|'embed'|'skip', reason or title).
+
+    Articles win over embeds. Nothing is placed into an arc here; the caller
+    appends needs_review entries to the new arc. Story text is not returned,
+    and article plain_text is never read.
+    """
+    refs = ref_map(p)
+    if 'retweeted' in refs:
+        return 'skip', 'repost'
+    if is_list_post(p):
+        return 'skip', 'list post'
+    aid = fic_article_id(p)
+    title = article_title(p).strip()
+    if attached_article(p) or aid:
+        blocked = fic_article_block(series, aid, title)
+        if blocked:
+            return 'skip', blocked
+        return 'article', title or 'Untitled article'
+    if 'quoted' in refs and not is_long_form(p):
+        return 'skip', 'quote-only chronology label'
+    if 'replied_to' in refs and not is_long_form(p):
+        return 'skip', 'reply'
+    if is_long_form(p):
+        return 'embed', ''
+    own = clean(full_text(p))
+    if ANNOUNCEMENT_RE.search(own):
+        return 'skip', 'announcement-only post'
+    return 'skip', 'not a long-form story'
+
+
 def series_by_author(d):
     return {s['author']['id']: s for s in d['series']}
 
@@ -730,6 +887,22 @@ def cache_post(series, pid, p, extra):
         caption = clean(full_text(p)).replace('\n', ' ')
         if caption:
             rec['caption'] = caption[:140]
+    elif mode == 'fic':
+        # Title or article id only. Never the announcement, the story, or article plain_text.
+        title = article_title(p).strip()
+        aid = fic_article_id(p)
+        if title or aid:
+            if title:
+                rec['article_title'] = title[:CAPTION_LIMIT]
+            if aid:
+                rec['article_id'] = aid
+            cover = (extra or {}).get('cover_url')
+            if cover:
+                rec['cover_url'] = cover
+        else:
+            first = fic_first_line(p)
+            if first:
+                rec['title'] = first
     else:
         rec['text'] = clean(full_text(p))
         rec['article_title'] = article_title(p) or None
@@ -764,6 +937,8 @@ def ingest(d, files):
             ingest_letters(series, rows)
         elif mode == 'short':
             ingest_shorts(series, rows)
+        elif mode == 'fic':
+            ingest_fics(series, rows)
         else:
             ingest_articles(series, rows)
     if ignored:
@@ -858,6 +1033,101 @@ def ingest_shorts(series, rows):
             series.setdefault('skipped', {})[pid] = why
             skipped.append((pid, why, preview[:90]))
     print('[%s] Added %d new short(s) to arc "new" (needs_review):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s] | %s' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
+
+
+def ingest_fics(series, rows):
+    """Aurondarklord: one chronology, two kinds. New entries land in the new arc.
+
+    An X Article that is not a known meta/non-fic title becomes an article card.
+    A long-form story post becomes an embed. The announcement text and the story
+    body are not stored. Cover URLs come only from cover media. Retweets, list
+    posts, quote-only labels, short replies, and announcement-only posts are
+    skipped. Placement is --move, after review.
+    """
+    seen = known_post_ids(series)
+    added, skipped = [], []
+    for p, media in rows:
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        edits = edit_ids_of(p)
+        touch_newest(series, pid, latest)
+        if any(eid in seen for eid in edits):
+            replaced = False
+            for ch in series['chapters']:
+                if not (set(ch.get('post_ids') or []) & set(edits)):
+                    continue
+                old = str(ch['post_ids'][0])
+                if latest not in seen and old.isdigit() and int(latest) > int(old):
+                    ch['post_ids'][0] = latest
+                    ch['needs_review'] = True
+                    series.setdefault('skipped', {})[old] = 'earlier edit'
+                    seen.add(latest)
+                    added.append((latest, 'latest edit', ch.get('title') or ''))
+                    replaced = True
+                break
+            for eid in edits:
+                if replaced and eid == latest:
+                    continue
+                if eid in seen:
+                    still_listed = any(eid in (c.get('post_ids') or []) for c in series['chapters'])
+                    if not still_listed and eid not in series.get('excluded', {}):
+                        series.setdefault('skipped', {})[eid] = 'earlier edit'
+                    continue
+                remember_skipped(series, seen, eid, 'earlier edit')
+            continue
+        for eid in edits:
+            if eid != latest and eid not in seen:
+                remember_skipped(series, seen, eid, 'earlier edit')
+        seen.add(latest)
+        cover = cover_url_of(p, media)
+        cache_post(series, latest, p, {'cover_url': cover} if cover else {})
+        kind, info = classify_fic(p, series)
+        label = fic_first_line(p)
+        if kind == 'article':
+            aid = fic_article_id(p)
+            entry = {
+                'arc': 'new', 'kind': 'article', 'post_ids': [latest],
+                'date': (p.get('created_at') or '')[:10],
+                'title': info,
+                'article_title': info,
+                'needs_review': True}
+            if not entry['date']:
+                entry.pop('date')
+            if aid:
+                entry['article_id'] = aid
+                entry['article_url'] = 'https://x.com/i/article/%s' % aid
+                if aid not in seen:
+                    seen.add(aid)
+            if cover:
+                entry['cover_url'] = cover
+            series['chapters'].append(entry)
+            added.append((latest, 'article', info[:60]))
+        elif kind == 'embed':
+            title = label or 'Untitled'
+            entry = {
+                'arc': 'new', 'kind': 'embed', 'post_ids': [latest],
+                'date': (p.get('created_at') or '')[:10],
+                'title': title,
+                'needs_review': True}
+            if not entry['date']:
+                entry.pop('date')
+            series['chapters'].append(entry)
+            added.append((latest, 'embed', title))
+        else:
+            why = info or 'not a chapter'
+            series.setdefault('skipped', {})[latest] = why
+            aid = fic_article_id(p)
+            if aid and aid not in seen and aid != latest:
+                series.setdefault('skipped', {})[aid] = why
+                seen.add(aid)
+            skipped.append((latest, why, label))
+    print('[%s] Added %d new chapter(s) to arc "new" (needs_review):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
@@ -1032,8 +1302,29 @@ def series_dir(series):
     return sid
 
 
+def chapter_kind(series, ch):
+    """Per-chapter kind for a mixed series. Older series keep one kind."""
+    k = ch.get('kind')
+    if k in ('article', 'embed'):
+        return k
+    if series.get('kind') == 'embed':
+        return 'embed'
+    return 'article'
+
+
+def series_uses_embed(series):
+    if series.get('kind') == 'embed':
+        return True
+    if series.get('kind') != 'mixed' and ingest_mode(series) != 'fic':
+        return False
+    return any(chapter_kind(series, ch) == 'embed' for ch in series.get('chapters') or [])
+
+
 def count_label(series):
     n = len(series.get('chapters') or [])
+    if ingest_mode(series) == 'fic':
+        articles = sum(1 for ch in series.get('chapters') or [] if chapter_kind(series, ch) == 'article')
+        return '%d stories (%d articles, %d posts)' % (n, articles, n - articles)
     if ingest_mode(series) == 'short':
         return '%d shorts' % n
     labels = [label_of(ch) for ch in series.get('chapters') or []]
@@ -1059,7 +1350,7 @@ def story_positions(series):
 
 
 def entry_label(series, ch, pos):
-    if ingest_mode(series) == 'short':
+    if ingest_mode(series) in ('short', 'fic'):
         return str(pos[id(ch)])
     return label_of(ch)
 
@@ -1068,6 +1359,8 @@ def format_note(series):
     if series.get('kind') == 'extracted':
         return ("Letters posted on X, shown here with the author's permission. "
                 "Each part links to the original post.")
+    if ingest_mode(series) == 'fic':
+        return 'X Articles and long-form posts, in in-universe order. Articles open on X. Posts are read in the official embeds.'
     if ingest_mode(series) == 'short':
         return 'Short stories on X, in in-universe order, read in the official post embeds.'
     if series.get('kind') == 'embed':
@@ -1186,7 +1479,7 @@ def listing_html(series):
                 prev = ordered[i - 1] if i else None
                 nxt = ordered[i + 1] if i + 1 < len(ordered) else None
                 block.extend(extracted_letter_lines(series, ch, label, aid, prev, nxt, side))
-            elif series.get('kind') == 'embed':
+            elif chapter_kind(series, ch) == 'embed':
                 for pid in ch['post_ids']:
                     block.append(embed_html(series, ch, pid))
                 links = [
@@ -1271,7 +1564,10 @@ def build(d):
     root = site_root(site)
     site_title = site.get('title', 'Malfoid story reader')
     image = root + 'assets/og-image.png'
-    names = ['@' + s['author']['username'] for s in d['series']]
+    # The preview image still names the original three series. Its alt is inlined
+    # on every page, so a series that is not on that image sets
+    # include_in_preview_alt to false and does not rewrite the other pages.
+    names = ['@' + s['author']['username'] for s in d['series'] if s.get('include_in_preview_alt', True)]
     if len(names) > 2:
         who = '%s, and %s' % (', '.join(names[:-1]), names[-1])
     elif len(names) == 2:
@@ -1299,12 +1595,18 @@ def build(d):
         href = series_dir(series) + '/'
         label = count_label(series)
         nav, listing, shown = listing_html(series)
-        uses_embed = series.get('kind') == 'embed'
+        uses_embed = series_uses_embed(series)
         extracted = series.get('kind') == 'extracted'
         blurb_count = format_note(series)
         if extracted:
             extracted_total += shown
             verify_vendored_media(series, load_sidecar(series))
+        elif ingest_mode(series) == 'fic':
+            for ch in series['chapters']:
+                if chapter_kind(series, ch) == 'embed':
+                    embed_total += 1
+                else:
+                    article_total += 1
         elif uses_embed:
             embed_total += shown
         else:
@@ -1350,7 +1652,7 @@ def build(d):
             nav='', body=listing, footer=page_footer,
             script=EMBED_SCRIPT if uses_embed else '',
             meta=('In in-universe order, not posting order. Last checked %s.'
-                  if ingest_mode(series) == 'short' else
+                  if ingest_mode(series) in ('short', 'fic') else
                   'In story order. Last checked %s.') % esc(series.get('updated') or updated))
         # The series id stays on the header so the old in-page hash still lands on the title.
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
@@ -1379,7 +1681,7 @@ def build(d):
         nav='', body='<ul class="series-index">\n%s\n</ul>' % '\n'.join(cards),
         footer=home_footer, script='',
         meta='Each series is in story order. Last checked %s.' % esc(updated))
-    home = home.replace('</head>', HOME_SCRIPT + '\n</head>', 1)
+    home = home.replace('</head>', home_hash_script(d['series']) + '\n</head>', 1)
     write_html(INDEX, home)
     version = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
     print('Built index.html: %d series, %d article chapters, %d embedded parts, %d extracted parts, v=%s' % (
@@ -1409,9 +1711,10 @@ def embed_html(series, ch, pid=None):
     url = 'https://twitter.com/%s/status/%s' % (handle, pid)
     label = label_of(ch)
     fallback = ch.get('title') or ('Part %s' % label)
+    when = ch.get('date') or ''
     return ('<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none">'
             '<p lang="en" dir="ltr">%s</p>&mdash; %s (@%s)<br><a href="%s">%s</a></blockquote></div>'
-            % (esc(fallback), esc(name), esc(handle), esc(url), esc(ch.get('date', ''))))
+            % (esc(fallback), esc(name), esc(handle), esc(url), esc(when if when else 'View on X')))
 
 
 TEMPLATE = u'''<!doctype html>
@@ -1486,6 +1789,44 @@ HOME_SCRIPT = r'''<script>
 }());
 </script>
 '''
+
+# Hash routes already written into HOME_SCRIPT. A new series, and a former path
+# that is not one of these, are appended so a rename does not need a hand edit.
+HOME_HASH_HANDLED = {
+    'love-at-second-sight',
+    'letters-to-my-cousin',
+    'karlas-malfoid-shorts',
+    'malfoid-shorts',
+}
+
+
+def home_hash_script(series_list):
+    """Home-page hash router. The legacy branches stay byte-for-byte."""
+    extra = []
+    for s in series_list:
+        new_id = series_dir(s)
+        for old_id in s.get('former_paths') or []:
+            if old_id in HOME_HASH_HANDLED or old_id == new_id:
+                continue
+            extra.append(
+                "  } else if (h === '#%s' || h.indexOf('#%s-') === 0) {\n"
+                "    if (h === '#%s') h = '#%s';\n"
+                "    else if (h.indexOf('#%s-') === 0) h = '#%s-' + h.substring(%d);\n"
+                "    location.replace('%s/' + h);"
+                % (old_id, old_id, old_id, new_id, old_id, new_id, len(old_id) + 2, new_id))
+        if new_id not in HOME_HASH_HANDLED:
+            extra.append(
+                "  } else if (h === '#%s' || h.indexOf('#%s-') === 0) {\n"
+                "    location.replace('%s/' + h);"
+                % (new_id, new_id, new_id))
+    if not extra:
+        return HOME_SCRIPT
+    needle = "    location.replace('karlas-malfoid-shorts/' + h);\n  }\n}());"
+    if needle not in HOME_SCRIPT:
+        sys.exit('home hash script anchor missing')
+    insert = "    location.replace('karlas-malfoid-shorts/' + h);\n" + '\n'.join(extra) + "\n  }\n}());"
+    return HOME_SCRIPT.replace(needle, insert, 1)
+
 
 # ES5 only, so iOS Safari and the X in-app browser can run it.
 # Blockquotes start as tw-pending and become twitter-tweet near the viewport,
@@ -1749,6 +2090,23 @@ def main():
         if ingest_mode(series) == 'short':
             if len(entry.get('summary') or '') > 140 and not a.summary:
                 entry['summary'] = (entry.get('summary') or '')[:140]
+        elif ingest_mode(series) == 'fic':
+            if not a.summary:
+                entry.pop('summary', None)
+            if not entry.get('date'):
+                entry.pop('date', None)
+            if c.get('article_id') or c.get('article_title'):
+                entry['kind'] = 'article'
+                entry['title'] = a.title or c.get('article_title') or entry['title']
+                entry['article_title'] = c.get('article_title') or entry['title']
+                if c.get('article_id'):
+                    entry['article_id'] = c['article_id']
+                    entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+                if c.get('cover_url'):
+                    entry['cover_url'] = c['cover_url']
+            else:
+                entry['kind'] = 'embed'
+                entry['title'] = (a.title or c.get('title') or entry['title'])[:FIC_TITLE_LIMIT]
         elif series.get('kind') in ('embed', 'extracted'):
             entry['part'] = c.get('part') or a.title or a.include
             if caption:
