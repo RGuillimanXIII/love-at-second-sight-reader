@@ -2,7 +2,7 @@
 """Malfoid story reader: maintain chapters.json and regenerate index.html.
 
 chapters.json holds one entry per series. Love at Second Sight chapters are
-X Article cards. Letters to My Cousin parts and the Malfoid shorts are
+X Article cards. Letters to My Cousin parts and Karla's Malfoid Shorts are
 official X post embeds. Article bodies, letter bodies, and short post bodies
 are never stored.
 
@@ -797,7 +797,7 @@ def build(d):
         if series.get('master_list_url'):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
-        page_desc = '%s by @%s. %s %s' % (series['title'], handle, label, blurb_count)
+        page_desc = '%s by @%s. %s. %s' % (series['title'], handle, label, blurb_count)
         page_footer = ('This is an unofficial fan reading list of %s by '
                        '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
                        'The words and images belong to the author. Please read, like, and repost them on X. '

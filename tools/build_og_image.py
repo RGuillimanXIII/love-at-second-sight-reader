@@ -56,7 +56,7 @@ def fit(kind, text, start, minimum):
     return font(kind, minimum)
 
 
-series_line = 'Love at Second Sight  ·  Letters to My Cousin  ·  Malfoid shorts'
+series_line = "Love at Second Sight  ·  Letters to My Cousin  ·  Karla's Malfoid Shorts"
 author_line = '@Veydrick  ·  @jardiniernormie  ·  @KarlaBoban97'
 kicker = font('sans', 26)
 title = fit('italic', 'Malfoid story reader', 84, 56)
