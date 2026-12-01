@@ -14,8 +14,9 @@ Usage:
       @Veydrick posts whose X Article title is "Love at Second Sight Chapter N"
       are added in chapter order with needs_review=true.
       @jardiniernormie posts whose text starts with "Letters to my cousin - Part N"
-      or "Part N" (4.5 and similar are fine) are added in part order with
-      needs_review=true, using the latest edit id. Quote posts are kept.
+      (any case, hyphen or en/em dash or colon, flexible spacing, decimals
+      such as 4.5) are added in part order with needs_review=true, using the
+      latest edit id. A bare "Part N" is not a part. Quote posts are kept.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -36,9 +37,10 @@ INDEX = os.path.join(ROOT, 'index.html')
 
 ARTICLE_TITLE_RE = re.compile(r'Love\s+at\s+Second\s+Sight\s+Chapter\s+(\d+)\s*$', re.I)
 ARTICLE_URL_RE = re.compile(r'https?://(?:www\.)?(?:x|twitter)\.com/i/article/(\d+)', re.I)
-# Heading only. The match itself is the caption; the rest of the post is the letter and is not stored.
+# Heading only. The series title is required, so a bare "Part N" is not a part.
+# The match itself is the caption; the rest of the post is the letter and is not stored.
 PART_RE = re.compile(
-    r"^\s*(?:letters\s+to\s+my\s+cousin\b\s*[-–—:]*\s*)?part\s+(\d+(?:\.\d+)?)\b",
+    r"^\s*letters\s+to\s+my\s+cousin\b\s*[-–—:]*\s*part\s+(\d+(?:\.\d+)?)\b",
     re.I)
 CAPTION_LIMIT = 400
 
