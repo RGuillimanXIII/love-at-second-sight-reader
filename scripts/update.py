@@ -7,7 +7,7 @@ Article and letter bodies are never stored.
 
 Usage:
   python3 scripts/update.py --build
-      Regenerate index.html from chapters.json (no network).
+      Regenerate index.html and each series page from chapters.json (no network).
   python3 scripts/update.py RESP.json [RESP2.json ...]
       Ingest raw X API v2 responses (search results; the MCP wrapper text
       around the JSON is fine). Posts are routed by author id.
@@ -27,13 +27,15 @@ Usage:
       Remove an entry and add it to that series' excluded.
   python3 scripts/update.py --include ID --after OTHER_ID [--arc ARC] --title T --summary S
       Add a post (e.g. one in excluded/skipped) back; caption comes from posts_cache.
-Every mutating command also rebuilds index.html.
+Every mutating command also rebuilds index.html and each series page.
 """
 import argparse, hashlib, html, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'chapters.json')
 INDEX = os.path.join(ROOT, 'index.html')
+DEFAULT_PAGES = 'https://rguillimanxiii.github.io/malfoid-reader/'
+DEFAULT_REPO = 'https://github.com/RGuillimanXIII/malfoid-reader'
 
 ARTICLE_TITLE_RE = re.compile(r'Love\s+at\s+Second\s+Sight\s+Chapter\s+(\d+)\s*$', re.I)
 ARTICLE_URL_RE = re.compile(r'https?://(?:www\.)?(?:x|twitter)\.com/i/article/(\d+)', re.I)
@@ -516,129 +518,194 @@ def arc_dom_id(series_id, arc_id):
     return '%s-%s' % (series_id, arc_id)
 
 
+def site_root(site):
+    pages = (site or {}).get('pages_url') or DEFAULT_PAGES
+    if not pages.endswith('/'):
+        pages += '/'
+    return pages
+
+
+def series_dir(series):
+    sid = series['id']
+    if not re.match(r'^[a-z0-9-]+$', sid):
+        sys.exit('series id is not a safe page path: %s' % sid)
+    return sid
+
+
+def count_label(series):
+    n = len(series.get('chapters') or [])
+    labels = [label_of(ch) for ch in series.get('chapters') or []]
+    if series.get('kind') == 'embed':
+        if len(labels) > 1:
+            dotted = [x for x in labels if '.' in x]
+            extra = (', including %s' % ', '.join(dotted)) if dotted else ''
+            return '%d parts (%s–%s%s)' % (n, labels[0], labels[-1], extra)
+        return '%d parts' % n
+    return '%d chapters' % n
+
+
+def series_arcs(series):
+    arcs = list(series.get('arcs') or [])
+    arc_ids = [a['id'] for a in arcs]
+    if any(ch['arc'] == 'new' for ch in series['chapters']) and 'new' not in arc_ids:
+        arcs.append({'id': 'new', 'title': 'Newest (not yet placed)',
+                     'blurb': 'Recently posted entries that have not been placed yet.'})
+    return arcs
+
+
+def listing_html(series):
+    """The chapter or part list for one series. Anchor ids stay stable."""
+    handle = series['author']['username']
+    sid = series['id']
+    arcs = series_arcs(series)
+    inner = []
+    blocks = []
+    shown = 0
+    for a in arcs:
+        items = [ch for ch in series['chapters'] if ch['arc'] == a['id']]
+        if not items:
+            continue
+        shown += len(items)
+        dom = arc_dom_id(sid, a['id'])
+        block = ['<section class="arc" id="%s">' % esc(dom),
+                 '<h3 class="arc-title">%s</h3>' % esc(a['title'])]
+        if a.get('blurb'):
+            block.append('<p class="sub">%s</p>' % esc(a['blurb']))
+        first_label = label_of(items[0])
+        last_label = label_of(items[-1])
+        inner.append('<a class="btn" href="#%s">%s <span class="c">%s–%s</span></a>' % (
+            esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
+        for ch in items:
+            label = label_of(ch)
+            aid = anchor_id(sid, label)
+            block.append('<article class="short" id="%s">' % esc(aid))
+            block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
+            if ch.get('summary'):
+                block.append('<p class="sum">%s</p>' % esc(ch['summary']))
+            if series.get('kind') == 'embed':
+                block.append(embed_html(series, ch))
+                links = [
+                    '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a>'
+                    % (esc(handle), ch['post_ids'][0]),
+                    '<a href="#%s">#%s</a>' % (esc(aid), esc(label)),
+                    '<a href="#top">top</a>']
+                block.append('<p class="orig">%s</p>' % ' · '.join(links))
+            else:
+                block.append(article_card_html(ch, label))
+                links = []
+                article_url = ch.get('article_url') or (
+                    ('https://x.com/i/article/%s' % ch['article_id']) if ch.get('article_id') else None)
+                if article_url:
+                    links.append('<a href="%s" target="_blank" rel="noopener">Open article on X</a>' % esc(article_url))
+                links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>'
+                             % (esc(handle), ch['post_ids'][0]))
+                links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
+                links.append('<a href="#top">top</a>')
+                block.append('<p class="orig">%s</p>' % ' · '.join(links))
+            block.append('</article>')
+        block.append('</section>')
+        blocks.append('\n'.join(block))
+    nav = ''
+    if len(inner) > 1:
+        nav = '<nav class="jump" aria-label="%s">\n  %s\n  </nav>' % (esc(series['title']), '\n  '.join(inner))
+    return nav, '\n'.join(blocks), shown
+
+
+def write_html(path, text):
+    folder = os.path.dirname(path)
+    if folder and not os.path.isdir(folder):
+        os.makedirs(folder)
+    with open(path, 'w', encoding='utf-8') as f:
+        f.write(text)
+
+
+def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, intro, nav, body, footer, script, meta):
+    return TEMPLATE.format(
+        title=esc(title), desc=esc(desc), canonical=esc(canonical), image=esc(image),
+        image_alt=esc(image_alt), css=css, kicker=kicker, heading=esc(heading),
+        intro=intro, nav=nav, body=body, footer=footer, script=script, meta=meta)
+
+
 def build(d):
     site = d.get('site') or {}
-    pages = site.get('pages_url', 'https://rguillimanxiii.github.io/love-at-second-sight-reader/')
+    root = site_root(site)
     site_title = site.get('title', 'Malfoid story reader')
+    image = root + 'assets/og-image.png'
+    image_alt = site_title + '. Stories by @Veydrick and @jardiniernormie.'
+    css = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
+    updated = d.get('updated', '')
+    takedown = ('If you wrote one of these and want this page changed or taken down, ask '
+                '<a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> '
+                'and it will be done.')
+    cards = []
     article_total = 0
     embed_total = 0
-    body = []
-    toc = []
-    credit_bits = []
     for series in d['series']:
         handle = series['author']['username']
         name = series['author'].get('name') or handle
         prof = 'https://x.com/' + handle
-        credit_bits.append(
-            '<a href="#%s">%s</a> by <a href="%s" target="_blank" rel="noopener">@%s</a>'
-            % (esc(series['id']), esc(series['title']), esc(prof), esc(handle)))
-        arcs = list(series.get('arcs') or [])
-        arc_ids = [a['id'] for a in arcs]
-        if any(ch['arc'] == 'new' for ch in series['chapters']) and 'new' not in arc_ids:
-            arcs.append({'id': 'new', 'title': 'Newest (not yet placed)',
-                         'blurb': 'Recently posted entries that have not been placed yet.'})
-        sid = series['id']
-        sec = ['<section class="series" id="%s">' % esc(sid),
-               '<h2>%s</h2>' % esc(series['title']),
-               '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
-               % (esc(prof), esc(name), esc(handle))]
-        if series.get('blurb'):
-            sec.append('<p class="sub">%s</p>' % esc(series['blurb']))
-        if series.get('master_list_url'):
-            sec.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
-                       % esc(series['master_list_url']))
-        inner = []
-        arc_html = []
-        shown = 0
-        for a in arcs:
-            items = [ch for ch in series['chapters'] if ch['arc'] == a['id']]
-            if not items:
-                continue
-            shown += len(items)
-            dom = arc_dom_id(sid, a['id'])
-            block = ['<section class="arc" id="%s">' % esc(dom),
-                     '<h3 class="arc-title">%s</h3>' % esc(a['title'])]
-            if a.get('blurb'):
-                block.append('<p class="sub">%s</p>' % esc(a['blurb']))
-            first_label = label_of(items[0])
-            last_label = label_of(items[-1])
-            inner.append('<a class="btn" href="#%s">%s <span class="c">%s–%s</span></a>' % (
-                esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
-            for ch in items:
-                label = label_of(ch)
-                aid = anchor_id(sid, label)
-                block.append('<article class="short" id="%s">' % esc(aid))
-                block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
-                if ch.get('summary'):
-                    block.append('<p class="sum">%s</p>' % esc(ch['summary']))
-                if series.get('kind') == 'embed':
-                    block.append(embed_html(series, ch))
-                    links = [
-                        '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a>'
-                        % (esc(handle), ch['post_ids'][0]),
-                        '<a href="#%s">#%s</a>' % (esc(aid), esc(label)),
-                        '<a href="#top">top</a>']
-                    block.append('<p class="orig">%s</p>' % ' · '.join(links))
-                else:
-                    block.append(article_card_html(ch, label))
-                    links = []
-                    article_url = ch.get('article_url') or (
-                        ('https://x.com/i/article/%s' % ch['article_id']) if ch.get('article_id') else None)
-                    if article_url:
-                        links.append('<a href="%s" target="_blank" rel="noopener">Open article on X</a>' % esc(article_url))
-                    links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>'
-                                 % (esc(handle), ch['post_ids'][0]))
-                    links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
-                    links.append('<a href="#top">top</a>')
-                    block.append('<p class="orig">%s</p>' % ' · '.join(links))
-                block.append('</article>')
-            block.append('</section>')
-            arc_html.append('\n'.join(block))
-        if len([a for a in arcs if any(ch['arc'] == a['id'] for ch in series['chapters'])]) > 1:
-            sec.append('<nav class="jump" aria-label="%s">' % esc(series['title']))
-            sec.append('  ' + '\n  '.join(inner))
-            sec.append('</nav>')
-        sec.extend(arc_html)
-        sec.append('</section>')
-        body.append('\n'.join(sec))
-        if series.get('kind') == 'embed':
+        href = series_dir(series) + '/'
+        label = count_label(series)
+        nav, listing, shown = listing_html(series)
+        uses_embed = series.get('kind') == 'embed'
+        if uses_embed:
             embed_total += shown
-            labels = [label_of(ch) for ch in series['chapters']]
-            count_label = ('parts %s–%s' % (labels[0], labels[-1])) if len(labels) > 1 else ('%d parts' % shown)
+            blurb_count = 'Long-form posts on X, read in the official post embeds.'
         else:
             article_total += shown
-            count_label = '%d chapters' % shown
-        toc.append('<a class="btn" href="#%s">%s <span class="c">@%s · %s</span></a>' % (
-            esc(sid), esc(series['title']), esc(handle), count_label))
+            blurb_count = 'X Articles. Each chapter opens the official article on X.'
+        cards.append(
+            '<li><h2><a href="%s">%s</a></h2>'
+            '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
+            '<p class="sum">%s. %s</p>'
+            '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
+            % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
+               esc(label), esc(blurb_count), esc(href)))
+        bits = []
+        if series.get('blurb'):
+            bits.append('<p class="credit">%s</p>' % esc(series['blurb']))
+        if series.get('master_list_url'):
+            bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
+                        % esc(series['master_list_url']))
+        page_desc = '%s by @%s. %s %s' % (series['title'], handle, label, blurb_count)
+        page_footer = ('This is an unofficial fan reading list of %s by '
+                       '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
+                       'The words and images belong to the author. Please read, like, and repost them on X. '
+                       '<a href="../">All series</a>. %s'
+                       % (esc(series['title']), esc(prof), esc(handle), takedown))
+        page = render_page(
+            css=css, title='%s by @%s' % (series['title'], handle), desc=page_desc,
+            canonical=root + href, image=image, image_alt=image_alt,
+            kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
+            intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s%s'
+                  % (esc(prof), esc(name), esc(handle), ''.join(bits), nav),
+            nav='', body=listing, footer=page_footer,
+            script=EMBED_SCRIPT if uses_embed else '',
+            meta='In story order. Last checked %s.' % esc(updated))
+        # The series id stays on the header so the old in-page hash still lands on the title.
+        page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
+        write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
+        print('Built %s/index.html: %s' % (series_dir(series), label))
+    home_desc = 'Unofficial Malfoid story reader. ' + ' '.join(
+        '%s by @%s, %s.' % (s['title'], s['author']['username'], count_label(s)) for s in d['series'])
+    home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
+        '<a href="%s/">%s</a> by <a href="https://x.com/%s" target="_blank" rel="noopener">@%s</a>.'
+        % (esc(series_dir(s)), esc(s['title']), esc(s['author']['username']), esc(s['author']['username']))
+        for s in d['series']) + ' The words and images belong to their authors. Please read, like, and repost them on X. ' + takedown)
+    intro = site.get('intro') or (
+        'An unofficial reading list of Malfoid stories on X. Each series has its own page, and each author is credited there. '
+        'The stories are read on X. This page does not copy them.')
+    home = render_page(
+        css=css, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=image_alt,
+        kicker='Unofficial reader', heading=site_title, intro='<p class="credit">%s</p>' % esc(intro),
+        nav='', body='<ul class="series-index">\n%s\n</ul>' % '\n'.join(cards),
+        footer=home_footer, script='',
+        meta='Each series is in story order. Last checked %s.' % esc(updated))
+    home = home.replace('</head>', HOME_SCRIPT + '\n</head>', 1)
+    write_html(INDEX, home)
     version = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
-    css = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
-    bits = []
-    for series in d['series']:
-        handle = series['author']['username']
-        labels = [label_of(ch) for ch in series['chapters']]
-        if series.get('kind') == 'embed' and labels:
-            span = labels[0] if len(labels) == 1 else '%s–%s' % (labels[0], labels[-1])
-            bits.append('%s by @%s (parts %s, embedded from X)' % (series['title'], handle, span))
-        else:
-            bits.append('%s by @%s (%d chapters, each opening the official X Article)' % (
-                series['title'], handle, len(series['chapters'])))
-    meta_desc = 'Unofficial Malfoid story reader. ' + ' and '.join(bits) + '.'
-    footer = ('This is an unofficial fan reading list: %s. '
-              'The words and images belong to their authors. Please read, like, and repost them on X. '
-              'If you wrote one of these and want this page changed or taken down, ask '
-              '<a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> '
-              'and it will be done.' % ('; '.join(credit_bits)))
-    script = EMBED_SCRIPT if embed_total else ''
-    out = TEMPLATE.format(
-        title=esc(site_title), pages=esc(pages), desc=esc(meta_desc),
-        og_desc=esc(meta_desc), image_alt=esc(site_title + '. Stories by @Veydrick and @jardiniernormie.'),
-        css=css, toc='\n  '.join(toc), body='\n'.join(body),
-        updated=esc(d.get('updated', '')), footer=footer, script=script,
-        intro=esc(site.get('intro') or 'A reading list of Malfoid stories on X, in story order, with each author credited on their series. The stories are read on X. This page does not copy them.'))
-    # intro was escaped, but it is plain text. Good.
-    with open(INDEX, 'w', encoding='utf-8') as f:
-        f.write(out)
-    print('Built index.html: %d article chapters, %d embedded parts, v=%s' % (article_total, embed_total, version))
+    print('Built index.html: %d series, %d article chapters, %d embedded parts, v=%s' % (
+        len(d['series']), article_total, embed_total, version))
 
 
 def article_card_html(ch, label):
@@ -676,21 +743,21 @@ TEMPLATE = u'''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{desc}">
-<link rel="canonical" href="{pages}">
+<link rel="canonical" href="{canonical}">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="{title}">
-<meta property="og:url" content="{pages}">
+<meta property="og:site_name" content="Malfoid story reader">
+<meta property="og:url" content="{canonical}">
 <meta property="og:title" content="{title}">
-<meta property="og:description" content="{og_desc}">
-<meta property="og:image" content="{pages}assets/og-image.png">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{image}">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="{image_alt}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
-<meta name="twitter:description" content="{og_desc}">
-<meta name="twitter:image" content="{pages}assets/og-image.png">
+<meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{image}">
 <meta name="twitter:image:alt" content="{image_alt}">
 <meta name="twitter:widgets:theme" content="dark">
 <style>
@@ -699,13 +766,11 @@ TEMPLATE = u'''<!doctype html>
 </head>
 <body id="top">
 <header class="hero">
-  <p class="kicker">Unofficial reader</p>
-  <h1>{title}</h1>
-  <p class="credit">{intro}</p>
-  <nav class="jump" aria-label="Series">
-  {toc}
-  </nav>
-  <p class="meta">In story order. Last checked {updated}.</p>
+  <p class="kicker">{kicker}</p>
+  <h1>{heading}</h1>
+  {intro}
+  {nav}
+  <p class="meta">{meta}</p>
 </header>
 <main>
 {body}
@@ -716,6 +781,25 @@ TEMPLATE = u'''<!doctype html>
 {script}
 </body>
 </html>
+'''
+
+# On the home page, old in-page hashes move to the series page that still has those anchors.
+# Runs from the head, and stays ES5 for iOS Safari.
+HOME_SCRIPT = r'''<script>
+(function () {
+  var h = location.hash;
+  if (!h) return;
+  var m = /^#c(\d+)$/.exec(h);
+  if (h === '#book1' || h === '#book2' || m || h === '#love-at-second-sight' || h.indexOf('#love-at-second-sight-') === 0) {
+    if (h === '#book1') h = '#love-at-second-sight-book1';
+    else if (h === '#book2') h = '#love-at-second-sight-book2';
+    else if (m) h = '#love-at-second-sight-c-' + m[1];
+    location.replace('love-at-second-sight/' + h);
+  } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
+    location.replace('letters-to-my-cousin/' + h);
+  }
+}());
+</script>
 '''
 
 # ES5 only, so iOS Safari and the X in-app browser can run it.

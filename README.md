@@ -5,9 +5,9 @@ Unofficial reading list of Malfoid stories on X, in story order. Each series sta
 * **[Love at Second Sight](https://x.com/Veydrick)** by [Veydrick (@Veydrick)](https://x.com/Veydrick). X Articles, Book 1 then Book 2. X does not offer an official Article embed (`publish.x.com/oembed` returns 404 for `x.com/i/article/…` URLs; `widgets.js` has no article embed type; `platform.twitter.com/embed/article.html` returns 403). Article pages also cannot be framed (`X-Frame-Options: SAMEORIGIN` and `Content-Security-Policy: frame-ancestors 'self' https://x.com https://twitter.com`). Each chapter is a card with the official title and cover (the cover loads from X's `pbs.twimg.com` CDN) and a **Read the article on X** link to `https://x.com/i/article/<article id>`. The announcement post is a second link. The article body is not copied.
 * **[Letters to My Cousin](https://x.com/jardiniernormie)** by [jardiniernormie (@jardiniernormie)](https://x.com/jardiniernormie), numeric id `1267576165025398785`. These are long-form posts (`note_tweet`), not X Articles. Each part quotes the previous part and carries photos or video. Each part is an official X post embed (`blockquote.twitter-tweet` plus `platform.twitter.com/widgets.js`), so the letter is read on X and views can count. The letter body is not copied into the page. Part 4.5 sits between Part 4 and Part 5. Only the latest edit id of each part is listed.
 
-Live site: https://rguillimanxiii.github.io/love-at-second-sight-reader/
+Live site: https://rguillimanxiii.github.io/malfoid-reader/
 
-The repository name stays `love-at-second-sight-reader`. GitHub Pages serves `master` from the repo root.
+Repository: `https://github.com/RGuillimanXIII/malfoid-reader`. GitHub Pages serves `master` from the repo root. The Pages path is lowercase `malfoid-reader`.
 
 Veydrick also keeps a [master chapter list](https://x.com/Veydrick/status/2120556483221897255) on X.
 
@@ -26,14 +26,15 @@ Veydrick also keeps a [master chapter list](https://x.com/Veydrick/status/212055
       * Letters to My Cousin: `arc`, `part` (`"4.5"` sorts between `"4"` and `"5"`), `post_ids` (the latest edit id only), `date`, `title`, `summary` (a short caption, never the letter). No letter body.
     * `excluded` / `skipped`: posts deliberately left out, so updates don't suggest them again. Superseded letter edits live in `skipped`.
     * `posts_cache`: short records from ingest. Letter entries store the heading caption only.
-* `index.html` is **generated**, so don't edit it. One static page, CSS inlined. Love at Second Sight has no post embed. Letters embeds are activated by a small ES5 script (safe on iOS Safari) that loads `widgets.js` as each part nears the screen.
-* `assets/style.css` is inlined into `index.html` at build time.
+* `index.html` is **generated**, so don't edit it. It is the home page: the site title, a short intro, and one entry per series (author, count, and a link). It does not list chapters or parts.
+* `love-at-second-sight/index.html` and `letters-to-my-cousin/index.html` are **generated** too. They hold the listings. Love at Second Sight has no post embed. Letters embeds are activated by a small ES5 script (safe on iOS Safari) that loads `widgets.js` as each part nears the screen. Chapter and part anchors are unchanged (`#love-at-second-sight-c-1`, `#letters-to-my-cousin-c-4-5`, and the book anchors). A hash on the home page for one of those ids is sent to the series page.
+* `assets/style.css` is inlined into each generated page at build time.
 * `assets/og-image.png` is the link preview. Rebuild it with `python3 tools/build_og_image.py` after changing the title lockup.
-* `scripts/update.py` ingests new posts, edits the order, and rebuilds the page (`--help`).
+* `scripts/update.py` ingests new posts, edits the order, and rebuilds every generated page (`--help`).
 
 ## Updating (twice weekly)
 
-Repo: `https://github.com/RGuillimanXIII/love-at-second-sight-reader` (branch `master`)
+Repo: `https://github.com/RGuillimanXIII/malfoid-reader` (branch `master`)
 
 1. `git pull` in the clone.
 2. Fetch posts newer than each series' `newest_post_id` with the X API v2 (the X MCP `search_posts_all`, saving with write_to_file). Do this once per author. Use `max_results=25` and
@@ -52,6 +53,6 @@ Repo: `https://github.com/RGuillimanXIII/love-at-second-sight-reader` (branch `m
    * A thread continuation: `--attach <ID> --to <FIRST_POST_ID>`. A wrongly added post: `--exclude <ID>`.
      A skipped post that belongs on the list: `--include <ID> --after <PREV_ID> --title … --summary …`.
    * To move one inside its series: `python3 scripts/update.py --move <ID> --after <PREV_ID> [--arc book2]`
-5. `git add -A && git commit -m "Update stories" && git push`. GitHub Pages serves `master` (root) and usually goes live within a minute.
+5. `git add -A && git commit -m "Update stories" && git push`. That commit includes `index.html` and both series pages, which `update.py` rewrites together. GitHub Pages serves `master` (root) and usually goes live within a minute.
 
 Takedown: if an author wants this changed or removed, contact [@RGuillimanXIII](https://x.com/RGuillimanXIII).
