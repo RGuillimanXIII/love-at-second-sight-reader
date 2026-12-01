@@ -2,11 +2,14 @@
 """Malfoid story reader: maintain chapters.json and regenerate index.html.
 
 chapters.json holds one entry per series. Love at Second Sight chapters are
-X Article cards. Karla's Malfoid Shorts are official X post embeds. Letters
-to My Cousin is the one extracted series: the letter text and media live in
-letters-to-my-cousin/letters.json, and the page shows them with a link to
-the original post. Article bodies and short post bodies are never stored.
+X Article cards. Letters to My Cousin is the one extracted series: the letter
+text and media live in letters-to-my-cousin/letters.json, and the page shows
+them with a link to the original post. Article bodies are never stored.
 No other series, including any future one, may store a post body.
+
+Karla's Malfoid Shorts (@KarlaBoban97, author id 2009643135618756609) is
+removed. Posts from that account are ignored. The script does not recreate
+karlas-malfoid-shorts or malfoid-shorts, and --build deletes those paths.
 
 Usage:
   python3 scripts/update.py --build
@@ -28,9 +31,8 @@ Usage:
       For the extracted series, the letter text and media are written to the
       sidecar (note_tweet when present, otherwise text). A later edit replaces
       that part's text and media. The quoted post is not stored as a letter.
-      @KarlaBoban97 original posts that mention Malfoid and have an image are
-      added to the "new" arc with needs_review=true. Quote posts and other
-      replies are skipped. The stored caption is a short title and summary.
+      @KarlaBoban97 posts are ignored. A saved response for that account does
+      not create a series, a page, or a redirect.
       @Aurondarklord posts are not placed in the chronology. An original post
       with an X Article whose title is not an exact non_fic_article_titles
       entry is appended to the "new" arc as an article card with
@@ -53,7 +55,7 @@ Usage:
       Add a post (e.g. one in excluded/skipped) back; caption comes from posts_cache.
 Every mutating command also rebuilds index.html and each series page.
 """
-import argparse, hashlib, html, json, os, re, sys
+import argparse, hashlib, html, json, os, re, shutil, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'chapters.json')
@@ -90,7 +92,79 @@ def load():
 
 # These series stay cards or embeds. A letter body must never land on them,
 # even if a future edit flips their kind or adds a sidecar.
-PROTECTED_SERIES = ('love-at-second-sight', 'karlas-malfoid-shorts')
+PROTECTED_SERIES = ('love-at-second-sight',)
+
+# Karla's Malfoid Shorts was removed from the reader. Matching a saved X
+# response, or putting the series back into chapters.json, must not ingest
+# it or rebuild its pages.
+REMOVED_SERIES_IDS = frozenset((
+    'karlas-malfoid-shorts',
+    'malfoid-shorts',
+))
+REMOVED_AUTHOR_IDS = frozenset((
+    '2009643135618756609',
+))
+REMOVED_USERNAMES = frozenset((
+    'karlaboban97',
+))
+# Series pages already inline this sentence, and assets/og-image.png still
+# uses the same lockup. Recomputing the alt from the series list would
+# rewrite those pages, so a rebuild keeps this exact string on each series
+# page. The home page alt is computed from the series that remain.
+FROZEN_SERIES_IMAGE_ALT = (
+    'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, and @KarlaBoban97.'
+)
+
+
+def removed_series_reason(series):
+    sid = series.get('id') or ''
+    if sid in REMOVED_SERIES_IDS:
+        return 'series id %s' % sid
+    for old in series.get('former_paths') or []:
+        if old in REMOVED_SERIES_IDS:
+            return 'former path %s' % old
+    author = series.get('author') or {}
+    aid = str(author.get('id') or '')
+    if aid in REMOVED_AUTHOR_IDS:
+        return 'author id %s' % aid
+    username = author.get('username') or ''
+    if username.lower() in REMOVED_USERNAMES:
+        return 'author @%s' % username
+    return None
+
+
+def assert_no_removed_series(d):
+    for series in d.get('series') or []:
+        why = removed_series_reason(series)
+        if why:
+            sys.exit("refusing removed series (%s). Karla's Malfoid Shorts is not ingested or rebuilt." % why)
+
+
+def post_is_removed(p):
+    """True for @KarlaBoban97. A saved response must not recreate her series."""
+    aid = str(p.get('author_id') or '')
+    if aid in REMOVED_AUTHOR_IDS:
+        return True
+    for key in ('username', 'author_username'):
+        user = p.get(key)
+        if isinstance(user, str) and user.lower() in REMOVED_USERNAMES:
+            return True
+    return False
+
+
+def removed_author_ids(obj):
+    """Author ids to drop, including a username match in includes.users."""
+    skip = set(REMOVED_AUTHOR_IDS)
+    includes = obj.get('includes') or {}
+    users = includes.get('users') if isinstance(includes, dict) else None
+    for u in users or []:
+        if not isinstance(u, dict):
+            continue
+        username = u.get('username') or ''
+        uid = str(u.get('id') or '')
+        if uid and (uid in REMOVED_AUTHOR_IDS or username.lower() in REMOVED_USERNAMES):
+            skip.add(uid)
+    return skip
 
 
 def save(d):
@@ -101,6 +175,7 @@ def save(d):
 
 
 def assert_series_bodies(d):
+    assert_no_removed_series(d)
     ids = [s.get('id') for s in d.get('series', [])]
     for sid in PROTECTED_SERIES:
         if sid not in ids:
@@ -916,11 +991,14 @@ def cache_post(series, pid, p, extra):
 
 
 def ingest(d, files):
+    assert_no_removed_series(d)
     grouped = {s['author']['id']: [] for s in d['series']}
     ignored = 0
+    removed = 0
     for f in files:
         for obj in parse_resp(f):
             media = media_by_key(obj)
+            skip_ids = removed_author_ids(obj)
             data = obj.get('data')
             if not isinstance(data, list):
                 continue
@@ -928,9 +1006,16 @@ def ingest(d, files):
                 if not p.get('id'):
                     continue
                 aid = p.get('author_id')
+                aid_s = str(aid or '')
+                if post_is_removed(p) or (aid_s and aid_s in skip_ids):
+                    removed += 1
+                    continue
                 series = series_by_author(d).get(aid) if aid else guess_series(d, p)
                 if series is None:
                     ignored += 1
+                    continue
+                if removed_series_reason(series):
+                    removed += 1
                     continue
                 grouped[series['author']['id']].append((p, media))
     for series in d['series']:
@@ -945,6 +1030,8 @@ def ingest(d, files):
             ingest_fics(series, rows)
         else:
             ingest_articles(series, rows)
+    if removed:
+        print("Ignored %d post(s) from removed authors. Karla's Malfoid Shorts is not ingested or recreated." % removed)
     if ignored:
         print('Ignored %d post(s) from other authors or with no series match.' % ignored)
 
@@ -1009,8 +1096,11 @@ def ingest_articles(series, rows):
 
 
 def ingest_shorts(series, rows):
-    """Same rules as the Karla reader: an original Malfoid post with an image
-    lands in the new arc. The post body is not stored."""
+    """An original Malfoid post with an image lands in the new arc.
+
+    The post body is not stored. @KarlaBoban97 never reaches this function:
+    those posts are ignored, and her series is refused before ingest.
+    """
     known = {pid for ch in series['chapters'] for pid in ch['post_ids']}
     seen = known_post_ids(series)
     added, skipped = [], []
@@ -1570,22 +1660,43 @@ def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, 
         intro=intro, nav=nav, body=body, footer=footer, script=script, meta=meta)
 
 
-def build(d):
-    site = d.get('site') or {}
-    root = site_root(site)
-    site_title = site.get('title', 'Malfoid story reader')
-    image = root + 'assets/og-image.png'
-    # The preview image still names the original three series. Its alt is inlined
-    # on every page, so a series that is not on that image sets
-    # include_in_preview_alt to false and does not rewrite the other pages.
-    names = ['@' + s['author']['username'] for s in d['series'] if s.get('include_in_preview_alt', True)]
+def preview_alt(site_title, series_list):
+    names = ['@' + s['author']['username'] for s in series_list if s.get('include_in_preview_alt', True)]
     if len(names) > 2:
         who = '%s, and %s' % (', '.join(names[:-1]), names[-1])
     elif len(names) == 2:
         who = '%s and %s' % (names[0], names[1])
     else:
         who = names[0] if names else ''
-    image_alt = site_title + '. Stories by ' + who + '.'
+    return site_title + '. Stories by ' + who + '.'
+
+
+def prune_removed_pages():
+    """Delete generated Karla paths so Pages stops serving them."""
+    for sid in sorted(REMOVED_SERIES_IDS):
+        if not re.match(r'^[a-z0-9-]+$', sid):
+            sys.exit('removed series id is not a safe page path: %s' % sid)
+        path = os.path.join(ROOT, sid)
+        if os.path.isdir(path):
+            shutil.rmtree(path)
+            print('Removed %s/' % sid)
+        elif os.path.lexists(path):
+            os.remove(path)
+            print('Removed %s' % sid)
+
+
+def build(d):
+    assert_no_removed_series(d)
+    site = d.get('site') or {}
+    root = site_root(site)
+    site_title = site.get('title', 'Malfoid story reader')
+    image = root + 'assets/og-image.png'
+    # Series pages keep the alt already published on master. The shared preview
+    # image still names the original three authors, and that sentence is
+    # inlined on every series page. The home page names only the series that
+    # remain and opt into the preview alt.
+    series_image_alt = FROZEN_SERIES_IMAGE_ALT
+    home_image_alt = preview_alt(site_title, d['series'])
     css_all = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
     # Letter rules are appended after this marker. Other pages keep the CSS
     # that was already inlined, so a rebuild does not touch them.
@@ -1656,7 +1767,7 @@ def build(d):
         page = render_page(
             css=css_all if extracted else css_base,
             title='%s by @%s' % (series['title'], handle), desc=page_desc,
-            canonical=root + href, image=image, image_alt=image_alt,
+            canonical=root + href, image=image, image_alt=series_image_alt,
             kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
             intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s%s'
                   % (esc(prof), esc(name), esc(handle), ''.join(bits), nav),
@@ -1673,6 +1784,8 @@ def build(d):
         print('Built %s/index.html: %s' % (series_dir(series), label))
         current_dirs = set(series_dir(s) for s in d['series'])
         for old_id in series.get('former_paths') or []:
+            if old_id in REMOVED_SERIES_IDS:
+                sys.exit('refusing to rebuild removed path %s' % old_id)
             if old_id in current_dirs:
                 sys.exit('former path collides with a series page: %s' % old_id)
             write_html(os.path.join(ROOT, old_id, 'index.html'), alias_redirect(series, old_id, root))
@@ -1687,13 +1800,14 @@ def build(d):
         'An unofficial reading list of Malfoid stories on X. Each series has its own page, and each author is credited there. '
         'The stories are read on X. This page does not copy them.')
     home = render_page(
-        css=css_base, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=image_alt,
+        css=css_base, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=home_image_alt,
         kicker='Unofficial reader', heading=site_title, intro='<p class="credit">%s</p>' % esc(intro),
         nav='', body='<ul class="series-index">\n%s\n</ul>' % '\n'.join(cards),
         footer=home_footer, script='',
         meta='Each series is in story order. Last checked %s.' % esc(updated))
     home = home.replace('</head>', home_hash_script(d['series']) + '\n</head>', 1)
     write_html(INDEX, home)
+    prune_removed_pages()
     version = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
     print('Built index.html: %d series, %d article chapters, %d embedded parts, %d extracted parts, v=%s' % (
         len(d['series']), article_total, embed_total, extracted_total, version))
@@ -1789,13 +1903,6 @@ HOME_SCRIPT = r'''<script>
     location.replace('love-at-second-sight/' + h);
   } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
     location.replace('letters-to-my-cousin/' + h);
-  } else if (h === '#karlas-malfoid-shorts' || h.indexOf('#karlas-malfoid-shorts-') === 0 ||
-             h === '#malfoid-shorts' || h.indexOf('#malfoid-shorts-') === 0 || /^#s\d+$/.test(h) ||
-             h === '#prologue' || h === '#term' || h === '#poland' || h === '#together' ||
-             h === '#summer' || h === '#war' || h === '#new') {
-    if (h === '#malfoid-shorts') h = '#karlas-malfoid-shorts';
-    else if (h.indexOf('#malfoid-shorts-') === 0) h = '#karlas-malfoid-shorts-' + h.substring(16);
-    location.replace('karlas-malfoid-shorts/' + h);
   }
 }());
 </script>
@@ -1803,11 +1910,10 @@ HOME_SCRIPT = r'''<script>
 
 # Hash routes already written into HOME_SCRIPT. A new series, and a former path
 # that is not one of these, are appended so a rename does not need a hand edit.
+# Karla's ids are not routed. Those URLs are deleted and must not be targets.
 HOME_HASH_HANDLED = {
     'love-at-second-sight',
     'letters-to-my-cousin',
-    'karlas-malfoid-shorts',
-    'malfoid-shorts',
 }
 
 
@@ -1817,6 +1923,8 @@ def home_hash_script(series_list):
     for s in series_list:
         new_id = series_dir(s)
         for old_id in s.get('former_paths') or []:
+            if old_id in REMOVED_SERIES_IDS:
+                continue
             if old_id in HOME_HASH_HANDLED or old_id == new_id:
                 continue
             extra.append(
@@ -1825,6 +1933,8 @@ def home_hash_script(series_list):
                 "    else if (h.indexOf('#%s-') === 0) h = '#%s-' + h.substring(%d);\n"
                 "    location.replace('%s/' + h);"
                 % (old_id, old_id, old_id, new_id, old_id, new_id, len(old_id) + 2, new_id))
+        if new_id in REMOVED_SERIES_IDS:
+            continue
         if new_id not in HOME_HASH_HANDLED:
             extra.append(
                 "  } else if (h === '#%s' || h.indexOf('#%s-') === 0) {\n"
@@ -1832,10 +1942,10 @@ def home_hash_script(series_list):
                 % (new_id, new_id, new_id))
     if not extra:
         return HOME_SCRIPT
-    needle = "    location.replace('karlas-malfoid-shorts/' + h);\n  }\n}());"
+    needle = "    location.replace('letters-to-my-cousin/' + h);\n  }\n}());"
     if needle not in HOME_SCRIPT:
         sys.exit('home hash script anchor missing')
-    insert = "    location.replace('karlas-malfoid-shorts/' + h);\n" + '\n'.join(extra) + "\n  }\n}());"
+    insert = "    location.replace('letters-to-my-cousin/' + h);\n" + '\n'.join(extra) + "\n  }\n}());"
     return HOME_SCRIPT.replace(needle, insert, 1)
 
 
@@ -1983,8 +2093,9 @@ def self_test(d):
     if letters.get('kind') != 'extracted':
         sys.exit('self-test: Letters to My Cousin is not extracted')
     love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
-    karla = next(s for s in d['series'] if s['id'] == 'karlas-malfoid-shorts')
-    if love.get('kind') == 'extracted' or karla.get('kind') == 'extracted':
+    if any(s.get('id') in REMOVED_SERIES_IDS for s in d['series']):
+        sys.exit('self-test: Karla series is still registered')
+    if love.get('kind') == 'extracted':
         sys.exit('self-test: a protected series is extracted')
 
     def expect_refuse(series, mutate, label):
@@ -1997,8 +2108,13 @@ def self_test(d):
         sys.exit('self-test: accepted a body on %s (%s)' % (series['id'], label))
 
     expect_refuse(love, lambda s: s['chapters'][0].__setitem__('text', 'x' * 500), 'long text')
-    expect_refuse(karla, lambda s: s['chapters'][0].__setitem__('text', 'a short body'), 'embed text')
-    expect_refuse(karla, lambda s: s['chapters'][0].__setitem__('summary', 'y' * 500), 'long summary')
+    embed = {
+        'id': 'example-embed', 'kind': 'embed', 'ingest': 'short',
+        'chapters': [{'title': 't', 'summary': 's', 'post_ids': ['1']}],
+        'posts_cache': {},
+    }
+    expect_refuse(embed, lambda s: s['chapters'][0].__setitem__('text', 'a short body'), 'embed text')
+    expect_refuse(embed, lambda s: s['chapters'][0].__setitem__('summary', 'y' * 500), 'long summary')
     expect_refuse(letters, lambda s: s['chapters'][0].__setitem__('text', 'Dear Dudley'), 'chapter row text')
     flipped = copy.deepcopy(love)
     flipped['kind'] = 'extracted'
@@ -2064,6 +2180,101 @@ def self_test(d):
     master = {'id': '8', 'text': ' '.join('https://x.com/Aurondarklord/status/%d' % i for i in range(1, 4))}
     if classify_fic(master, auron)[0] == 'embed':
         sys.exit('self-test: a master list was embedded')
+    script = home_hash_script(d['series'])
+    for banned in ('karlas-malfoid-shorts', 'malfoid-shorts', 'Karla'):
+        if banned in script:
+            sys.exit('self-test: home hash script still points at Karla (%s)' % banned)
+    if "location.replace('aurondarklords-malfoid-fics/' + h);" not in script:
+        sys.exit('self-test: home hash script lost Aurondarklord')
+
+    def expect_removed(series_obj, label):
+        trial = copy.deepcopy(d)
+        trial['series'].append(series_obj)
+        try:
+            assert_no_removed_series(trial)
+        except SystemExit:
+            return
+        sys.exit('self-test: accepted a removed series (%s)' % label)
+
+    expect_removed({
+        'id': 'karlas-malfoid-shorts',
+        'former_paths': ['malfoid-shorts'],
+        'kind': 'embed', 'ingest': 'short',
+        'author': {'username': 'KarlaBoban97', 'id': '2009643135618756609', 'name': 'Karla'},
+        'chapters': [],
+    }, 'series id')
+    expect_removed({
+        'id': 'other-shorts',
+        'kind': 'embed', 'ingest': 'short',
+        'author': {'username': 'KarlaBoban97', 'id': '999'},
+        'chapters': [],
+    }, 'username')
+    expect_removed({
+        'id': 'redirect-only',
+        'former_paths': ['malfoid-shorts'],
+        'kind': 'article',
+        'author': {'username': 'Veydrick', 'id': '1'},
+        'chapters': [],
+    }, 'former path')
+
+    sample = {
+        'data': [
+            {
+                'id': '2107406574935322845',
+                'author_id': '2009643135618756609',
+                'text': 'Poland, 1987\nMalfoid',
+                'attachments': {'media_keys': ['m1']},
+                'created_at': '2026-10-06T00:00:00.000Z',
+            },
+            {
+                'id': '2107406574935322846',
+                'author_id': '555',
+                'username': 'KarlaBoban97',
+                'text': 'Malfoid again',
+                'attachments': {'media_keys': ['m2']},
+                'created_at': '2026-10-06T00:00:01.000Z',
+            },
+            {
+                'id': '2107406574935322847',
+                'author_id': '777',
+                'text': 'Malfoid via includes',
+                'attachments': {'media_keys': ['m3']},
+                'created_at': '2026-10-06T00:00:02.000Z',
+            },
+        ],
+        'includes': {'users': [{'id': '777', 'username': 'KarlaBoban97'}]},
+    }
+    trial = copy.deepcopy(d)
+    trial['series'].append({
+        'id': 'other-shorts',
+        'kind': 'embed', 'ingest': 'short',
+        'author': {'username': 'SomeoneElse', 'id': '42', 'name': 'Someone'},
+        'chapters': [],
+        'arcs': [{'id': 'new', 'title': 'New'}],
+    })
+    before = {s['id']: len(s.get('chapters') or []) for s in trial['series']}
+    import io, tempfile
+    from contextlib import redirect_stdout
+    fd, path = tempfile.mkstemp(prefix='resp_karla_', suffix='.json')
+    buf = io.StringIO()
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as f:
+            json.dump(sample, f)
+        with redirect_stdout(buf):
+            ingest(trial, [path])
+    finally:
+        os.remove(path)
+    if 'not ingested or recreated' not in buf.getvalue():
+        sys.exit('self-test: Karla posts were not reported as ignored')
+    after = {s['id']: len(s.get('chapters') or []) for s in trial['series']}
+    if after != before:
+        sys.exit('self-test: a Karla response changed a series')
+    stored = {pid for s in trial['series'] for ch in s.get('chapters') or [] for pid in ch.get('post_ids') or []}
+    leaked = stored & {'2107406574935322845', '2107406574935322846', '2107406574935322847'}
+    if leaked:
+        sys.exit('self-test: a Karla post was stored')
+    if any(s.get('id') in REMOVED_SERIES_IDS for s in trial['series']):
+        sys.exit('self-test: a Karla response recreated the series')
     print('self-test ok (%d parts)' % shown)
 
 
