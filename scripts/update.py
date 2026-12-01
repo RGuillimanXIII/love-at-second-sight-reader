@@ -107,12 +107,11 @@ REMOVED_AUTHOR_IDS = frozenset((
 REMOVED_USERNAMES = frozenset((
     'karlaboban97',
 ))
-# Series pages already inline this sentence, and assets/og-image.png still
-# uses the same lockup. Recomputing the alt from the series list would
-# rewrite those pages, so a rebuild keeps this exact string on each series
-# page. The home page alt is computed from the series that remain.
+# This sentence matches assets/og-image.png. It is inlined on every series
+# page, so a rebuild keeps this exact string instead of recomputing it.
+# The home page alt is computed from series that opt into the preview.
 FROZEN_SERIES_IMAGE_ALT = (
-    'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, and @KarlaBoban97.'
+    'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, and @Aurondarklord.'
 )
 
 
@@ -1691,10 +1690,8 @@ def build(d):
     root = site_root(site)
     site_title = site.get('title', 'Malfoid story reader')
     image = root + 'assets/og-image.png'
-    # Series pages keep the alt already published on master. The shared preview
-    # image still names the original three authors, and that sentence is
-    # inlined on every series page. The home page names only the series that
-    # remain and opt into the preview alt.
+    # Series pages inline the frozen alt, which matches assets/og-image.png.
+    # The home page names the series that opt into the preview alt.
     series_image_alt = FROZEN_SERIES_IMAGE_ALT
     home_image_alt = preview_alt(site_title, d['series'])
     css_all = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
@@ -2186,6 +2183,13 @@ def self_test(d):
             sys.exit('self-test: home hash script still points at Karla (%s)' % banned)
     if "location.replace('aurondarklords-malfoid-fics/' + h);" not in script:
         sys.exit('self-test: home hash script lost Aurondarklord')
+    if 'karla' in FROZEN_SERIES_IMAGE_ALT.lower():
+        sys.exit('self-test: preview alt still names Karla')
+    expect_alt = 'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, and @Aurondarklord.'
+    if FROZEN_SERIES_IMAGE_ALT != expect_alt:
+        sys.exit('self-test: frozen preview alt does not name the three remaining series')
+    if preview_alt('Malfoid story reader', d['series']) != FROZEN_SERIES_IMAGE_ALT:
+        sys.exit('self-test: home preview alt does not match the frozen series alt')
 
     def expect_removed(series_obj, label):
         trial = copy.deepcopy(d)

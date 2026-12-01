@@ -534,7 +534,7 @@
    "title": "Aurondarklord's Malfoid Fics",
    "kind": "mixed",
    "ingest": "fic",
-   "include_in_preview_alt": false,
+   "include_in_preview_alt": true,
    "blurb": "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here.",
    "author": {
     "username": "Aurondarklord",
