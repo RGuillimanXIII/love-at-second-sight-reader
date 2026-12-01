@@ -56,10 +56,12 @@ def fit(kind, text, start, minimum):
     return font(kind, minimum)
 
 
+series_line = "Love at Second Sight  ·  Letters to My Cousin  ·  Karla's Malfoid Shorts"
+author_line = '@Veydrick  ·  @jardiniernormie  ·  @KarlaBoban97'
 kicker = font('sans', 26)
 title = fit('italic', 'Malfoid story reader', 84, 56)
-sub = fit('italic', 'Love at Second Sight  ·  Letters to My Cousin', 40, 28)
-by = font('sans', 26)
+sub = fit('italic', series_line, 34, 22)
+by = fit('sans', author_line, 26, 18)
 small = font('sans', 22)
 
 center('A N   U N O F F I C I A L   R E A D E R', 118, kicker, GOLD)
@@ -68,8 +70,8 @@ cy = 330
 d.line((W / 2 - 180, cy, W / 2 - 22, cy), fill=GOLD, width=2)
 d.line((W / 2 + 22, cy, W / 2 + 180, cy), fill=GOLD, width=2)
 d.polygon([(W / 2, cy - 8), (W / 2 + 8, cy), (W / 2, cy + 8), (W / 2 - 8, cy)], fill=GOLD)
-center('Love at Second Sight  ·  Letters to My Cousin', 368, sub, CREAM)
-center('@Veydrick  ·  @jardiniernormie', 440, by, CREAM)
+center(series_line, 368, sub, CREAM)
+center(author_line, 440, by, CREAM)
 center('rguillimanxiii.github.io/malfoid-reader', 520, small, MUTED)
 
 out = os.path.join(ROOT, 'assets', 'og-image.png')

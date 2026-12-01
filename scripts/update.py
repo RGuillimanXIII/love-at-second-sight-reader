@@ -2,8 +2,9 @@
 """Malfoid story reader: maintain chapters.json and regenerate index.html.
 
 chapters.json holds one entry per series. Love at Second Sight chapters are
-X Article cards. Letters to My Cousin parts are official X post embeds.
-Article and letter bodies are never stored.
+X Article cards. Letters to My Cousin parts and Karla's Malfoid Shorts are
+official X post embeds. Article bodies, letter bodies, and short post bodies
+are never stored.
 
 Usage:
   python3 scripts/update.py --build
@@ -17,6 +18,9 @@ Usage:
       (any case, hyphen or en/em dash or colon, flexible spacing, decimals
       such as 4.5) are added in part order with needs_review=true, using the
       latest edit id. A bare "Part N" is not a part. Quote posts are kept.
+      @KarlaBoban97 original posts that mention Malfoid and have an image are
+      added to the "new" arc with needs_review=true. Quote posts and other
+      replies are skipped. The stored caption is a short title and summary.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -61,19 +65,20 @@ def save(d):
 
 
 def assert_no_body(series):
-    """Letters are read on X. Refuse to write a letter body into the JSON."""
+    """Embeds are read on X. Refuse to write a post body into the JSON."""
     if series.get('kind') != 'embed':
         return
-    checked = []
     for ch in series.get('chapters', []):
-        checked.append(ch)
+        if ch.get('text'):
+            sys.exit('refusing to store a post body on %s' % series.get('id'))
+    checked = list(series.get('chapters', []))
     for c in (series.get('posts_cache') or {}).values():
         checked.append(c)
     for obj in checked:
         for key in ('text', 'summary', 'title', 'caption'):
             val = obj.get(key) or ''
             if len(val) > CAPTION_LIMIT:
-                sys.exit('refusing to store a letter body in %s (%d chars)' % (key, len(val)))
+                sys.exit('refusing to store a post body in %s (%d chars)' % (key, len(val)))
 
 
 def parse_resp(path):
@@ -163,8 +168,18 @@ def chapter_number(p):
     return None
 
 
-def default_arc(series, n):
+def ingest_mode(series):
+    if series.get('ingest'):
+        return series['ingest']
     if series.get('kind') == 'embed':
+        return 'letter'
+    return 'article'
+
+
+def default_arc(series, n):
+    if ingest_mode(series) == 'short':
+        return 'new'
+    if ingest_mode(series) == 'letter':
         arcs = series.get('arcs') or []
         return arcs[0]['id'] if arcs else 'parts'
     if n is None:
@@ -241,6 +256,26 @@ def remember_skipped(series, seen, pid, why):
     seen.add(pid)
 
 
+def looks_like_short(p, known_ids):
+    """A Malfoid short is an original post (not a reply, not a quote) that
+    mentions Malfoid and has an image. A long reply to a known short is flagged
+    as a possible thread continuation and still added for review."""
+    refs = ref_map(p)
+    if 'retweeted' in refs:
+        return False, 'repost'
+    if 'quoted' in refs:
+        return False, "quote post (commentary on someone else's work)"
+    if 'replied_to' in refs:
+        if refs['replied_to'] in known_ids and len(clean(full_text(p))) > 200:
+            return True, 'possible thread continuation of %s (consider --attach)' % refs['replied_to']
+        return False, 'reply'
+    if 'malfoid' not in full_text(p).lower():
+        return False, 'no Malfoid mention'
+    if not (p.get('attachments') or {}).get('media_keys'):
+        return False, 'no image'
+    return True, ''
+
+
 def looks_like_chapter(p, known_ids):
     """A Love at Second Sight chapter is an original post whose X Article is titled
     'Love at Second Sight Chapter N'."""
@@ -270,24 +305,34 @@ def guess_series(d, p):
     """When a payload has no author id, match it by the same rules as ingest."""
     if chapter_number(p) is not None:
         for s in d['series']:
-            if s.get('kind') == 'article':
+            if ingest_mode(s) == 'article':
                 return s
     if letter_heading(p)[0]:
         for s in d['series']:
-            if s.get('kind') == 'embed':
+            if ingest_mode(s) == 'letter':
+                return s
+    ok, _why = looks_like_short(p, set())
+    if ok:
+        for s in d['series']:
+            if ingest_mode(s) == 'short':
                 return s
     return None
 
 
 def cache_post(series, pid, p, extra):
-    """Cache a short record. Embed series store a heading caption, never the post body."""
+    """Cache a short record. Embed series store a heading or a 140-character caption, never the post body."""
     rec = {'created_at': p.get('created_at')}
-    if series.get('kind') == 'embed':
+    mode = ingest_mode(series)
+    if mode == 'letter':
         part, caption = letter_heading(p)
         if part:
             rec['part'] = part
         if caption:
             rec['caption'] = caption[:CAPTION_LIMIT]
+    elif mode == 'short':
+        caption = clean(full_text(p)).replace('\n', ' ')
+        if caption:
+            rec['caption'] = caption[:140]
     else:
         rec['text'] = clean(full_text(p))
         rec['article_title'] = article_title(p) or None
@@ -317,8 +362,11 @@ def ingest(d, files):
     for series in d['series']:
         rows = grouped.get(series['author']['id']) or []
         rows.sort(key=lambda row: int(latest_edit_id(row[0])))
-        if series.get('kind') == 'embed':
+        mode = ingest_mode(series)
+        if mode == 'letter':
             ingest_letters(series, rows)
+        elif mode == 'short':
+            ingest_shorts(series, rows)
         else:
             ingest_articles(series, rows)
     if ignored:
@@ -376,6 +424,43 @@ def ingest_articles(series, rows):
             series.setdefault('skipped', {})[pid] = why
             skipped.append((pid, why, clean(full_text(p))[:90].replace('\n', ' ')))
     print('[%s] Added %d new chapter(s) (needs_review):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s] | %s' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
+
+
+def ingest_shorts(series, rows):
+    """Same rules as the Karla reader: an original Malfoid post with an image
+    lands in the new arc. The post body is not stored."""
+    known = {pid for ch in series['chapters'] for pid in ch['post_ids']}
+    seen = known_post_ids(series)
+    added, skipped = [], []
+    for p, _media in rows:
+        pid = str(p['id'])
+        touch_newest(series, pid)
+        if pid in seen:
+            continue
+        seen.add(pid)
+        cache_post(series, pid, p, {})
+        ok, why = looks_like_short(p, known)
+        raw = clean(full_text(p))
+        preview = raw.replace('\n', ' ')
+        if ok:
+            series['chapters'].append({
+                'arc': 'new', 'post_ids': [pid],
+                'date': (p.get('created_at') or '')[:10],
+                'title': (raw.split('\n')[0][:60] if raw else 'Untitled'),
+                'summary': preview[:140],
+                'needs_review': True})
+            known.add(pid)
+            added.append((pid, why or 'short', preview[:90]))
+        else:
+            series.setdefault('skipped', {})[pid] = why
+            skipped.append((pid, why, preview[:90]))
+    print('[%s] Added %d new short(s) to arc "new" (needs_review):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
@@ -534,14 +619,42 @@ def series_dir(series):
 
 def count_label(series):
     n = len(series.get('chapters') or [])
+    if ingest_mode(series) == 'short':
+        return '%d shorts' % n
     labels = [label_of(ch) for ch in series.get('chapters') or []]
-    if series.get('kind') == 'embed':
+    if ingest_mode(series) == 'letter':
         if len(labels) > 1:
             dotted = [x for x in labels if '.' in x]
             extra = (', including %s' % ', '.join(dotted)) if dotted else ''
             return '%d parts (%s–%s%s)' % (n, labels[0], labels[-1], extra)
         return '%d parts' % n
     return '%d chapters' % n
+
+
+def story_positions(series):
+    """1-based place in in-universe order, across arcs. Used for the shorts."""
+    pos = {}
+    n = 0
+    for a in series_arcs(series):
+        for ch in series['chapters']:
+            if ch['arc'] == a['id']:
+                n += 1
+                pos[id(ch)] = n
+    return pos
+
+
+def entry_label(series, ch, pos):
+    if ingest_mode(series) == 'short':
+        return str(pos[id(ch)])
+    return label_of(ch)
+
+
+def format_note(series):
+    if ingest_mode(series) == 'short':
+        return 'Short stories on X, in in-universe order, read in the official post embeds.'
+    if series.get('kind') == 'embed':
+        return 'Long-form posts on X, read in the official post embeds.'
+    return 'X Articles. Each chapter opens the official article on X.'
 
 
 def series_arcs(series):
@@ -558,6 +671,8 @@ def listing_html(series):
     handle = series['author']['username']
     sid = series['id']
     arcs = series_arcs(series)
+    pos = story_positions(series)
+    shorts = ingest_mode(series) == 'short'
     inner = []
     blocks = []
     shown = 0
@@ -567,28 +682,37 @@ def listing_html(series):
             continue
         shown += len(items)
         dom = arc_dom_id(sid, a['id'])
-        block = ['<section class="arc" id="%s">' % esc(dom),
-                 '<h3 class="arc-title">%s</h3>' % esc(a['title'])]
+        block = ['<section class="arc" id="%s">' % esc(dom)]
+        # The old Karla page used the bare arc id (#prologue, #summer, ...).
+        if shorts:
+            block.append('<span id="%s"></span>' % esc(a['id']))
+        block.append('<h3 class="arc-title">%s</h3>' % esc(a['title']))
         if a.get('blurb'):
             block.append('<p class="sub">%s</p>' % esc(a['blurb']))
-        first_label = label_of(items[0])
-        last_label = label_of(items[-1])
+        first_label = entry_label(series, items[0], pos)
+        last_label = entry_label(series, items[-1], pos)
         inner.append('<a class="btn" href="#%s">%s <span class="c">%s–%s</span></a>' % (
             esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
         for ch in items:
-            label = label_of(ch)
+            label = entry_label(series, ch, pos)
             aid = anchor_id(sid, label)
+            # #s1 … on the old Karla page, in this same in-universe order.
+            if shorts:
+                block.append('<span id="s%s"></span>' % esc(label))
             block.append('<article class="short" id="%s">' % esc(aid))
             block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
             if ch.get('summary'):
                 block.append('<p class="sum">%s</p>' % esc(ch['summary']))
             if series.get('kind') == 'embed':
-                block.append(embed_html(series, ch))
+                for pid in ch['post_ids']:
+                    block.append(embed_html(series, ch, pid))
                 links = [
                     '<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Open on X</a>'
                     % (esc(handle), ch['post_ids'][0]),
                     '<a href="#%s">#%s</a>' % (esc(aid), esc(label)),
                     '<a href="#top">top</a>']
+                if shorts:
+                    links.insert(-1, '<a href="#s%s">#s%s</a>' % (esc(label), esc(label)))
                 block.append('<p class="orig">%s</p>' % ' · '.join(links))
             else:
                 block.append(article_card_html(ch, label))
@@ -619,6 +743,39 @@ def write_html(path, text):
         f.write(text)
 
 
+def alias_redirect(series, old_id, root):
+    """A tiny page at a previous path. It keeps the hash and rewrites the old id prefix."""
+    if not re.match(r'^[a-z0-9-]+$', old_id):
+        sys.exit('former path is not a safe page path: %s' % old_id)
+    new_id = series_dir(series)
+    target = '../%s/' % new_id
+    return '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<link rel="canonical" href="%s%s/">
+<meta http-equiv="refresh" content="0; url=%s">
+<script>
+(function () {
+  var h = location.hash || '';
+  var oldId = %s;
+  var newId = %s;
+  if (h === '#' + oldId) h = '#' + newId;
+  else if (h.indexOf('#' + oldId + '-') === 0) h = '#' + newId + '-' + h.substring(oldId.length + 2);
+  location.replace('%s' + h);
+}());
+</script>
+</head>
+<body>
+<p><a href="%s">%s</a></p>
+</body>
+</html>
+''' % (esc(series['title']), esc(root), esc(new_id), esc(target),
+       json.dumps(old_id), json.dumps(new_id), target, esc(target), esc(series['title']))
+
+
 def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, intro, nav, body, footer, script, meta):
     return TEMPLATE.format(
         title=esc(title), desc=esc(desc), canonical=esc(canonical), image=esc(image),
@@ -631,7 +788,14 @@ def build(d):
     root = site_root(site)
     site_title = site.get('title', 'Malfoid story reader')
     image = root + 'assets/og-image.png'
-    image_alt = site_title + '. Stories by @Veydrick and @jardiniernormie.'
+    names = ['@' + s['author']['username'] for s in d['series']]
+    if len(names) > 2:
+        who = '%s, and %s' % (', '.join(names[:-1]), names[-1])
+    elif len(names) == 2:
+        who = '%s and %s' % (names[0], names[1])
+    else:
+        who = names[0] if names else ''
+    image_alt = site_title + '. Stories by ' + who + '.'
     css = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
     updated = d.get('updated', '')
     takedown = ('If you wrote one of these and want this page changed or taken down, ask '
@@ -648,12 +812,11 @@ def build(d):
         label = count_label(series)
         nav, listing, shown = listing_html(series)
         uses_embed = series.get('kind') == 'embed'
+        blurb_count = format_note(series)
         if uses_embed:
             embed_total += shown
-            blurb_count = 'Long-form posts on X, read in the official post embeds.'
         else:
             article_total += shown
-            blurb_count = 'X Articles. Each chapter opens the official article on X.'
         cards.append(
             '<li><h2><a href="%s">%s</a></h2>'
             '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
@@ -667,7 +830,7 @@ def build(d):
         if series.get('master_list_url'):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
-        page_desc = '%s by @%s. %s %s' % (series['title'], handle, label, blurb_count)
+        page_desc = '%s by @%s. %s. %s' % (series['title'], handle, label, blurb_count)
         page_footer = ('This is an unofficial fan reading list of %s by '
                        '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
                        'The words and images belong to the author. Please read, like, and repost them on X. '
@@ -681,11 +844,19 @@ def build(d):
                   % (esc(prof), esc(name), esc(handle), ''.join(bits), nav),
             nav='', body=listing, footer=page_footer,
             script=EMBED_SCRIPT if uses_embed else '',
-            meta='In story order. Last checked %s.' % esc(updated))
+            meta=('In in-universe order, not posting order. Last checked %s.'
+                  if ingest_mode(series) == 'short' else
+                  'In story order. Last checked %s.') % esc(series.get('updated') or updated))
         # The series id stays on the header so the old in-page hash still lands on the title.
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
         print('Built %s/index.html: %s' % (series_dir(series), label))
+        current_dirs = set(series_dir(s) for s in d['series'])
+        for old_id in series.get('former_paths') or []:
+            if old_id in current_dirs:
+                sys.exit('former path collides with a series page: %s' % old_id)
+            write_html(os.path.join(ROOT, old_id, 'index.html'), alias_redirect(series, old_id, root))
+            print('Built %s/index.html redirect to %s/' % (old_id, series_dir(series)))
     home_desc = 'Unofficial Malfoid story reader. ' + ' '.join(
         '%s by @%s, %s.' % (s['title'], s['author']['username'], count_label(s)) for s in d['series'])
     home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
@@ -723,11 +894,11 @@ def article_card_html(ch, label):
     return ''.join(card)
 
 
-def embed_html(series, ch):
-    """Official post embed. The blockquote holds the part title and a status link, not the letter."""
+def embed_html(series, ch, pid=None):
+    """Official post embed. The blockquote holds the title and a status link, not the post body."""
     handle = series['author']['username']
     name = series['author'].get('name') or handle
-    pid = ch['post_ids'][0]
+    pid = pid or ch['post_ids'][0]
     url = 'https://twitter.com/%s/status/%s' % (handle, pid)
     label = label_of(ch)
     fallback = ch.get('title') or ('Part %s' % label)
@@ -797,6 +968,13 @@ HOME_SCRIPT = r'''<script>
     location.replace('love-at-second-sight/' + h);
   } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
     location.replace('letters-to-my-cousin/' + h);
+  } else if (h === '#karlas-malfoid-shorts' || h.indexOf('#karlas-malfoid-shorts-') === 0 ||
+             h === '#malfoid-shorts' || h.indexOf('#malfoid-shorts-') === 0 || /^#s\d+$/.test(h) ||
+             h === '#prologue' || h === '#term' || h === '#poland' || h === '#together' ||
+             h === '#summer' || h === '#war' || h === '#new') {
+    if (h === '#malfoid-shorts') h = '#karlas-malfoid-shorts';
+    else if (h.indexOf('#malfoid-shorts-') === 0) h = '#karlas-malfoid-shorts-' + h.substring(16);
+    location.replace('karlas-malfoid-shorts/' + h);
   }
 }());
 </script>
@@ -912,7 +1090,10 @@ def main():
                  'date': (c.get('created_at') or '')[:10],
                  'title': a.title or (caption[:60] if caption else 'Untitled'),
                  'summary': a.summary or (caption[:140] if caption else '')}
-        if series.get('kind') == 'embed':
+        if ingest_mode(series) == 'short':
+            if len(entry.get('summary') or '') > 140 and not a.summary:
+                entry['summary'] = (entry.get('summary') or '')[:140]
+        elif series.get('kind') == 'embed':
             entry['part'] = c.get('part') or a.title or a.include
             if caption:
                 entry['summary'] = a.summary or caption[:140]
