@@ -1,260 +1,441 @@
 {
- "author": {
-  "username": "Veydrick",
-  "id": "2110169099573559296",
-  "name": "Veydrick"
- },
  "site": {
-  "series_title": "Love at Second Sight",
+  "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/love-at-second-sight-reader/",
   "repo": "https://github.com/RGuillimanXIII/love-at-second-sight-reader",
-  "master_list_url": "https://x.com/Veydrick/status/2120556483221897255"
+  "intro": "A reading list of Malfoid stories on X, in story order, with each author credited on their series. The stories are read on X. This page does not copy them."
  },
- "arcs": [
+ "updated": "2026-12-01",
+ "series": [
   {
-   "id": "book1",
-   "title": "Book 1",
-   "blurb": "Year 1, chapters 1–7."
+   "id": "love-at-second-sight",
+   "title": "Love at Second Sight",
+   "kind": "article",
+   "blurb": "Posted as X Articles. Each chapter here uses the official title and cover, and opens the article on X. X does not offer an official Article embed, and the article pages cannot be framed.",
+   "author": {
+    "username": "Veydrick",
+    "id": "2110169099573559296",
+    "name": "Veydrick"
+   },
+   "source_query": "from:Veydrick -is:retweet",
+   "master_list_url": "https://x.com/Veydrick/status/2120556483221897255",
+   "arcs": [
+    {
+     "id": "book1",
+     "title": "Book 1",
+     "blurb": "Year 1, chapters 1–7."
+    },
+    {
+     "id": "book2",
+     "title": "Book 2",
+     "blurb": "Year 2, from chapter 8 on."
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "book1",
+     "chapter": 1,
+     "post_ids": [
+      "2119462878650474846"
+     ],
+     "date": "2026-11-08",
+     "title": "Chapter 1",
+     "summary": "The opening chapter, posted after a night of writing.",
+     "text": "Welp. I stayed up all night writing this. I'm very tired. Hopefully y'all enjoy! I'll try to write some more! Hopefully this does well lol",
+     "article_title": "Love at Second Sight Chapter 1",
+     "article_id": "2119462137324023808",
+     "article_url": "https://x.com/i/article/2119462137324023808",
+     "cover_url": "https://pbs.twimg.com/media/HWnXxuTWQAAb6Jd.jpg"
+    },
+    {
+     "arc": "book1",
+     "chapter": 2,
+     "post_ids": [
+      "2119592346748661874"
+     ],
+     "date": "2026-11-09",
+     "title": "Chapter 2",
+     "summary": "Chapter 2, reposted after the first upload didn't include the story.",
+     "text": "For some reason this didn't upload the actual story the first time, so I'm reposting it. Anyways, I'm tired.",
+     "article_title": "Love at Second Sight Chapter 2",
+     "article_id": "2119592161905680384",
+     "article_url": "https://x.com/i/article/2119592161905680384",
+     "cover_url": "https://pbs.twimg.com/media/HWpN78dXIAAheP3.jpg"
+    },
+    {
+     "arc": "book1",
+     "chapter": 3,
+     "post_ids": [
+      "2119901978486767987"
+     ],
+     "date": "2026-11-09",
+     "title": "Chapter 3",
+     "summary": "Chapter 3, posted as written, for fun and the memes.",
+     "text": "Alright. Chapter 3. I'm gonna sleep. No proofreading, we post what we got XD. W/e. I do this for fun and the memes. Enjoy",
+     "article_title": "Love at Second Sight Chapter 3",
+     "article_id": "2119901064681934848",
+     "article_url": "https://x.com/i/article/2119901064681934848",
+     "cover_url": "https://pbs.twimg.com/media/HWtm_jqXcAAaHIC.jpg"
+    },
+    {
+     "arc": "book1",
+     "chapter": 4,
+     "post_ids": [
+      "2120211640163410398"
+     ],
+     "date": "2026-11-10",
+     "title": "Chapter 4",
+     "summary": "Questions about their children's fate, and why the two time travelers don't recognize each other.",
+     "text": "I was way too inspired to sleep much. I was gonna go with the cheek kiss as the banner, but this just seemed more fitting. Hopefully some questions are answered here, like their children's fate, and why don't they recognize the other time traveled. Enjoy",
+     "article_title": "Love at Second Sight Chapter 4",
+     "article_id": "2120209505833164800",
+     "article_url": "https://x.com/i/article/2120209505833164800",
+     "cover_url": "https://pbs.twimg.com/media/HWx_jpJW8AA_sfG.jpg"
+    },
+    {
+     "arc": "book1",
+     "chapter": 5,
+     "post_ids": [
+      "2120567425280233798"
+     ],
+     "date": "2026-11-11",
+     "title": "Chapter 5",
+     "summary": "Book 1 heads toward its end.",
+     "text": "We are rapidly approaching the end of book 1 and I don't think y'all are ready. Gotta get as many chapters written before work starts back up. But hey, it's a good time.",
+     "article_title": "Love at Second Sight Chapter 5",
+     "article_id": "2120566753935687680",
+     "article_url": "https://x.com/i/article/2120566753935687680",
+     "cover_url": "https://pbs.twimg.com/media/HW3Eh-qXsAAJ65U.jpg"
+    },
+    {
+     "arc": "book1",
+     "chapter": 6,
+     "post_ids": [
+      "2121014837228560853"
+     ],
+     "date": "2026-11-12",
+     "title": "Chapter 6",
+     "summary": "The last chapter's speculation will be answered in time. Book 2 is already being planned.",
+     "text": "Oof. Took me a minute. Once I'm done with book 1, really gotta break to plan out book 2. It's gonna be interesting. But I think this turned out well. It is funny to see all the speculation the last chapter caused lol. All will be answered in time.",
+     "article_title": "Love at Second Sight Chapter 6",
+     "article_id": "2121013762811392001",
+     "article_url": "https://x.com/i/article/2121013762811392001",
+     "cover_url": "https://pbs.twimg.com/media/HW9a4wNXIAAMlbj.jpg"
+    },
+    {
+     "arc": "book1",
+     "chapter": 7,
+     "post_ids": [
+      "2123012355885764673"
+     ],
+     "date": "2026-11-18",
+     "title": "Chapter 7",
+     "summary": "The end of book 1. The author notes that drafting is AI-assisted, while the story, characters, plot, and outlines are his own.",
+     "text": "Just so ya know, I use AI to help draft scenes. The story, characters, plot, and outlines are mine. I edit, expand, and revise the writing myself. If AI-assisted writing isn't your thing, that's chill. I'm doing this for fun, so I'll keep at this.",
+     "article_title": "Love at Second Sight Chapter 7",
+     "article_id": "2123011100836823040",
+     "article_url": "https://x.com/i/article/2123011100836823040",
+     "cover_url": "https://pbs.twimg.com/media/HXZzpOCWMAAz6_k.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 8,
+     "post_ids": [
+      "2123418477952184544"
+     ],
+     "date": "2026-11-19",
+     "title": "Chapter 8",
+     "summary": "Book 2 begins, and year 2 ramps up.",
+     "text": "I can't believe Ao3 is down again XD. Well at least we're starting book 2 today! Y'all aren't ready for year 2. Thinks are ramping up",
+     "article_title": "Love at Second Sight Chapter 8",
+     "article_id": "2123417434518437888",
+     "article_url": "https://x.com/i/article/2123417434518437888",
+     "cover_url": "https://pbs.twimg.com/media/HXflLztXoAAkDoC.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 9,
+     "post_ids": [
+      "2123793179874861515"
+     ],
+     "date": "2026-11-20",
+     "title": "Chapter 9",
+     "summary": "Almost to Hogwarts, where the real fun can begin.",
+     "text": "Alright got this one done. We're almost to Hogwarts where the real fun can begin.",
+     "article_title": "Love at Second Sight Chapter 9",
+     "article_id": "2123792835832877056",
+     "article_url": "https://x.com/i/article/2123792835832877056",
+     "cover_url": "https://pbs.twimg.com/media/HXk6ZaVWIAAGAvf.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 10,
+     "post_ids": [
+      "2125095502228193765"
+     ],
+     "date": "2026-11-24",
+     "title": "Chapter 10",
+     "summary": "Setting the tone for Book 2.",
+     "text": "Alright, I got bored and decided to post this super later tonight instead of super early tomorrow morning. We're setting the tone for Book 2 here. It's gonna be fun.",
+     "article_title": "Love at Second Sight Chapter 10",
+     "article_id": "2123416300156235776",
+     "article_url": "https://x.com/i/article/2123416300156235776",
+     "cover_url": "https://pbs.twimg.com/media/HX3KV8BW0AAPBcL.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 11,
+     "post_ids": [
+      "2125608003449569363"
+     ],
+     "date": "2026-11-25",
+     "title": "Chapter 11",
+     "summary": "Book 2 continues.",
+     "text": "Chapter 11. Book 2 has been interesting to plan out.",
+     "article_title": "Love at Second Sight Chapter 11",
+     "article_id": "2125607754622500864",
+     "article_url": "https://x.com/i/article/2125607754622500864",
+     "cover_url": "https://pbs.twimg.com/media/HX-tFlNWMAArX0q.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 12,
+     "post_ids": [
+      "2126188686643511331"
+     ],
+     "date": "2026-11-27",
+     "title": "Chapter 12",
+     "summary": "Year 2 continues. Posted on Thanksgiving.",
+     "text": "Happy Thanksgiving. I'm tired, but got this done. Year 2 is going interestingly. Hopefully y'all enjoy.",
+     "article_title": "Love at Second Sight Chapter 12",
+     "article_id": "2126188367612137472",
+     "article_url": "https://x.com/i/article/2126188367612137472",
+     "cover_url": "https://pbs.twimg.com/media/HYG9PBbXUAAIzDu.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 13,
+     "post_ids": [
+      "2126896263270400056"
+     ],
+     "date": "2026-11-29",
+     "title": "Chapter 13",
+     "summary": "Harry has finally flipped the tables. How long will it last?",
+     "text": "And chapter 13! Looks like Harry's finally flipped the tables. How long will it last though?",
+     "article_title": "Love at Second Sight Chapter 13",
+     "article_id": "2126896069078315008",
+     "article_url": "https://x.com/i/article/2126896069078315008",
+     "cover_url": "https://pbs.twimg.com/media/HYRAxKuWcAAgBO-.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 14,
+     "post_ids": [
+      "2127419525914144921"
+     ],
+     "date": "2026-11-30",
+     "title": "Chapter 14",
+     "summary": "The latest chapter, with a new banner.",
+     "text": "Not my favorite image I've generated, but it works for the banner. Chapter 14!",
+     "article_title": "Love at Second Sight Chapter 14",
+     "article_id": "2127418861523763200",
+     "article_url": "https://x.com/i/article/2127418861523763200",
+     "cover_url": "https://pbs.twimg.com/media/HYYcOCPWEAE-XkN.jpg"
+    }
+   ],
+   "excluded": {},
+   "skipped": {
+    "2120556483221897255": "master chapter list (index post, not a chapter)",
+    "2120556596421947690": "master list link to chapter 1",
+    "2120556699300118926": "master list link to chapter 2",
+    "2120556804371628176": "master list link to chapter 3",
+    "2120556952887742929": "master list link to chapter 4",
+    "2120567640238276849": "master list link to chapter 5",
+    "2121014953255870532": "master list link to chapter 6",
+    "2123012414950305981": "master list link to chapter 7",
+    "2123418536383304180": "master list link to chapter 8",
+    "2123793242806243684": "master list link to chapter 9",
+    "2125095614585135139": "master list link to chapter 10",
+    "2125608052732928255": "master list link to chapter 11",
+    "2126188758630322310": "master list link to chapter 12",
+    "2126896309844021654": "master list link to chapter 13",
+    "2127419578146074981": "master list link to chapter 14",
+    "2126082957622366554": "poll: favorite chapter of book 1",
+    "2126520914019832033": "quote of an earlier Malfoid idea, not a chapter"
+   },
+   "posts_cache": {},
+   "newest_post_id": "2127419578146074981"
   },
   {
-   "id": "book2",
-   "title": "Book 2",
-   "blurb": "Year 2, from chapter 8 on."
+   "id": "letters-to-my-cousin",
+   "title": "Letters to My Cousin",
+   "kind": "embed",
+   "blurb": "Long-form posts on X. Each part below is the official post, embedded so the letter is read on X. Parts quote the previous part. Photos and video stay on X.",
+   "author": {
+    "username": "jardiniernormie",
+    "id": "1267576165025398785",
+    "name": "jardiniernormie"
+   },
+   "source_query": "from:jardiniernormie -is:retweet",
+   "arcs": [
+    {
+     "id": "parts",
+     "title": "Parts",
+     "blurb": "In part order, including Part 4.5."
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "parts",
+     "part": "1",
+     "post_ids": [
+      "2124215039577989304"
+     ],
+     "date": "2026-11-21",
+     "title": "Part 1",
+     "summary": "Posted 2026-11-21."
+    },
+    {
+     "arc": "parts",
+     "part": "2",
+     "post_ids": [
+      "2124356712576512452"
+     ],
+     "date": "2026-11-22",
+     "title": "Part 2",
+     "summary": "Posted 2026-11-22."
+    },
+    {
+     "arc": "parts",
+     "part": "3",
+     "post_ids": [
+      "2124577100724130069"
+     ],
+     "date": "2026-11-22",
+     "title": "Part 3",
+     "summary": "Posted 2026-11-22."
+    },
+    {
+     "arc": "parts",
+     "part": "4",
+     "post_ids": [
+      "2124863906455634004"
+     ],
+     "date": "2026-11-23",
+     "title": "Part 4",
+     "summary": "Posted 2026-11-23."
+    },
+    {
+     "arc": "parts",
+     "part": "4.5",
+     "post_ids": [
+      "2124883866745720858"
+     ],
+     "date": "2026-11-23",
+     "title": "Part 4.5",
+     "summary": "Posted 2026-11-23."
+    },
+    {
+     "arc": "parts",
+     "part": "5",
+     "post_ids": [
+      "2124907677230711093"
+     ],
+     "date": "2026-11-23",
+     "title": "Part 5",
+     "summary": "Posted 2026-11-23. Includes a video."
+    },
+    {
+     "arc": "parts",
+     "part": "6",
+     "post_ids": [
+      "2124921503221227974"
+     ],
+     "date": "2026-11-23",
+     "title": "Part 6",
+     "summary": "Posted 2026-11-23."
+    },
+    {
+     "arc": "parts",
+     "part": "7",
+     "post_ids": [
+      "2124925443166155087"
+     ],
+     "date": "2026-11-23",
+     "title": "Part 7",
+     "summary": "Posted 2026-11-23."
+    },
+    {
+     "arc": "parts",
+     "part": "8",
+     "post_ids": [
+      "2125235702216425815"
+     ],
+     "date": "2026-11-24",
+     "title": "Part 8",
+     "summary": "Posted 2026-11-24."
+    },
+    {
+     "arc": "parts",
+     "part": "9",
+     "post_ids": [
+      "2125270769865273366"
+     ],
+     "date": "2026-11-24",
+     "title": "Part 9",
+     "summary": "Posted 2026-11-24."
+    },
+    {
+     "arc": "parts",
+     "part": "10",
+     "post_ids": [
+      "2125290987891085596"
+     ],
+     "date": "2026-11-24",
+     "title": "Part 10",
+     "summary": "Posted 2026-11-24."
+    },
+    {
+     "arc": "parts",
+     "part": "11",
+     "post_ids": [
+      "2125306801843257388"
+     ],
+     "date": "2026-11-24",
+     "title": "Part 11",
+     "summary": "Posted 2026-11-24."
+    },
+    {
+     "arc": "parts",
+     "part": "12",
+     "post_ids": [
+      "2127613576147829227"
+     ],
+     "date": "2026-12-01",
+     "title": "Part 12",
+     "summary": "Posted 2026-12-01."
+    },
+    {
+     "arc": "parts",
+     "part": "13",
+     "post_ids": [
+      "2127747316698304932"
+     ],
+     "date": "2026-12-01",
+     "title": "Part 13",
+     "summary": "Posted 2026-12-01."
+    }
+   ],
+   "excluded": {},
+   "skipped": {
+    "2127613202661863783": "Part 12 draft (superseded edit)",
+    "2125282634523939303": "Part 10 draft (superseded edit)",
+    "2125288047545921891": "Part 10 draft (superseded edit)",
+    "2125289061552210107": "Part 10 draft (superseded edit)",
+    "2124903128105435517": "Part 5 draft (superseded edit)"
+   },
+   "posts_cache": {},
+   "newest_post_id": "2127747316698304932"
   }
- ],
- "chapters": [
-  {
-   "arc": "book1",
-   "chapter": 1,
-   "post_ids": [
-    "2119462878650474846"
-   ],
-   "date": "2026-11-08",
-   "title": "Chapter 1",
-   "summary": "The opening chapter, posted after a night of writing.",
-   "text": "Welp. I stayed up all night writing this. I'm very tired. Hopefully y'all enjoy! I'll try to write some more! Hopefully this does well lol",
-   "article_title": "Love at Second Sight Chapter 1",
-   "article_id": "2119462137324023808",
-   "article_url": "https://x.com/i/article/2119462137324023808",
-   "cover_url": "https://pbs.twimg.com/media/HWnXxuTWQAAb6Jd.jpg"
-  },
-  {
-   "arc": "book1",
-   "chapter": 2,
-   "post_ids": [
-    "2119592346748661874"
-   ],
-   "date": "2026-11-09",
-   "title": "Chapter 2",
-   "summary": "Chapter 2, reposted after the first upload didn't include the story.",
-   "text": "For some reason this didn't upload the actual story the first time, so I'm reposting it. Anyways, I'm tired.",
-   "article_title": "Love at Second Sight Chapter 2",
-   "article_id": "2119592161905680384",
-   "article_url": "https://x.com/i/article/2119592161905680384",
-   "cover_url": "https://pbs.twimg.com/media/HWpN78dXIAAheP3.jpg"
-  },
-  {
-   "arc": "book1",
-   "chapter": 3,
-   "post_ids": [
-    "2119901978486767987"
-   ],
-   "date": "2026-11-09",
-   "title": "Chapter 3",
-   "summary": "Chapter 3, posted as written, for fun and the memes.",
-   "text": "Alright. Chapter 3. I'm gonna sleep. No proofreading, we post what we got XD. W/e. I do this for fun and the memes. Enjoy",
-   "article_title": "Love at Second Sight Chapter 3",
-   "article_id": "2119901064681934848",
-   "article_url": "https://x.com/i/article/2119901064681934848",
-   "cover_url": "https://pbs.twimg.com/media/HWtm_jqXcAAaHIC.jpg"
-  },
-  {
-   "arc": "book1",
-   "chapter": 4,
-   "post_ids": [
-    "2120211640163410398"
-   ],
-   "date": "2026-11-10",
-   "title": "Chapter 4",
-   "summary": "Questions about their children's fate, and why the two time travelers don't recognize each other.",
-   "text": "I was way too inspired to sleep much. I was gonna go with the cheek kiss as the banner, but this just seemed more fitting. Hopefully some questions are answered here, like their children's fate, and why don't they recognize the other time traveled. Enjoy",
-   "article_title": "Love at Second Sight Chapter 4",
-   "article_id": "2120209505833164800",
-   "article_url": "https://x.com/i/article/2120209505833164800",
-   "cover_url": "https://pbs.twimg.com/media/HWx_jpJW8AA_sfG.jpg"
-  },
-  {
-   "arc": "book1",
-   "chapter": 5,
-   "post_ids": [
-    "2120567425280233798"
-   ],
-   "date": "2026-11-11",
-   "title": "Chapter 5",
-   "summary": "Book 1 heads toward its end.",
-   "text": "We are rapidly approaching the end of book 1 and I don't think y'all are ready. Gotta get as many chapters written before work starts back up. But hey, it's a good time.",
-   "article_title": "Love at Second Sight Chapter 5",
-   "article_id": "2120566753935687680",
-   "article_url": "https://x.com/i/article/2120566753935687680",
-   "cover_url": "https://pbs.twimg.com/media/HW3Eh-qXsAAJ65U.jpg"
-  },
-  {
-   "arc": "book1",
-   "chapter": 6,
-   "post_ids": [
-    "2121014837228560853"
-   ],
-   "date": "2026-11-12",
-   "title": "Chapter 6",
-   "summary": "The last chapter's speculation will be answered in time. Book 2 is already being planned.",
-   "text": "Oof. Took me a minute. Once I'm done with book 1, really gotta break to plan out book 2. It's gonna be interesting. But I think this turned out well. It is funny to see all the speculation the last chapter caused lol. All will be answered in time.",
-   "article_title": "Love at Second Sight Chapter 6",
-   "article_id": "2121013762811392001",
-   "article_url": "https://x.com/i/article/2121013762811392001",
-   "cover_url": "https://pbs.twimg.com/media/HW9a4wNXIAAMlbj.jpg"
-  },
-  {
-   "arc": "book1",
-   "chapter": 7,
-   "post_ids": [
-    "2123012355885764673"
-   ],
-   "date": "2026-11-18",
-   "title": "Chapter 7",
-   "summary": "The end of book 1. The author notes that drafting is AI-assisted, while the story, characters, plot, and outlines are his own.",
-   "text": "Just so ya know, I use AI to help draft scenes. The story, characters, plot, and outlines are mine. I edit, expand, and revise the writing myself. If AI-assisted writing isn't your thing, that's chill. I'm doing this for fun, so I'll keep at this.",
-   "article_title": "Love at Second Sight Chapter 7",
-   "article_id": "2123011100836823040",
-   "article_url": "https://x.com/i/article/2123011100836823040",
-   "cover_url": "https://pbs.twimg.com/media/HXZzpOCWMAAz6_k.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 8,
-   "post_ids": [
-    "2123418477952184544"
-   ],
-   "date": "2026-11-19",
-   "title": "Chapter 8",
-   "summary": "Book 2 begins, and year 2 ramps up.",
-   "text": "I can't believe Ao3 is down again XD. Well at least we're starting book 2 today! Y'all aren't ready for year 2. Thinks are ramping up",
-   "article_title": "Love at Second Sight Chapter 8",
-   "article_id": "2123417434518437888",
-   "article_url": "https://x.com/i/article/2123417434518437888",
-   "cover_url": "https://pbs.twimg.com/media/HXflLztXoAAkDoC.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 9,
-   "post_ids": [
-    "2123793179874861515"
-   ],
-   "date": "2026-11-20",
-   "title": "Chapter 9",
-   "summary": "Almost to Hogwarts, where the real fun can begin.",
-   "text": "Alright got this one done. We're almost to Hogwarts where the real fun can begin.",
-   "article_title": "Love at Second Sight Chapter 9",
-   "article_id": "2123792835832877056",
-   "article_url": "https://x.com/i/article/2123792835832877056",
-   "cover_url": "https://pbs.twimg.com/media/HXk6ZaVWIAAGAvf.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 10,
-   "post_ids": [
-    "2125095502228193765"
-   ],
-   "date": "2026-11-24",
-   "title": "Chapter 10",
-   "summary": "Setting the tone for Book 2.",
-   "text": "Alright, I got bored and decided to post this super later tonight instead of super early tomorrow morning. We're setting the tone for Book 2 here. It's gonna be fun.",
-   "article_title": "Love at Second Sight Chapter 10",
-   "article_id": "2123416300156235776",
-   "article_url": "https://x.com/i/article/2123416300156235776",
-   "cover_url": "https://pbs.twimg.com/media/HX3KV8BW0AAPBcL.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 11,
-   "post_ids": [
-    "2125608003449569363"
-   ],
-   "date": "2026-11-25",
-   "title": "Chapter 11",
-   "summary": "Book 2 continues.",
-   "text": "Chapter 11. Book 2 has been interesting to plan out.",
-   "article_title": "Love at Second Sight Chapter 11",
-   "article_id": "2125607754622500864",
-   "article_url": "https://x.com/i/article/2125607754622500864",
-   "cover_url": "https://pbs.twimg.com/media/HX-tFlNWMAArX0q.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 12,
-   "post_ids": [
-    "2126188686643511331"
-   ],
-   "date": "2026-11-27",
-   "title": "Chapter 12",
-   "summary": "Year 2 continues. Posted on Thanksgiving.",
-   "text": "Happy Thanksgiving. I'm tired, but got this done. Year 2 is going interestingly. Hopefully y'all enjoy.",
-   "article_title": "Love at Second Sight Chapter 12",
-   "article_id": "2126188367612137472",
-   "article_url": "https://x.com/i/article/2126188367612137472",
-   "cover_url": "https://pbs.twimg.com/media/HYG9PBbXUAAIzDu.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 13,
-   "post_ids": [
-    "2126896263270400056"
-   ],
-   "date": "2026-11-29",
-   "title": "Chapter 13",
-   "summary": "Harry has finally flipped the tables. How long will it last?",
-   "text": "And chapter 13! Looks like Harry's finally flipped the tables. How long will it last though?",
-   "article_title": "Love at Second Sight Chapter 13",
-   "article_id": "2126896069078315008",
-   "article_url": "https://x.com/i/article/2126896069078315008",
-   "cover_url": "https://pbs.twimg.com/media/HYRAxKuWcAAgBO-.jpg"
-  },
-  {
-   "arc": "book2",
-   "chapter": 14,
-   "post_ids": [
-    "2127419525914144921"
-   ],
-   "date": "2026-11-30",
-   "title": "Chapter 14",
-   "summary": "The latest chapter, with a new banner.",
-   "text": "Not my favorite image I've generated, but it works for the banner. Chapter 14!",
-   "article_title": "Love at Second Sight Chapter 14",
-   "article_id": "2127418861523763200",
-   "article_url": "https://x.com/i/article/2127418861523763200",
-   "cover_url": "https://pbs.twimg.com/media/HYYcOCPWEAE-XkN.jpg"
-  }
- ],
- "excluded": {},
- "skipped": {
-  "2120556483221897255": "master chapter list (index post, not a chapter)",
-  "2120556596421947690": "master list link to chapter 1",
-  "2120556699300118926": "master list link to chapter 2",
-  "2120556804371628176": "master list link to chapter 3",
-  "2120556952887742929": "master list link to chapter 4",
-  "2120567640238276849": "master list link to chapter 5",
-  "2121014953255870532": "master list link to chapter 6",
-  "2123012414950305981": "master list link to chapter 7",
-  "2123418536383304180": "master list link to chapter 8",
-  "2123793242806243684": "master list link to chapter 9",
-  "2125095614585135139": "master list link to chapter 10",
-  "2125608052732928255": "master list link to chapter 11",
-  "2126188758630322310": "master list link to chapter 12",
-  "2126896309844021654": "master list link to chapter 13",
-  "2127419578146074981": "master list link to chapter 14",
-  "2126082957622366554": "poll: favorite chapter of book 1",
-  "2126520914019832033": "quote of an earlier Malfoid idea, not a chapter"
- },
- "posts_cache": {},
- "updated": "2026-11-30",
- "newest_post_id": "2127419578146074981"
+ ]
 }
