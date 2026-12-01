@@ -821,6 +821,19 @@
    }
   ]
  },
+ "2127822267379769417": {
+  "part": "16",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 16",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 16 \n\n21.1.99\n \nHarry,\n \nYou really don't need to worry about me so much. I was a bit delirious in my last letter. I didn't get sacked. The storm shut down most of the work anyhow. It's a rough life but I can take it.\nI can't write much now, will send a letter by post when I have time to think. But because you mentioned it, I did get a new coat last week. Found it at a charity shop, nearly brand new and dirt cheap. Perfect fit, and nice and warm. Really grateful it came my way.\nReturning the thermos the chicken soup came in. Give my love to Dracey. Soup was fine but she needs to ease up on the salt.\n \nneed to run,\n \nD. Dursley",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2127822267379769417"
+  ],
+  "entities_urls": [],
+  "media": []
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -867,6 +880,72 @@
   "quoted_post_id": null,
   "edit_history_post_ids": [
    "2127787340525690946"
+  ],
+  "entities_urls": [],
+  "media": [],
+  "heading": null
+ },
+ "2127822810982535553": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued here:",
+  "quoted_post_id": "2127822267379769417",
+  "edit_history_post_ids": [
+   "2127822810982535553"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 39,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127822267379769417",
+    "start": 16,
+    "url": "https://t.co/w36tbkw68m"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/w36tbkw68m",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127822267379769417",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2127822978008203419": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Last letter:",
+  "quoted_post_id": "2127785503822926250",
+  "edit_history_post_ids": [
+   "2127822978008203419"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 36,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127785503822926250",
+    "start": 13,
+    "url": "https://t.co/HKPvYOG1Ac"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/HKPvYOG1Ac",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127785503822926250",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2127823394947346567": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "I'm no longer QTing previous letters, it makes it too hard to read.\nAlso, for the record, Dudley had time to write more if he wanted to. He didn't want to.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2127823394947346567"
   ],
   "entities_urls": [],
   "media": [],
