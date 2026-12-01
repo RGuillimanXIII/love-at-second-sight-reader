@@ -773,5 +773,103 @@
     "sha256": "be4e89bc18eb30388c1a3f9c366f629c7b422b6a66b9b6da5a8378f67e7fcb52"
    }
   ]
+ },
+ "2127785503822926250": {
+  "part": "15",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - part 15",
+  "body_offset": 30,
+  "text": "Letters to my cousin - part 15 \n\n21.1.99\n \nDuds,\n \nFinally got your letter this evening - the storm must have delayed it.\nSorry to hear about your cold. You should buy yourself a new coat, that old one of yours is too thin.\nI hope you didn't get sacked. I don't know much about Muggle builders but that sounds harsh to sack a man for getting sick after working in a blizzard. Write me back right away and let me know. \nIf you need money I can give you some. Don't know if I mentioned this but I inherited a bunch of money from my parents. I didn't earn it, and you're family. So if you need any help, let me know. I just don't want you starving or freezing.\nAnyway I've included some Pepperup potion. In case you're still fighting that cold, this will clear it up instantly. Works better than any Muggle medicine. Don't use it around people though - it makes steam leak out of your ears for a few hours.\nBy the way Dracey says she sent you some of that chicken soup she was cooking. I hope it was edible - she wouldn't let me eat any of it. She has very high standards for herself.\n \nCheers,\n \nHarry",
+  "quoted_post_id": "2127774905923977518",
+  "edit_history_post_ids": [
+   "2127784867236647087",
+   "2127785379663057149",
+   "2127785503822926250"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "pic.x.com/0Zmc6PDOOp",
+    "end": 301,
+    "expanded_url": "https://x.com/jardiniernormie/status/2127785503822926250/photo/1",
+    "media_key": "3_2127784863658835969",
+    "start": 278,
+    "url": "https://t.co/0Zmc6PDOOp"
+   },
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 325,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127774905923977518",
+    "start": 302,
+    "url": "https://t.co/NT2HMagQBj"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2127784863658835969",
+    "alt_text": "",
+    "width": 1792,
+    "height": 1008,
+    "source_url": "https://pbs.twimg.com/media/HYdpD1zWgAENyoH.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HYdpD1zWgAENyoH?format=jpg&name=orig",
+    "file": "media/part-15-1.jpg",
+    "repo_path": "letters-to-my-cousin/media/part-15-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2127785503822926250/photo/1",
+    "bytes": 222901,
+    "sha256": "102d4931bb00b36ad415c14f18819d6d841d75f2b5f423daa97acd2161bdb332"
+   }
+  ]
+ },
+ "2127778045381517378": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "note Dracey's words about the coat - it may not be a \"perfectly ordinary\" coat after all.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2127778045381517378"
+  ],
+  "entities_urls": [],
+  "media": [],
+  "heading": null
+ },
+ "2127785175215939988": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued:",
+  "quoted_post_id": "2127784867236647087",
+  "edit_history_post_ids": [
+   "2127785175215939988"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 34,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127784867236647087",
+    "start": 11,
+    "url": "https://t.co/bZRJVjqNJL"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/bZRJVjqNJL",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127784867236647087",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2127787340525690946": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Harry is bringing up an uncomfortable topic - money - because he is worried\nabout his cousin's health.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2127787340525690946"
+  ],
+  "entities_urls": [],
+  "media": [],
+  "heading": null
  }
 }
