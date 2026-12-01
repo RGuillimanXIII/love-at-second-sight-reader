@@ -743,6 +743,39 @@ def write_html(path, text):
         f.write(text)
 
 
+def alias_redirect(series, old_id, root):
+    """A tiny page at a previous path. It keeps the hash and rewrites the old id prefix."""
+    if not re.match(r'^[a-z0-9-]+$', old_id):
+        sys.exit('former path is not a safe page path: %s' % old_id)
+    new_id = series_dir(series)
+    target = '../%s/' % new_id
+    return '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<link rel="canonical" href="%s%s/">
+<meta http-equiv="refresh" content="0; url=%s">
+<script>
+(function () {
+  var h = location.hash || '';
+  var oldId = %s;
+  var newId = %s;
+  if (h === '#' + oldId) h = '#' + newId;
+  else if (h.indexOf('#' + oldId + '-') === 0) h = '#' + newId + '-' + h.substring(oldId.length + 2);
+  location.replace('%s' + h);
+}());
+</script>
+</head>
+<body>
+<p><a href="%s">%s</a></p>
+</body>
+</html>
+''' % (esc(series['title']), esc(root), esc(new_id), esc(target),
+       json.dumps(old_id), json.dumps(new_id), target, esc(target), esc(series['title']))
+
+
 def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, intro, nav, body, footer, script, meta):
     return TEMPLATE.format(
         title=esc(title), desc=esc(desc), canonical=esc(canonical), image=esc(image),
@@ -818,6 +851,12 @@ def build(d):
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
         print('Built %s/index.html: %s' % (series_dir(series), label))
+        current_dirs = set(series_dir(s) for s in d['series'])
+        for old_id in series.get('former_paths') or []:
+            if old_id in current_dirs:
+                sys.exit('former path collides with a series page: %s' % old_id)
+            write_html(os.path.join(ROOT, old_id, 'index.html'), alias_redirect(series, old_id, root))
+            print('Built %s/index.html redirect to %s/' % (old_id, series_dir(series)))
     home_desc = 'Unofficial Malfoid story reader. ' + ' '.join(
         '%s by @%s, %s.' % (s['title'], s['author']['username'], count_label(s)) for s in d['series'])
     home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
@@ -929,10 +968,13 @@ HOME_SCRIPT = r'''<script>
     location.replace('love-at-second-sight/' + h);
   } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
     location.replace('letters-to-my-cousin/' + h);
-  } else if (h === '#malfoid-shorts' || h.indexOf('#malfoid-shorts-') === 0 || /^#s\d+$/.test(h) ||
+  } else if (h === '#karlas-malfoid-shorts' || h.indexOf('#karlas-malfoid-shorts-') === 0 ||
+             h === '#malfoid-shorts' || h.indexOf('#malfoid-shorts-') === 0 || /^#s\d+$/.test(h) ||
              h === '#prologue' || h === '#term' || h === '#poland' || h === '#together' ||
              h === '#summer' || h === '#war' || h === '#new') {
-    location.replace('malfoid-shorts/' + h);
+    if (h === '#malfoid-shorts') h = '#karlas-malfoid-shorts';
+    else if (h.indexOf('#malfoid-shorts-') === 0) h = '#karlas-malfoid-shorts-' + h.substring(16);
+    location.replace('karlas-malfoid-shorts/' + h);
   }
 }());
 </script>

@@ -438,7 +438,10 @@
    "newest_post_id": "2127747316698304932"
   },
   {
-   "id": "malfoid-shorts",
+   "id": "karlas-malfoid-shorts",
+   "former_paths": [
+    "malfoid-shorts"
+   ],
    "title": "Karla's Malfoid Shorts",
    "kind": "embed",
    "ingest": "short",

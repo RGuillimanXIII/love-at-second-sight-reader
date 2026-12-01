@@ -80,10 +80,13 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
     location.replace('love-at-second-sight/' + h);
   } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
     location.replace('letters-to-my-cousin/' + h);
-  } else if (h === '#malfoid-shorts' || h.indexOf('#malfoid-shorts-') === 0 || /^#s\d+$/.test(h) ||
+  } else if (h === '#karlas-malfoid-shorts' || h.indexOf('#karlas-malfoid-shorts-') === 0 ||
+             h === '#malfoid-shorts' || h.indexOf('#malfoid-shorts-') === 0 || /^#s\d+$/.test(h) ||
              h === '#prologue' || h === '#term' || h === '#poland' || h === '#together' ||
              h === '#summer' || h === '#war' || h === '#new') {
-    location.replace('malfoid-shorts/' + h);
+    if (h === '#malfoid-shorts') h = '#karlas-malfoid-shorts';
+    else if (h.indexOf('#malfoid-shorts-') === 0) h = '#karlas-malfoid-shorts-' + h.substring(16);
+    location.replace('karlas-malfoid-shorts/' + h);
   }
 }());
 </script>
@@ -101,11 +104,11 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
 <ul class="series-index">
 <li><h2><a href="love-at-second-sight/">Love at Second Sight</a></h2><p class="byline">by <a href="https://x.com/Veydrick" target="_blank" rel="noopener"><b>Veydrick (@Veydrick)</b></a></p><p class="sum">14 chapters. X Articles. Each chapter opens the official article on X.</p><p class="orig"><a class="btn go" href="love-at-second-sight/">Open the series</a></p></li>
 <li><h2><a href="letters-to-my-cousin/">Letters to My Cousin</a></h2><p class="byline">by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener"><b>jardiniernormie (@jardiniernormie)</b></a></p><p class="sum">14 parts (1–13, including 4.5). Long-form posts on X, read in the official post embeds.</p><p class="orig"><a class="btn go" href="letters-to-my-cousin/">Open the series</a></p></li>
-<li><h2><a href="malfoid-shorts/">Karla&#x27;s Malfoid Shorts</a></h2><p class="byline">by <a href="https://x.com/KarlaBoban97" target="_blank" rel="noopener"><b>Karla | Slytherin 🐍 (@KarlaBoban97)</b></a></p><p class="sum">77 shorts. Short stories on X, in in-universe order, read in the official post embeds.</p><p class="orig"><a class="btn go" href="malfoid-shorts/">Open the series</a></p></li>
+<li><h2><a href="karlas-malfoid-shorts/">Karla&#x27;s Malfoid Shorts</a></h2><p class="byline">by <a href="https://x.com/KarlaBoban97" target="_blank" rel="noopener"><b>Karla | Slytherin 🐍 (@KarlaBoban97)</b></a></p><p class="sum">77 shorts. Short stories on X, in in-universe order, read in the official post embeds.</p><p class="orig"><a class="btn go" href="karlas-malfoid-shorts/">Open the series</a></p></li>
 </ul>
 </main>
 <footer class="foot">
-  This is an unofficial fan reading list. <a href="love-at-second-sight/">Love at Second Sight</a> by <a href="https://x.com/Veydrick" target="_blank" rel="noopener">@Veydrick</a>. <a href="letters-to-my-cousin/">Letters to My Cousin</a> by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener">@jardiniernormie</a>. <a href="malfoid-shorts/">Karla&#x27;s Malfoid Shorts</a> by <a href="https://x.com/KarlaBoban97" target="_blank" rel="noopener">@KarlaBoban97</a>. The words and images belong to their authors. Please read, like, and repost them on X. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
+  This is an unofficial fan reading list. <a href="love-at-second-sight/">Love at Second Sight</a> by <a href="https://x.com/Veydrick" target="_blank" rel="noopener">@Veydrick</a>. <a href="letters-to-my-cousin/">Letters to My Cousin</a> by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener">@jardiniernormie</a>. <a href="karlas-malfoid-shorts/">Karla&#x27;s Malfoid Shorts</a> by <a href="https://x.com/KarlaBoban97" target="_blank" rel="noopener">@KarlaBoban97</a>. The words and images belong to their authors. Please read, like, and repost them on X. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
 </footer>
 
 </body>
