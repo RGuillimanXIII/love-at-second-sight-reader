@@ -1407,7 +1407,7 @@
    "kind": "mixed",
    "ingest": "fic",
    "include_in_preview_alt": false,
-   "blurb": "One chronology of X Articles and long-form posts, in the author's in-universe order. Articles open on X. Posts are official embeds. The stories are not copied here.",
+   "blurb": "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here.",
    "author": {
     "username": "Aurondarklord",
     "id": "1349059326346932224",
@@ -1510,70 +1510,6 @@
    ],
    "chapters": [
     {
-     "arc": "between-1-2",
-     "kind": "embed",
-     "post_ids": [
-      "2115067745129976204"
-     ],
-     "title": "\"Serpensortia!\""
-    },
-    {
-     "arc": "mid-2",
-     "kind": "embed",
-     "post_ids": [
-      "2110544339986243651"
-     ],
-     "title": "Note: This fic uses @PLeigh_Presents' \"Competent Lockhart\""
-    },
-    {
-     "arc": "late-2",
-     "kind": "embed",
-     "post_ids": [
-      "2114706111068803125"
-     ],
-     "title": "Vincent Crabbe's hands closed around the chest and face of t"
-    },
-    {
-     "arc": "late-2",
-     "kind": "embed",
-     "post_ids": [
-      "2115793273969070300"
-     ],
-     "title": "Why, oh why, did Tracey Davis have to think snakes were cool"
-    },
-    {
-     "arc": "over-3",
-     "kind": "embed",
-     "post_ids": [
-      "2116154153017962498"
-     ],
-     "title": "\"Yeah, you're not dangerous at all, are you?\""
-    },
-    {
-     "arc": "mid-3",
-     "kind": "embed",
-     "post_ids": [
-      "2109445428781457779"
-     ],
-     "title": "\"POTTER!!\""
-    },
-    {
-     "arc": "between-3-4",
-     "kind": "embed",
-     "post_ids": [
-      "2109861436994330927"
-     ],
-     "title": "It was almost time to return to Hogwarts for Harry's fourth"
-    },
-    {
-     "arc": "mid-4",
-     "kind": "embed",
-     "post_ids": [
-      "2111265442572497183"
-     ],
-     "title": "Draconia, of course, could not simply ask Harry to come prac"
-    },
-    {
      "arc": "late-4",
      "kind": "article",
      "post_ids": [
@@ -1584,14 +1520,6 @@
      "article_id": "2116731505917497345",
      "article_url": "https://x.com/i/article/2116731505917497345",
      "cover_url": "https://pbs.twimg.com/media/HWAkONkWkAAjkl7.jpg"
-    },
-    {
-     "arc": "late-4",
-     "kind": "embed",
-     "post_ids": [
-      "2109812402778775984"
-     ],
-     "title": "Draconia clung to Harry's arm, leaning her cheek into his sh"
     },
     {
      "arc": "late-4-mid-5",
@@ -1616,118 +1544,6 @@
      "article_id": "2117049322059546625",
      "article_url": "https://x.com/i/article/2117049322059546625",
      "cover_url": "https://pbs.twimg.com/media/HWFFQ-4WAAEdAJr.jpg"
-    },
-    {
-     "arc": "late-5",
-     "kind": "embed",
-     "post_ids": [
-      "2107631276580557076"
-     ],
-     "title": "\"As this is an issue of...Ministry security...you leave me w"
-    },
-    {
-     "arc": "late-5",
-     "kind": "embed",
-     "post_ids": [
-      "2107909054081499613"
-     ],
-     "title": "\"Oh professor!  I heard about what happened in the forest an"
-    },
-    {
-     "arc": "late-5",
-     "kind": "embed",
-     "post_ids": [
-      "2108353126159745313"
-     ],
-     "title": "Draconia was riding a high of self-importance as she strode"
-    },
-    {
-     "arc": "early-6",
-     "kind": "embed",
-     "post_ids": [
-      "2108684039351681425"
-     ],
-     "title": "\"Longbottom, you are the scion of a pureblood line that has"
-    },
-    {
-     "arc": "daphne-war",
-     "kind": "embed",
-     "post_ids": [
-      "2112522153526538692"
-     ],
-     "title": "Draconia opened the door to the Slytherin witches' dorm, Pan"
-    },
-    {
-     "arc": "daphne-war",
-     "kind": "embed",
-     "post_ids": [
-      "2112997135876530396"
-     ],
-     "title": "Draconia had to be warned."
-    },
-    {
-     "arc": "daphne-war",
-     "kind": "embed",
-     "post_ids": [
-      "2113363160917025137"
-     ],
-     "title": "\"I do not need a minder, Weasley.  And if I did, the idea th"
-    },
-    {
-     "arc": "daphne-war",
-     "kind": "embed",
-     "post_ids": [
-      "2113781688459313305"
-     ],
-     "title": "Pansy Parkinson was very good at starting drama.  A whisper"
-    },
-    {
-     "arc": "daphne-war",
-     "kind": "embed",
-     "post_ids": [
-      "2114134849397088619"
-     ],
-     "title": "Draconia first noticed a couple of younger Gryffindor girls"
-    },
-    {
-     "arc": "daphne-war",
-     "kind": "embed",
-     "post_ids": [
-      "2114511967876460582"
-     ],
-     "title": "At the far edges of the Forbidden Forest, just outside the b"
-    },
-    {
-     "arc": "mid-6",
-     "kind": "embed",
-     "post_ids": [
-      "2110835226821718338"
-     ],
-     "title": "\"Inanimatus Conjurus!\""
-    },
-    {
-     "arc": "late-6",
-     "kind": "embed",
-     "post_ids": [
-      "2107264795183357991"
-     ],
-     "title": "\"This is the GIRL'S bathroom, Potter you pervert!\""
-    },
-    {
-     "arc": "between-6-7",
-     "kind": "embed",
-     "post_ids": [
-      "2109060116204982335"
-     ],
-     "title": "\"Begin!\""
-    },
-    {
-     "arc": "early-7",
-     "kind": "embed",
-     "post_ids": [
-      "2115430382179160479"
-     ],
-     "title": "\"Can we get on with this, Drae?  I would really rather not l"
     },
     {
      "arc": "mid-7",
@@ -1812,14 +1628,6 @@
      "article_id": "2119231296845082624",
      "article_url": "https://x.com/i/article/2119231296845082624",
      "cover_url": "https://pbs.twimg.com/media/HWkouhQWMAIH08H.jpg"
-    },
-    {
-     "arc": "late-7",
-     "kind": "embed",
-     "post_ids": [
-      "2119957264689733908"
-     ],
-     "title": "Bonus minisode"
     },
     {
      "arc": "late-7",
@@ -2024,22 +1832,6 @@
      "article_id": "2127683818316296192",
      "article_url": "https://x.com/i/article/2127683818316296192",
      "cover_url": "https://pbs.twimg.com/media/HYcXqeqWsAAvNUW.jpg"
-    },
-    {
-     "arc": "post-series",
-     "kind": "embed",
-     "post_ids": [
-      "2110142371140960465"
-     ],
-     "title": "Harry's broom landed outside the stately Potter townhouse at"
-    },
-    {
-     "arc": "not-canon",
-     "kind": "embed",
-     "post_ids": [
-      "2116969822005453214"
-     ],
-     "title": "\"Avada Kedavra!\" (Olog-Hai crossover, probably not canon)"
     }
    ],
    "excluded": {
@@ -2070,7 +1862,33 @@
     "2124086486580580397": "Not a chapter",
     "2119929145278787996": "Yule Ball commentary, not a chapter",
     "2107192131408540062": "Another author's fic (quoted by chapter 24)",
-    "2116479330112946271": "Jack_DeMonkey image post (quoted by chapter 53)"
+    "2116479330112946271": "Jack_DeMonkey image post (quoted by chapter 53)",
+    "2115067745129976204": "Not an X Article",
+    "2110544339986243651": "Not an X Article",
+    "2114706111068803125": "Not an X Article",
+    "2115793273969070300": "Not an X Article",
+    "2116154153017962498": "Not an X Article",
+    "2109445428781457779": "Not an X Article",
+    "2109861436994330927": "Not an X Article",
+    "2111265442572497183": "Not an X Article",
+    "2109812402778775984": "Not an X Article",
+    "2107631276580557076": "Not an X Article",
+    "2107909054081499613": "Not an X Article",
+    "2108353126159745313": "Not an X Article",
+    "2108684039351681425": "Not an X Article",
+    "2112522153526538692": "Not an X Article",
+    "2112997135876530396": "Not an X Article",
+    "2113363160917025137": "Not an X Article",
+    "2113781688459313305": "Not an X Article",
+    "2114134849397088619": "Not an X Article",
+    "2114511967876460582": "Not an X Article",
+    "2110835226821718338": "Not an X Article",
+    "2107264795183357991": "Not an X Article",
+    "2109060116204982335": "Not an X Article",
+    "2115430382179160479": "Not an X Article",
+    "2119957264689733908": "Not an X Article",
+    "2110142371140960465": "Not an X Article",
+    "2116969822005453214": "Not an X Article"
    },
    "skipped": {},
    "posts_cache": {}

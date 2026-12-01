@@ -36,11 +36,11 @@ Usage:
       entry is appended to the "new" arc as an article card with
       needs_review=true. The cover is stored only from article cover media,
       the same way Love at Second Sight stores one. Article plain text is
-      never stored. A long-form story post is appended as an embed with
-      needs_review=true. The embed title is the first line, at most 60
-      characters. Retweets, list posts, quote-only chronology labels, short
-      replies, and announcement-only posts are skipped. Place a reviewed
-      entry with --move.
+      never stored. A long-form post, including a long story that quotes
+      another post, is skipped with reason "not an X Article" and is not
+      embedded. Retweets, list posts, quote-only chronology labels, short
+      replies, announcement posts, index replies, and master lists are
+      skipped. Place a reviewed article with --move.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -821,11 +821,13 @@ def fic_article_block(series, aid, title):
 
 
 def classify_fic(p, series):
-    """Return ('article'|'embed'|'skip', reason or title).
+    """Return ('article'|'skip', reason or title).
 
-    Articles win over embeds. Nothing is placed into an arc here; the caller
-    appends needs_review entries to the new arc. Story text is not returned,
-    and article plain_text is never read.
+    Articles win. This series lists X Articles only. A long-form post,
+    including a long story that quotes another post, is skipped as not an
+    X Article and is not embedded. Nothing is placed into an arc here; the
+    caller appends needs_review article entries to the new arc. Story text
+    is not returned, and article plain_text is never read.
     """
     refs = ref_map(p)
     if 'retweeted' in refs:
@@ -844,7 +846,9 @@ def classify_fic(p, series):
     if 'replied_to' in refs and not is_long_form(p):
         return 'skip', 'reply'
     if is_long_form(p):
-        return 'embed', ''
+        # Would have been an embed. Long-form posts, including a long story
+        # that quotes another post, stay off this series.
+        return 'skip', 'not an X Article'
     own = clean(full_text(p))
     if ANNOUNCEMENT_RE.search(own):
         return 'skip', 'announcement-only post'
@@ -1042,12 +1046,14 @@ def ingest_shorts(series, rows):
 
 
 def ingest_fics(series, rows):
-    """Aurondarklord: one chronology, two kinds. New entries land in the new arc.
+    """Aurondarklord: X Articles only. New articles land in the new arc.
 
     An X Article that is not a known meta/non-fic title becomes an article card.
-    A long-form story post becomes an embed. The announcement text and the story
-    body are not stored. Cover URLs come only from cover media. Retweets, list
-    posts, quote-only labels, short replies, and announcement-only posts are
+    A long-form post, including a long story that quotes another post, is
+    skipped as not an X Article and is not embedded. The announcement text and
+    the story body are not stored. Cover URLs come only from cover media, the
+    same way as Love at Second Sight. Retweets, list posts, quote-only labels,
+    short replies, announcement posts, index replies, and master lists are
     skipped. Placement is --move, after review.
     """
     seen = known_post_ids(series)
@@ -1324,7 +1330,10 @@ def count_label(series):
     n = len(series.get('chapters') or [])
     if ingest_mode(series) == 'fic':
         articles = sum(1 for ch in series.get('chapters') or [] if chapter_kind(series, ch) == 'article')
-        return '%d stories (%d articles, %d posts)' % (n, articles, n - articles)
+        posts = n - articles
+        if posts:
+            return '%d stories (%d articles, %d posts)' % (n, articles, posts)
+        return '%d articles' % articles
     if ingest_mode(series) == 'short':
         return '%d shorts' % n
     labels = [label_of(ch) for ch in series.get('chapters') or []]
@@ -1360,7 +1369,9 @@ def format_note(series):
         return ("Letters posted on X, shown here with the author's permission. "
                 "Each part links to the original post.")
     if ingest_mode(series) == 'fic':
-        return 'X Articles and long-form posts, in in-universe order. Articles open on X. Posts are read in the official embeds.'
+        if series_uses_embed(series):
+            return 'X Articles and long-form posts, in in-universe order. Articles open on X. Posts are read in the official embeds.'
+        return "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here."
     if ingest_mode(series) == 'short':
         return 'Short stories on X, in in-universe order, read in the official post embeds.'
     if series.get('kind') == 'embed':
@@ -2018,6 +2029,41 @@ def self_test(d):
         sys.exit('self-test: missing letter text or the Part 5 video')
     if '<div class="letter">Letters to my cousin' in html:
         sys.exit('self-test: the heading line was left in a letter body')
+    auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
+    exact = 'Unforgivable Curses: What it means to "mean it".'
+    if exact not in (auron.get('non_fic_article_titles') or []):
+        sys.exit('self-test: non_fic_article_titles lost the exact Unforgivable Curses title')
+    if any(ch.get('kind') == 'embed' for ch in auron.get('chapters') or []):
+        sys.exit('self-test: Auron still lists an embed')
+    if series_uses_embed(auron):
+        sys.exit('self-test: Auron still embeds')
+    long_form = {'id': '1', 'text': 'x' * (LONG_FORM_MIN + 1)}
+    quoted = {
+        'id': '2', 'text': 'y' * (LONG_FORM_MIN + 1),
+        'referenced_tweets': [{'type': 'quoted', 'id': '9'}]}
+    long_reply = {
+        'id': '3', 'text': 'z' * (LONG_FORM_MIN + 1),
+        'referenced_tweets': [{'type': 'replied_to', 'id': '8'}]}
+    for post in (long_form, quoted, long_reply):
+        kind, why = classify_fic(post, auron)
+        if (kind, why) != ('skip', 'not an X Article'):
+            sys.exit('self-test: long-form Auron post was not skipped (%s)' % kind)
+    article = {'id': '4', 'text': 'posted', 'article': {'rest_id': '42', 'title': 'A Real Story'}}
+    kind, info = classify_fic(article, auron)
+    if kind != 'article' or info != 'A Real Story':
+        sys.exit('self-test: an Auron X Article was not kept')
+    meta = {'id': '5', 'text': 'meta', 'article': {'rest_id': '43', 'title': exact}}
+    if classify_fic(meta, auron)[0] != 'skip':
+        sys.exit('self-test: a non-fic article title was not skipped')
+    announcement = {'id': '6', 'text': 'Hiatus announcement: the new chapter is up.'}
+    if classify_fic(announcement, auron)[0] == 'embed':
+        sys.exit('self-test: an announcement post was embedded')
+    index_reply = {'id': '7', 'text': 'part 9', 'referenced_tweets': [{'type': 'replied_to', 'id': '1'}]}
+    if classify_fic(index_reply, auron)[0] == 'embed':
+        sys.exit('self-test: an index reply was embedded')
+    master = {'id': '8', 'text': ' '.join('https://x.com/Aurondarklord/status/%d' % i for i in range(1, 4))}
+    if classify_fic(master, auron)[0] == 'embed':
+        sys.exit('self-test: a master list was embedded')
     print('self-test ok (%d parts)' % shown)
 
 
