@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Malfoid story reader</title>
-<meta name="description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick (14 chapters, each opening the official X Article) and Letters to My Cousin by @jardiniernormie (parts 1–13, embedded from X).">
-<link rel="canonical" href="https://rguillimanxiii.github.io/love-at-second-sight-reader/">
+<meta name="description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 14 chapters. Letters to My Cousin by @jardiniernormie, 14 parts (1–13, including 4.5).">
+<link rel="canonical" href="https://rguillimanxiii.github.io/malfoid-reader/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Malfoid story reader">
-<meta property="og:url" content="https://rguillimanxiii.github.io/love-at-second-sight-reader/">
+<meta property="og:url" content="https://rguillimanxiii.github.io/malfoid-reader/">
 <meta property="og:title" content="Malfoid story reader">
-<meta property="og:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick (14 chapters, each opening the official X Article) and Letters to My Cousin by @jardiniernormie (parts 1–13, embedded from X).">
-<meta property="og:image" content="https://rguillimanxiii.github.io/love-at-second-sight-reader/assets/og-image.png">
+<meta property="og:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 14 chapters. Letters to My Cousin by @jardiniernormie, 14 parts (1–13, including 4.5).">
+<meta property="og:image" content="https://rguillimanxiii.github.io/malfoid-reader/assets/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Malfoid story reader. Stories by @Veydrick and @jardiniernormie.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Malfoid story reader">
-<meta name="twitter:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick (14 chapters, each opening the official X Article) and Letters to My Cousin by @jardiniernormie (parts 1–13, embedded from X).">
-<meta name="twitter:image" content="https://rguillimanxiii.github.io/love-at-second-sight-reader/assets/og-image.png">
+<meta name="twitter:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 14 chapters. Letters to My Cousin by @jardiniernormie, 14 parts (1–13, including 4.5).">
+<meta name="twitter:image" content="https://rguillimanxiii.github.io/malfoid-reader/assets/og-image.png">
 <meta name="twitter:image:alt" content="Malfoid story reader. Stories by @Veydrick and @jardiniernormie.">
 <meta name="twitter:widgets:theme" content="dark">
 <style>
@@ -59,267 +59,49 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
 .embed blockquote p{margin:0 0 .5rem}
 .embed .twitter-tweet{margin:0 auto!important}
 .embed iframe{display:block;max-width:100%!important;border:0}
+.series-index{list-style:none;padding:0;margin:1.4rem auto 0;max-width:40rem;text-align:left}
+.series-index li{margin:0 0 1rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem}
+.series-index h2{font-family:Georgia,"Palatino Linotype",Palatino,serif;font-weight:normal;font-style:italic;color:var(--rose);font-size:clamp(1.4rem,4vw,1.8rem);margin:.1rem 0}
+.series-index h2 a{color:inherit;text-decoration:none}
+.series-index h2 a:hover{color:var(--accent)}
+.series-index .byline{margin:.15rem 0 .35rem}
+.series-index .go{display:inline-block;margin-top:.35rem}
 
 </style>
+<script>
+(function () {
+  var h = location.hash;
+  if (!h) return;
+  var m = /^#c(\d+)$/.exec(h);
+  if (h === '#book1' || h === '#book2' || m || h === '#love-at-second-sight' || h.indexOf('#love-at-second-sight-') === 0) {
+    if (h === '#book1') h = '#love-at-second-sight-book1';
+    else if (h === '#book2') h = '#love-at-second-sight-book2';
+    else if (m) h = '#love-at-second-sight-c-' + m[1];
+    location.replace('love-at-second-sight/' + h);
+  } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
+    location.replace('letters-to-my-cousin/' + h);
+  }
+}());
+</script>
+
 </head>
 <body id="top">
 <header class="hero">
   <p class="kicker">Unofficial reader</p>
   <h1>Malfoid story reader</h1>
-  <p class="credit">A reading list of Malfoid stories on X, in story order, with each author credited on their series. The stories are read on X. This page does not copy them.</p>
-  <nav class="jump" aria-label="Series">
-  <a class="btn" href="#love-at-second-sight">Love at Second Sight <span class="c">@Veydrick · 14 chapters</span></a>
-  <a class="btn" href="#letters-to-my-cousin">Letters to My Cousin <span class="c">@jardiniernormie · parts 1–13</span></a>
-  </nav>
-  <p class="meta">In story order. Last checked 2026-12-01.</p>
+  <p class="credit">An unofficial reading list of Malfoid stories on X. Each series has its own page, and each author is credited there. The stories are read on X. This page does not copy them.</p>
+  
+  <p class="meta">Each series is in story order. Last checked 2026-12-01.</p>
 </header>
 <main>
-<section class="series" id="love-at-second-sight">
-<h2>Love at Second Sight</h2>
-<p class="byline">by <a href="https://x.com/Veydrick" target="_blank" rel="noopener"><b>Veydrick (@Veydrick)</b></a></p>
-<p class="sub">Posted as X Articles. Each chapter here uses the official title and cover, and opens the article on X. X does not offer an official Article embed, and the article pages cannot be framed.</p>
-<p class="sub"><a href="https://x.com/Veydrick/status/2120556483221897255" target="_blank" rel="noopener">Master chapter list on X</a></p>
-<nav class="jump" aria-label="Love at Second Sight">
-  <a class="btn" href="#love-at-second-sight-book1">Book 1 <span class="c">1–7</span></a>
-  <a class="btn" href="#love-at-second-sight-book2">Book 2 <span class="c">8–14</span></a>
-</nav>
-<section class="arc" id="love-at-second-sight-book1">
-<h3 class="arc-title">Book 1</h3>
-<p class="sub">Year 1, chapters 1–7.</p>
-<article class="short" id="love-at-second-sight-c-1">
-<h4><span class="n">1</span> Chapter 1</h4>
-<p class="sum">The opening chapter, posted after a night of writing.</p>
-<a class="article-card" href="https://x.com/i/article/2119462137324023808" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HWnXxuTWQAAb6Jd.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 1</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2119462137324023808" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2119462878650474846" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-1">#1</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-2">
-<h4><span class="n">2</span> Chapter 2</h4>
-<p class="sum">Chapter 2, reposted after the first upload didn&#x27;t include the story.</p>
-<a class="article-card" href="https://x.com/i/article/2119592161905680384" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HWpN78dXIAAheP3.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 2</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2119592161905680384" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2119592346748661874" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-2">#2</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-3">
-<h4><span class="n">3</span> Chapter 3</h4>
-<p class="sum">Chapter 3, posted as written, for fun and the memes.</p>
-<a class="article-card" href="https://x.com/i/article/2119901064681934848" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HWtm_jqXcAAaHIC.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 3</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2119901064681934848" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2119901978486767987" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-3">#3</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-4">
-<h4><span class="n">4</span> Chapter 4</h4>
-<p class="sum">Questions about their children&#x27;s fate, and why the two time travelers don&#x27;t recognize each other.</p>
-<a class="article-card" href="https://x.com/i/article/2120209505833164800" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HWx_jpJW8AA_sfG.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 4</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2120209505833164800" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2120211640163410398" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-4">#4</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-5">
-<h4><span class="n">5</span> Chapter 5</h4>
-<p class="sum">Book 1 heads toward its end.</p>
-<a class="article-card" href="https://x.com/i/article/2120566753935687680" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HW3Eh-qXsAAJ65U.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 5</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2120566753935687680" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2120567425280233798" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-5">#5</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-6">
-<h4><span class="n">6</span> Chapter 6</h4>
-<p class="sum">The last chapter&#x27;s speculation will be answered in time. Book 2 is already being planned.</p>
-<a class="article-card" href="https://x.com/i/article/2121013762811392001" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HW9a4wNXIAAMlbj.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 6</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2121013762811392001" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2121014837228560853" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-6">#6</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-7">
-<h4><span class="n">7</span> Chapter 7</h4>
-<p class="sum">The end of book 1. The author notes that drafting is AI-assisted, while the story, characters, plot, and outlines are his own.</p>
-<a class="article-card" href="https://x.com/i/article/2123011100836823040" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HXZzpOCWMAAz6_k.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 7</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2123011100836823040" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2123012355885764673" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-7">#7</a> · <a href="#top">top</a></p>
-</article>
-</section>
-<section class="arc" id="love-at-second-sight-book2">
-<h3 class="arc-title">Book 2</h3>
-<p class="sub">Year 2, from chapter 8 on.</p>
-<article class="short" id="love-at-second-sight-c-8">
-<h4><span class="n">8</span> Chapter 8</h4>
-<p class="sum">Book 2 begins, and year 2 ramps up.</p>
-<a class="article-card" href="https://x.com/i/article/2123417434518437888" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HXflLztXoAAkDoC.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 8</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2123417434518437888" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2123418477952184544" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-8">#8</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-9">
-<h4><span class="n">9</span> Chapter 9</h4>
-<p class="sum">Almost to Hogwarts, where the real fun can begin.</p>
-<a class="article-card" href="https://x.com/i/article/2123792835832877056" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HXk6ZaVWIAAGAvf.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 9</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2123792835832877056" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2123793179874861515" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-9">#9</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-10">
-<h4><span class="n">10</span> Chapter 10</h4>
-<p class="sum">Setting the tone for Book 2.</p>
-<a class="article-card" href="https://x.com/i/article/2123416300156235776" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HX3KV8BW0AAPBcL.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 10</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2123416300156235776" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2125095502228193765" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-10">#10</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-11">
-<h4><span class="n">11</span> Chapter 11</h4>
-<p class="sum">Book 2 continues.</p>
-<a class="article-card" href="https://x.com/i/article/2125607754622500864" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HX-tFlNWMAArX0q.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 11</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2125607754622500864" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2125608003449569363" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-11">#11</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-12">
-<h4><span class="n">12</span> Chapter 12</h4>
-<p class="sum">Year 2 continues. Posted on Thanksgiving.</p>
-<a class="article-card" href="https://x.com/i/article/2126188367612137472" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HYG9PBbXUAAIzDu.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 12</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2126188367612137472" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2126188686643511331" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-12">#12</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-13">
-<h4><span class="n">13</span> Chapter 13</h4>
-<p class="sum">Harry has finally flipped the tables. How long will it last?</p>
-<a class="article-card" href="https://x.com/i/article/2126896069078315008" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HYRAxKuWcAAgBO-.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 13</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2126896069078315008" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2126896263270400056" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-13">#13</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="love-at-second-sight-c-14">
-<h4><span class="n">14</span> Chapter 14</h4>
-<p class="sum">The latest chapter, with a new banner.</p>
-<a class="article-card" href="https://x.com/i/article/2127418861523763200" target="_blank" rel="noopener"><img src="https://pbs.twimg.com/media/HYYcOCPWEAE-XkN.jpg" alt="" width="1672" height="669"><span class="atitle">Love at Second Sight Chapter 14</span><span class="read">Read the article on X</span></a>
-<p class="orig"><a href="https://x.com/i/article/2127418861523763200" target="_blank" rel="noopener">Open article on X</a> · <a href="https://x.com/Veydrick/status/2127419525914144921" target="_blank" rel="noopener">Announcement post</a> · <a href="#love-at-second-sight-c-14">#14</a> · <a href="#top">top</a></p>
-</article>
-</section>
-</section>
-<section class="series" id="letters-to-my-cousin">
-<h2>Letters to My Cousin</h2>
-<p class="byline">by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener"><b>jardiniernormie (@jardiniernormie)</b></a></p>
-<p class="sub">Long-form posts on X. Each part below is the official post, embedded so the letter is read on X. Parts quote the previous part. Photos and video stay on X.</p>
-<section class="arc" id="letters-to-my-cousin-parts">
-<h3 class="arc-title">Parts</h3>
-<p class="sub">In part order, including Part 4.5.</p>
-<article class="short" id="letters-to-my-cousin-c-1">
-<h4><span class="n">1</span> Part 1</h4>
-<p class="sum">Posted 2026-11-21.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 1</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124215039577989304">2026-11-21</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124215039577989304" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-1">#1</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-2">
-<h4><span class="n">2</span> Part 2</h4>
-<p class="sum">Posted 2026-11-22.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 2</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124356712576512452">2026-11-22</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124356712576512452" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-2">#2</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-3">
-<h4><span class="n">3</span> Part 3</h4>
-<p class="sum">Posted 2026-11-22.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 3</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124577100724130069">2026-11-22</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124577100724130069" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-3">#3</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-4">
-<h4><span class="n">4</span> Part 4</h4>
-<p class="sum">Posted 2026-11-23.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 4</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124863906455634004">2026-11-23</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124863906455634004" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-4">#4</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-4-5">
-<h4><span class="n">4.5</span> Part 4.5</h4>
-<p class="sum">Posted 2026-11-23.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 4.5</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124883866745720858">2026-11-23</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124883866745720858" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-4-5">#4.5</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-5">
-<h4><span class="n">5</span> Part 5</h4>
-<p class="sum">Posted 2026-11-23. Includes a video.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 5</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124907677230711093">2026-11-23</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124907677230711093" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-5">#5</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-6">
-<h4><span class="n">6</span> Part 6</h4>
-<p class="sum">Posted 2026-11-23.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 6</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124921503221227974">2026-11-23</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124921503221227974" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-6">#6</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-7">
-<h4><span class="n">7</span> Part 7</h4>
-<p class="sum">Posted 2026-11-23.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 7</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2124925443166155087">2026-11-23</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2124925443166155087" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-7">#7</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-8">
-<h4><span class="n">8</span> Part 8</h4>
-<p class="sum">Posted 2026-11-24.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 8</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2125235702216425815">2026-11-24</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2125235702216425815" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-8">#8</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-9">
-<h4><span class="n">9</span> Part 9</h4>
-<p class="sum">Posted 2026-11-24.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 9</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2125270769865273366">2026-11-24</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2125270769865273366" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-9">#9</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-10">
-<h4><span class="n">10</span> Part 10</h4>
-<p class="sum">Posted 2026-11-24.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 10</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2125290987891085596">2026-11-24</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2125290987891085596" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-10">#10</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-11">
-<h4><span class="n">11</span> Part 11</h4>
-<p class="sum">Posted 2026-11-24.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 11</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2125306801843257388">2026-11-24</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2125306801843257388" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-11">#11</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-12">
-<h4><span class="n">12</span> Part 12</h4>
-<p class="sum">Posted 2026-12-01.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 12</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2127613576147829227">2026-12-01</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2127613576147829227" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-12">#12</a> · <a href="#top">top</a></p>
-</article>
-<article class="short" id="letters-to-my-cousin-c-13">
-<h4><span class="n">13</span> Part 13</h4>
-<p class="sum">Posted 2026-12-01.</p>
-<div class="embed"><blockquote class="tw-pending" data-theme="dark" data-conversation="none"><p lang="en" dir="ltr">Part 13</p>&mdash; jardiniernormie (@jardiniernormie)<br><a href="https://twitter.com/jardiniernormie/status/2127747316698304932">2026-12-01</a></blockquote></div>
-<p class="orig"><a href="https://x.com/jardiniernormie/status/2127747316698304932" target="_blank" rel="noopener">Open on X</a> · <a href="#letters-to-my-cousin-c-13">#13</a> · <a href="#top">top</a></p>
-</article>
-</section>
-</section>
+<ul class="series-index">
+<li><h2><a href="love-at-second-sight/">Love at Second Sight</a></h2><p class="byline">by <a href="https://x.com/Veydrick" target="_blank" rel="noopener"><b>Veydrick (@Veydrick)</b></a></p><p class="sum">14 chapters. X Articles. Each chapter opens the official article on X.</p><p class="orig"><a class="btn go" href="love-at-second-sight/">Open the series</a></p></li>
+<li><h2><a href="letters-to-my-cousin/">Letters to My Cousin</a></h2><p class="byline">by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener"><b>jardiniernormie (@jardiniernormie)</b></a></p><p class="sum">14 parts (1–13, including 4.5). Long-form posts on X, read in the official post embeds.</p><p class="orig"><a class="btn go" href="letters-to-my-cousin/">Open the series</a></p></li>
+</ul>
 </main>
 <footer class="foot">
-  This is an unofficial fan reading list: <a href="#love-at-second-sight">Love at Second Sight</a> by <a href="https://x.com/Veydrick" target="_blank" rel="noopener">@Veydrick</a>; <a href="#letters-to-my-cousin">Letters to My Cousin</a> by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener">@jardiniernormie</a>. The words and images belong to their authors. Please read, like, and repost them on X. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
+  This is an unofficial fan reading list. <a href="love-at-second-sight/">Love at Second Sight</a> by <a href="https://x.com/Veydrick" target="_blank" rel="noopener">@Veydrick</a>. <a href="letters-to-my-cousin/">Letters to My Cousin</a> by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener">@jardiniernormie</a>. The words and images belong to their authors. Please read, like, and repost them on X. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
 </footer>
-<script>
-(function () {
-  var pending = [];
-  function all() { return document.querySelectorAll('blockquote.tw-pending'); }
-  function activate(bq) {
-    if (!bq || bq.className.indexOf('tw-pending') === -1) return;
-    bq.className = 'twitter-tweet';
-    if (window.twttr && window.twttr.widgets && window.twttr.widgets.load) {
-      window.twttr.widgets.load(bq.parentNode);
-    } else {
-      pending.push(bq);
-    }
-  }
-  function flush() {
-    if (!(window.twttr && window.twttr.widgets && window.twttr.widgets.load)) return;
-    for (var i = 0; i < pending.length; i++) window.twttr.widgets.load(pending[i].parentNode);
-    pending = [];
-  }
-  window.twttr = (function (d, s, id) {
-    var js, fjs = d.getElementsByTagName(s)[0], t = window.twttr || {};
-    if (d.getElementById(id)) return t;
-    js = d.createElement(s); js.id = id; js.async = true; js.charset = 'utf-8';
-    js.src = 'https://platform.twitter.com/widgets.js';
-    fjs.parentNode.insertBefore(js, fjs);
-    t._e = []; t.ready = function (f) { t._e.push(f); };
-    return t;
-  }(document, 'script', 'twitter-wjs'));
-  if (window.twttr.ready) window.twttr.ready(function () { flush(); });
-  var list = all();
-  if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (entries) {
-      for (var i = 0; i < entries.length; i++) {
-        if (entries[i].isIntersecting) { io.unobserve(entries[i].target); activate(entries[i].target); }
-      }
-    }, { rootMargin: '600px 0px' });
-    for (var i = 0; i < list.length; i++) io.observe(list[i]);
-  } else {
-    for (var j = 0; j < list.length; j++) activate(list[j]);
-  }
-  window.addEventListener('pageshow', function (e) {
-    if (!e.persisted) return;
-    var rest = all();
-    for (var k = 0; k < rest.length; k++) activate(rest[k]);
-    flush();
-  });
-}());
-</script>
 
 </body>
 </html>

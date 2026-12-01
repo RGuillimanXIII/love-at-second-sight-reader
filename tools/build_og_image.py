@@ -70,7 +70,7 @@ d.line((W / 2 + 22, cy, W / 2 + 180, cy), fill=GOLD, width=2)
 d.polygon([(W / 2, cy - 8), (W / 2 + 8, cy), (W / 2, cy + 8), (W / 2 - 8, cy)], fill=GOLD)
 center('Love at Second Sight  ·  Letters to My Cousin', 368, sub, CREAM)
 center('@Veydrick  ·  @jardiniernormie', 440, by, CREAM)
-center('rguillimanxiii.github.io/love-at-second-sight-reader', 520, small, MUTED)
+center('rguillimanxiii.github.io/malfoid-reader', 520, small, MUTED)
 
 out = os.path.join(ROOT, 'assets', 'og-image.png')
 img.save(out, optimize=True)
