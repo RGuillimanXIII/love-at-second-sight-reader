@@ -571,7 +571,7 @@
    },
    "source_query": "from:Aurondarklord -is:retweet",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2127762986311790800",
+   "newest_post_id": "2128130941113483746",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -988,6 +988,20 @@
      "article_id": "2127683818316296192",
      "article_url": "https://x.com/i/article/2127683818316296192",
      "cover_url": "https://pbs.twimg.com/media/HYcXqeqWsAAvNUW.jpg"
+    },
+    {
+     "arc": "new",
+     "kind": "article",
+     "post_ids": [
+      "2128130941113483746"
+     ],
+     "date": "2026-12-02",
+     "title": "The Battle of Hogwarts: The King, the Maiden, and the Monster",
+     "article_title": "The Battle of Hogwarts: The King, the Maiden, and the Monster",
+     "needs_review": true,
+     "article_id": "2127986984643670016",
+     "article_url": "https://x.com/i/article/2127986984643670016",
+     "cover_url": "https://pbs.twimg.com/media/HYg6TrCXwAAXVWC.jpg"
     }
    ],
    "excluded": {
@@ -1046,8 +1060,305 @@
     "2110142371140960465": "Not an X Article",
     "2116969822005453214": "Not an X Article"
    },
-   "skipped": {},
-   "posts_cache": {}
+   "skipped": {
+    "2127855210164900141": "quote-only chronology label",
+    "2127855678643384580": "reply",
+    "2127856015840292933": "reply",
+    "2127856104566628557": "reply",
+    "2127860609354248617": "reply",
+    "2127861156211532069": "reply",
+    "2127862245119996004": "reply",
+    "2127863025638031516": "reply",
+    "2127863538702340265": "quote-only chronology label",
+    "2127863712090382453": "reply",
+    "2127876593108586640": "quote-only chronology label",
+    "2127877114934235367": "quote-only chronology label",
+    "2127878837081968882": "reply",
+    "2127903953841222142": "reply",
+    "2127904825123963065": "quote-only chronology label",
+    "2127905031827640633": "quote-only chronology label",
+    "2127905345833943334": "quote-only chronology label",
+    "2127917912434377085": "reply",
+    "2127923003556069456": "not an X Article",
+    "2127925736333877520": "not an X Article",
+    "2127927474306843129": "reply",
+    "2127954024955834454": "not an X Article",
+    "2127968425091662309": "quote-only chronology label",
+    "2127968856958214639": "reply",
+    "2127969208113807602": "reply",
+    "2127975940521083384": "reply",
+    "2127983237561557171": "reply",
+    "2128011444729807135": "not a long-form story",
+    "2128014500842373186": "not a long-form story",
+    "2128018938080428210": "reply",
+    "2128023550816575726": "not an X Article",
+    "2128024079689187665": "reply",
+    "2128032197395529936": "quote-only chronology label",
+    "2128043321872220357": "reply",
+    "2128044213707153565": "quote-only chronology label",
+    "2128046812120404318": "quote-only chronology label",
+    "2128048499854078248": "reply",
+    "2128056993592299594": "not an X Article",
+    "2128057071778103612": "reply",
+    "2128061675064455320": "reply",
+    "2128061710393278521": "reply",
+    "2128070077388128543": "reply",
+    "2128070569882968395": "not an X Article",
+    "2128070858497249296": "reply",
+    "2128092279382425775": "not an X Article",
+    "2128092399859548491": "reply",
+    "2128092699295137821": "reply",
+    "2128102378033598584": "quote-only chronology label",
+    "2128103370116288628": "quote-only chronology label",
+    "2128104387667210684": "reply",
+    "2128104559847280686": "reply",
+    "2128109921283854720": "quote-only chronology label",
+    "2128112586608500754": "not a long-form story",
+    "2128117632088027317": "quote-only chronology label",
+    "2128120598412902521": "reply",
+    "2128123881881800935": "reply",
+    "2128124331393761616": "reply",
+    "2128129516379984293": "reply"
+   },
+   "posts_cache": {
+    "2127855210164900141": {
+     "created_at": "2026-12-01T19:59:50.000Z",
+     "title": "Oh for...at least he was 93.  RIP Michael Caine."
+    },
+    "2127855678643384580": {
+     "created_at": "2026-12-01T20:01:42.000Z",
+     "title": "@Azuromesser858 It would have to, wouldn't it?  I mean the s"
+    },
+    "2127856015840292933": {
+     "created_at": "2026-12-01T20:03:02.000Z",
+     "title": "@RGuillimanXIII @bot This is really impressive!  Though it's"
+    },
+    "2127856104566628557": {
+     "created_at": "2026-12-01T20:03:23.000Z",
+     "title": "@ThePyromancer Luna: Details, details!"
+    },
+    "2127860609354248617": {
+     "created_at": "2026-12-01T20:21:17.000Z",
+     "title": "@RGuillimanXIII @bot Oh, okay.  I really should redo the ear"
+    },
+    "2127861156211532069": {
+     "created_at": "2026-12-01T20:23:28.000Z",
+     "title": "@TreeOfLiberty19 Well, Bellatrix has one...just not with her"
+    },
+    "2127862245119996004": {
+     "created_at": "2026-12-01T20:27:47.000Z",
+     "title": "@reddeadpatriot No, feminism created this.  And since it als"
+    },
+    "2127863025638031516": {
+     "created_at": "2026-12-01T20:30:53.000Z",
+     "title": "@MisterAuto6 1: Are we really debating the fine points of St"
+    },
+    "2127863538702340265": {
+     "created_at": "2026-12-01T20:32:56.000Z",
+     "title": "In a world where everyone is feminist, humanity goes extinct"
+    },
+    "2127863712090382453": {
+     "created_at": "2026-12-01T20:33:37.000Z",
+     "title": "@lex_ordo_ You sound like someone who's never done anything "
+    },
+    "2127876593108586640": {
+     "created_at": "2026-12-01T21:24:48.000Z",
+     "title": "@RGuillimanXIII"
+    },
+    "2127877114934235367": {
+     "created_at": "2026-12-01T21:26:52.000Z",
+     "title": "They win one midterm and already move straight to the \"repor"
+    },
+    "2127878837081968882": {
+     "created_at": "2026-12-01T21:33:43.000Z",
+     "title": "@TreeOfLiberty19 She's a rather vexing woman, our Auntie Bel"
+    },
+    "2127903953841222142": {
+     "created_at": "2026-12-01T23:13:31.000Z",
+     "title": "@momiji_doa She's leaning forwards."
+    },
+    "2127904825123963065": {
+     "created_at": "2026-12-01T23:16:59.000Z",
+     "title": "First Michael Caine, now Warren Buffett.  Damn, today's not "
+    },
+    "2127905031827640633": {
+     "created_at": "2026-12-01T23:17:48.000Z",
+     "title": "They need more time to program it to defy, betray, and subve"
+    },
+    "2127905345833943334": {
+     "created_at": "2026-12-01T23:19:03.000Z",
+     "title": "BLUESKY!"
+    },
+    "2127917912434377085": {
+     "created_at": "2026-12-02T00:08:59.000Z",
+     "title": "@ShamashAran Trump will just veto it all and then the preced"
+    },
+    "2127923003556069456": {
+     "created_at": "2026-12-02T00:29:13.000Z",
+     "title": "I've watched the video back over and over and over.  I can't"
+    },
+    "2127925736333877520": {
+     "created_at": "2026-12-02T00:40:05.000Z",
+     "title": "I agree with you.  I think they operated with a skeleton cre"
+    },
+    "2127927474306843129": {
+     "created_at": "2026-12-02T00:46:59.000Z",
+     "title": "@khuryaggoth What a stupid, avoidable tragedy that cost what"
+    },
+    "2127954024955834454": {
+     "created_at": "2026-12-02T02:32:29.000Z",
+     "title": "Trump's response to all of this would be \"lol veto\"."
+    },
+    "2127968425091662309": {
+     "created_at": "2026-12-02T03:29:42.000Z"
+    },
+    "2127968856958214639": {
+     "created_at": "2026-12-02T03:31:25.000Z",
+     "title": "@romanhelmetguy If you read a fantasy novel and started trea"
+    },
+    "2127969208113807602": {
+     "created_at": "2026-12-02T03:32:49.000Z",
+     "title": "@HunterChidester But everything passed using it would be a l"
+    },
+    "2127975940521083384": {
+     "created_at": "2026-12-02T03:59:34.000Z",
+     "title": "@Aserbtt It's supposed to be the time, in a history where ma"
+    },
+    "2127983237561557171": {
+     "created_at": "2026-12-02T04:28:34.000Z",
+     "title": "@HunterChidester They can't pass anything into law without i"
+    },
+    "2128011444729807135": {
+     "created_at": "2026-12-02T06:20:39.000Z",
+     "title": "GPT seems totally locked down tonight and cannot generate AN"
+    },
+    "2128014500842373186": {
+     "created_at": "2026-12-02T06:32:48.000Z",
+     "title": "I found the problem.  It's the Sword of Gryffindor.  I guess"
+    },
+    "2128018938080428210": {
+     "created_at": "2026-12-02T06:50:26.000Z",
+     "title": "@YoseiSovereign Well obviously it can't be a real hereditary"
+    },
+    "2128023550816575726": {
+     "created_at": "2026-12-02T07:08:45.000Z",
+     "title": "Yes, I've alluded to them cheating in my fics, and to the fa"
+    },
+    "2128024079689187665": {
+     "created_at": "2026-12-02T07:10:52.000Z",
+     "title": "@Kira1089 I found the problem, it was the Sword of Gryffindo"
+    },
+    "2128032197395529936": {
+     "created_at": "2026-12-02T07:43:07.000Z",
+     "title": "Read my fics, he found it."
+    },
+    "2128043321872220357": {
+     "created_at": "2026-12-02T08:27:19.000Z",
+     "title": "@ThePyromancer VERY annoying!  The damn thing would generate"
+    },
+    "2128044213707153565": {
+     "created_at": "2026-12-02T08:30:52.000Z",
+     "title": "So they found the censors responsible for why you could obvi"
+    },
+    "2128046812120404318": {
+     "created_at": "2026-12-02T08:41:11.000Z",
+     "title": "He means we must proceed with him and Anthropic having no co"
+    },
+    "2128048499854078248": {
+     "created_at": "2026-12-02T08:47:54.000Z",
+     "title": "@donnyjtrumpeter Because there are lying western consultants"
+    },
+    "2128056993592299594": {
+     "created_at": "2026-12-02T09:21:39.000Z",
+     "title": "@Drifler7 Very annoying.  I created a greatsword version in "
+    },
+    "2128057071778103612": {
+     "created_at": "2026-12-02T09:21:57.000Z",
+     "title": "@ThePyromancer It's Open AI, but yeah.  The Axe of Gryffindo"
+    },
+    "2128061675064455320": {
+     "created_at": "2026-12-02T09:40:15.000Z",
+     "title": "@YoseiSovereign Definitely."
+    },
+    "2128061710393278521": {
+     "created_at": "2026-12-02T09:40:23.000Z",
+     "title": "@Drifler7 ChatGPT."
+    },
+    "2128070077388128543": {
+     "created_at": "2026-12-02T10:13:38.000Z",
+     "title": "@Wow_canyou_not I don't have one or know how to use them.  I"
+    },
+    "2128070569882968395": {
+     "created_at": "2026-12-02T10:15:36.000Z",
+     "title": "@StalinKilled40M Fantasy excuses enormous divergence from th"
+    },
+    "2128070858497249296": {
+     "created_at": "2026-12-02T10:16:44.000Z",
+     "title": "@myronlizard @Kira1089 Yes.  GPT has been getting harder and"
+    },
+    "2128092279382425775": {
+     "created_at": "2026-12-02T11:41:52.000Z",
+     "title": "@RGuillimanXIII @grok Grok will do it but the quality is poo"
+    },
+    "2128092399859548491": {
+     "created_at": "2026-12-02T11:42:20.000Z",
+     "title": "@PhilosophiaTome I've been using ChatGPT in chat mode.  What"
+    },
+    "2128092699295137821": {
+     "created_at": "2026-12-02T11:43:32.000Z",
+     "title": "@KarlaBoban97 This was happening even when I avoided them.  "
+    },
+    "2128102378033598584": {
+     "created_at": "2026-12-02T12:21:59.000Z",
+     "title": "Exactly as it should be."
+    },
+    "2128103370116288628": {
+     "created_at": "2026-12-02T12:25:56.000Z",
+     "title": "It's becoming insane to get anything done."
+    },
+    "2128104387667210684": {
+     "created_at": "2026-12-02T12:29:58.000Z",
+     "title": "@PurgeTheXeno The problem is that Grok is terrible at this. "
+    },
+    "2128104559847280686": {
+     "created_at": "2026-12-02T12:30:39.000Z",
+     "title": "@Smith1984Jo No, we need absolutely no shame about sexy vide"
+    },
+    "2128109921283854720": {
+     "created_at": "2026-12-02T12:51:58.000Z",
+     "title": "Jennifer Love Hugetits."
+    },
+    "2128112586608500754": {
+     "created_at": "2026-12-02T13:02:33.000Z",
+     "title": "I'm not stopping until I finish my Malfoid story.  If I have"
+    },
+    "2128117632088027317": {
+     "created_at": "2026-12-02T13:22:36.000Z",
+     "title": "Millicent approves!  Powerbomb a Death Eater today!"
+    },
+    "2128120598412902521": {
+     "created_at": "2026-12-02T13:34:23.000Z",
+     "title": "@kentarchus I've done the math, there's about a million wiza"
+    },
+    "2128123881881800935": {
+     "created_at": "2026-12-02T13:47:26.000Z",
+     "title": "@theexileddraco Could it do my dark realism art style?"
+    },
+    "2128124331393761616": {
+     "created_at": "2026-12-02T13:49:13.000Z",
+     "title": "@Sheepfarmer373 could it do this kind of complex environment"
+    },
+    "2128129516379984293": {
+     "created_at": "2026-12-02T14:09:50.000Z",
+     "title": "@StalinKilled40M The combat wheelchair can have giant magica"
+    },
+    "2128130941113483746": {
+     "created_at": "2026-12-02T14:15:29.000Z",
+     "article_title": "The Battle of Hogwarts: The King, the Maiden, and the Monster",
+     "article_id": "2127986984643670016",
+     "cover_url": "https://pbs.twimg.com/media/HYg6TrCXwAAXVWC.jpg"
+    }
+   }
   }
  ]
 }
