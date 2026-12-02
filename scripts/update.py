@@ -33,16 +33,20 @@ Usage:
       that part's text and media. The quoted post is not stored as a letter.
       @KarlaBoban97 posts are ignored. A saved response for that account does
       not create a series, a page, or a redirect.
-      @Aurondarklord posts are not placed in the chronology. An original post
+      @Aurondarklord posts are placed by the article title. An original post
       with an X Article whose title is not an exact non_fic_article_titles
-      entry is appended to the "new" arc as an article card with
-      needs_review=true. The cover is stored only from article cover media,
+      entry becomes an article card with no needs_review flag. The story name
+      is the title text before the first colon, or the whole title when there
+      is no colon. The card is inserted at the end of the arc whose articles
+      already use that story name. If none do, a new arc titled with the story
+      name is added and the card is placed there. It is never put in a "new"
+      or not-yet-placed arc. The cover is stored only from article cover media,
       the same way Love at Second Sight stores one. Article plain text is
       never stored. A long-form post, including a long story that quotes
       another post, is skipped with reason "not an X Article" and is not
       embedded. Retweets, list posts, quote-only chronology labels, short
       replies, announcement posts, index replies, and master lists are
-      skipped. Place a reviewed article with --move.
+      skipped. Move an article with --move when it belongs somewhere else.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -337,8 +341,13 @@ def ingest_mode(series):
 
 
 def default_arc(series, n):
-    if ingest_mode(series) in ('short', 'fic'):
+    # Fic articles are placed by story name in place_fic_chapter. They do not
+    # use the not-yet-placed arc. Shorts still do.
+    if ingest_mode(series) == 'short':
         return 'new'
+    if ingest_mode(series) == 'fic':
+        arcs = [a['id'] for a in (series.get('arcs') or []) if a.get('id') and a['id'] != 'new']
+        return arcs[0] if arcs else 'story'
     if ingest_mode(series) == 'letter':
         arcs = series.get('arcs') or []
         return arcs[0]['id'] if arcs else 'parts'
@@ -900,8 +909,9 @@ def classify_fic(p, series):
     Articles win. This series lists X Articles only. A long-form post,
     including a long story that quotes another post, is skipped as not an
     X Article and is not embedded. Nothing is placed into an arc here; the
-    caller appends needs_review article entries to the new arc. Story text
-    is not returned, and article plain_text is never read.
+    caller puts the article in the arc for its story name, with no
+    needs_review flag and no not-yet-placed arc. Story text is not returned,
+    and article plain_text is never read.
     """
     refs = ref_map(p)
     if 'retweeted' in refs:
@@ -1134,16 +1144,108 @@ def ingest_shorts(series, rows):
     print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
+def story_prefix(title):
+    """Story name: the title text before the first colon, or the whole title."""
+    title = re.sub(r'\s+', ' ', (title or '')).strip()
+    if ':' in title:
+        return title.split(':', 1)[0].strip()
+    return title
+
+
+def arc_matching_story(series, prefix):
+    """Arc that already holds articles with this story name, ignoring arc "new"."""
+    key = norm_title(prefix)
+    if not key:
+        return None
+    found = None
+    for ch in series.get('chapters') or []:
+        arc = ch.get('arc')
+        if not arc or arc == 'new':
+            continue
+        ch_title = ch.get('article_title') or ch.get('title') or ''
+        if norm_title(story_prefix(ch_title)) == key:
+            found = arc
+    return found
+
+
+def add_story_arc(series, name):
+    """Append an arc titled with the story name. Reuse an id only when it already is that title."""
+    name = re.sub(r'\s+', ' ', (name or '')).strip() or 'Untitled'
+    base = re.sub(r'[^a-z0-9]+', '-', name.lower()).strip('-') or 'story'
+    arcs = series.setdefault('arcs', [])
+    ids = {a.get('id') for a in arcs}
+    if base in ids:
+        for a in arcs:
+            if a.get('id') == base and norm_title(a.get('title') or '') == norm_title(name) and base != 'new':
+                return base
+        n = 2
+        arc_id = '%s-%d' % (base, n)
+        while arc_id in ids or arc_id == 'new':
+            n += 1
+            arc_id = '%s-%d' % (base, n)
+    else:
+        arc_id = 'story' if base == 'new' else base
+        if arc_id in ids:
+            n = 2
+            arc_id = '%s-%d' % (base, n)
+            while arc_id in ids or arc_id == 'new':
+                n += 1
+                arc_id = '%s-%d' % (base, n)
+    arcs.append({'id': arc_id, 'title': name})
+    return arc_id
+
+
+def insert_at_arc_end(series, entry, arc_id):
+    """Insert entry after the last chapter of arc_id, or where that arc sits in arcs."""
+    entry['arc'] = arc_id
+    chapters = series.setdefault('chapters', [])
+    last = None
+    for i, ch in enumerate(chapters):
+        if ch.get('arc') == arc_id:
+            last = i
+    if last is not None:
+        chapters.insert(last + 1, entry)
+        return
+    order = [a.get('id') for a in series.get('arcs') or []]
+    if arc_id in order:
+        later = set(order[order.index(arc_id) + 1:])
+        for i, ch in enumerate(chapters):
+            if ch.get('arc') in later:
+                chapters.insert(i, entry)
+                return
+    chapters.append(entry)
+
+
+def place_fic_chapter(series, entry):
+    """Place an Auron article by story name. Never uses the not-yet-placed arc.
+
+    The story name is the title text before the first colon. The chapter goes
+    at the end of the arc whose articles already share that name. Otherwise a
+    new arc titled with the story name is created. needs_review is not set.
+    """
+    title = entry.get('article_title') or entry.get('title') or ''
+    prefix = story_prefix(title)
+    arc_id = arc_matching_story(series, prefix)
+    if not arc_id:
+        arc_id = add_story_arc(series, prefix or title or 'Untitled')
+    entry.pop('needs_review', None)
+    insert_at_arc_end(series, entry, arc_id)
+    return arc_id
+
+
 def ingest_fics(series, rows):
-    """Aurondarklord: X Articles only. New articles land in the new arc.
+    """Aurondarklord: X Articles only. New articles join their story arc.
 
     An X Article that is not a known meta/non-fic title becomes an article card.
-    A long-form post, including a long story that quotes another post, is
+    The story name is the title text before the first colon. The card is placed
+    at the end of the arc that already has that story, or in a new arc named for
+    the story. It is not marked needs_review and it is not put in a not-yet-placed
+    arc. A long-form post, including a long story that quotes another post, is
     skipped as not an X Article and is not embedded. The announcement text and
     the story body are not stored. Cover URLs come only from cover media, the
     same way as Love at Second Sight. Retweets, list posts, quote-only labels,
     short replies, announcement posts, index replies, and master lists are
-    skipped. Placement is --move, after review.
+    skipped. --move still relocates an article inside the chronology.
     """
     seen = known_post_ids(series)
     added, skipped = [], []
@@ -1187,11 +1289,10 @@ def ingest_fics(series, rows):
         if kind == 'article':
             aid = fic_article_id(p)
             entry = {
-                'arc': 'new', 'kind': 'article', 'post_ids': [latest],
+                'kind': 'article', 'post_ids': [latest],
                 'date': (p.get('created_at') or '')[:10],
                 'title': info,
-                'article_title': info,
-                'needs_review': True}
+                'article_title': info}
             if not entry['date']:
                 entry.pop('date')
             if aid:
@@ -1201,19 +1302,13 @@ def ingest_fics(series, rows):
                     seen.add(aid)
             if cover:
                 entry['cover_url'] = cover
-            series['chapters'].append(entry)
-            added.append((latest, 'article', info[:60]))
+            arc_id = place_fic_chapter(series, entry)
+            added.append((latest, arc_id, info[:60]))
         elif kind == 'embed':
-            title = label or 'Untitled'
-            entry = {
-                'arc': 'new', 'kind': 'embed', 'post_ids': [latest],
-                'date': (p.get('created_at') or '')[:10],
-                'title': title,
-                'needs_review': True}
-            if not entry['date']:
-                entry.pop('date')
-            series['chapters'].append(entry)
-            added.append((latest, 'embed', title))
+            # This series is article cards only. A non-article is not listed.
+            why = 'not an X Article'
+            series.setdefault('skipped', {})[latest] = why
+            skipped.append((latest, why, label))
         else:
             why = info or 'not a chapter'
             series.setdefault('skipped', {})[latest] = why
@@ -1222,7 +1317,7 @@ def ingest_fics(series, rows):
                 series.setdefault('skipped', {})[aid] = why
                 seen.add(aid)
             skipped.append((latest, why, label))
-    print('[%s] Added %d new chapter(s) to arc "new" (needs_review):' % (series['id'], len(added)))
+    print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
@@ -2090,6 +2185,8 @@ def self_test(d):
     if letters.get('kind') != 'extracted':
         sys.exit('self-test: Letters to My Cousin is not extracted')
     love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
+    love_chapters = json.dumps(love.get('chapters'), sort_keys=True)
+    letters_chapters = json.dumps(letters.get('chapters'), sort_keys=True)
     if any(s.get('id') in REMOVED_SERIES_IDS for s in d['series']):
         sys.exit('self-test: Karla series is still registered')
     if love.get('kind') == 'extracted':
@@ -2279,6 +2376,132 @@ def self_test(d):
         sys.exit('self-test: a Karla post was stored')
     if any(s.get('id') in REMOVED_SERIES_IDS for s in trial['series']):
         sys.exit('self-test: a Karla response recreated the series')
+
+    if json.dumps(love.get('chapters'), sort_keys=True) != love_chapters:
+        sys.exit('self-test: Love at Second Sight chapters changed')
+    if json.dumps(letters.get('chapters'), sort_keys=True) != letters_chapters:
+        sys.exit('self-test: Letters to My Cousin chapters changed')
+
+    placed = copy.deepcopy(auron)
+    boh_before = [ch['title'] for ch in placed['chapters'] if ch.get('arc') == 'battle-of-hogwarts']
+    late_before = [ch['title'] for ch in placed['chapters'] if ch.get('arc') == 'late-7']
+    arc_ids_before = {a['id'] for a in placed.get('arcs') or []}
+    secret_body = 'SECRET BODY MUST NOT BE STORED'
+    secret_preview = 'SECRET PREVIEW MUST NOT BE STORED'
+
+    def fic_row(pid, aid, title):
+        return ({
+            'id': pid,
+            'author_id': '1349059326346932224',
+            'created_at': '2026-12-03T00:00:00.000Z',
+            'text': 'New chapter is up.',
+            'article': {
+                'rest_id': aid,
+                'title': title,
+                'plain_text': secret_body,
+                'preview_text': secret_preview,
+                'cover_media': {'url': 'https://pbs.twimg.com/media/example.jpg'},
+            },
+        }, {})
+
+    meta_title = 'Unforgivable Curses: What it means to "mean it".'
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_fics(placed, [
+            fic_row('9001', '9101', meta_title),
+            fic_row('9002', '9102', 'The Battle of Hogwarts: Placed By Prefix'),
+            fic_row('9003', '9103', "The Serpents' Rebellion: Part 5"),
+            fic_row('9004', '9104', 'A Brand New Story: The Opening'),
+            fic_row('9005', '9105', 'A Standalone Tale'),
+            fic_row('9006', '9106', 'The Battle of Hogwarts: Hellfire and Warpflame, Part 3'),
+            fic_row('9007', '9107', 'THE BATTLE OF HOGWARTS: Shouted'),
+        ])
+    if 'needs_review' in buf.getvalue() or 'arc "new"' in buf.getvalue():
+        sys.exit('self-test: fic placement still reports a not-yet-placed review arc')
+
+    def chapter_by_post(series, pid):
+        for ch in series['chapters']:
+            if pid in (ch.get('post_ids') or []):
+                return ch
+        return None
+
+    if chapter_by_post(placed, '9001') is not None:
+        sys.exit('self-test: a non-fic article title was placed')
+    if any(norm_title(a.get('title') or '') == norm_title('Unforgivable Curses') for a in placed.get('arcs') or []):
+        sys.exit('self-test: a non-fic title started an arc')
+
+    boh = [ch for ch in placed['chapters'] if ch.get('arc') == 'battle-of-hogwarts']
+    if [ch['title'] for ch in boh[:len(boh_before)]] != boh_before:
+        sys.exit('self-test: existing Battle of Hogwarts order changed')
+    if [ch['post_ids'][0] for ch in boh[-3:]] != ['9002', '9006', '9007']:
+        sys.exit('self-test: a Battle of Hogwarts article was not placed at the end of that arc')
+    part1 = next(i for i, ch in enumerate(boh) if ch['title'].endswith('Hellfire and Warpflame, Part 1'))
+    part2 = next(i for i, ch in enumerate(boh) if ch['title'].endswith('Hellfire and Warpflame, Part 2'))
+    part3 = next(i for i, ch in enumerate(boh) if ch['post_ids'] == ['9006'])
+    if not (part1 < part2 < part3 and part3 == len(boh) - 2):
+        sys.exit('self-test: a numbered part was inserted by part number instead of at the end of the arc')
+
+    late = [ch for ch in placed['chapters'] if ch.get('arc') == 'late-7']
+    if [ch['title'] for ch in late[:-1]] != late_before or late[-1]['post_ids'] != ['9003']:
+        sys.exit('self-test: a Serpents\' Rebellion article was not placed at the end of its arc')
+    serpents_i = placed['chapters'].index(late[-1])
+    if 'Calm Before the Storm' not in placed['chapters'][serpents_i + 1]['title']:
+        sys.exit('self-test: the new part was not kept inside Late 7th year')
+
+    opened = chapter_by_post(placed, '9004')
+    standalone = chapter_by_post(placed, '9005')
+    if not opened or opened.get('arc') != 'a-brand-new-story':
+        sys.exit('self-test: an unmatched story did not start an arc named for the prefix')
+    if not standalone or standalone.get('arc') != 'a-standalone-tale':
+        sys.exit('self-test: a title with no colon did not start an arc named for the whole title')
+    opened_arc = next(a for a in placed['arcs'] if a['id'] == 'a-brand-new-story')
+    solo_arc = next(a for a in placed['arcs'] if a['id'] == 'a-standalone-tale')
+    if opened_arc.get('title') != 'A Brand New Story' or solo_arc.get('title') != 'A Standalone Tale':
+        sys.exit('self-test: a new story arc has the wrong title')
+    if placed['arcs'][-2]['id'] != 'a-brand-new-story' or placed['arcs'][-1]['id'] != 'a-standalone-tale':
+        sys.exit('self-test: new story arcs were not added at the end')
+    if 'a-brand-new-story' in arc_ids_before or 'a-standalone-tale' in arc_ids_before:
+        sys.exit('self-test: story arc ids were already present')
+
+    for pid in ('9002', '9003', '9004', '9005', '9006', '9007'):
+        ch = chapter_by_post(placed, pid)
+        if ch.get('arc') == 'new' or ch.get('needs_review'):
+            sys.exit('self-test: a new Auron article was segregated for review')
+        blob = json.dumps(ch)
+        cache = json.dumps((placed.get('posts_cache') or {}).get(pid) or {})
+        if secret_body in blob or secret_preview in blob or secret_body in cache or secret_preview in cache:
+            sys.exit('self-test: an article body was stored')
+        if ch.get('text') or 'plain_text' in ch or 'preview_text' in ch:
+            sys.exit('self-test: an article body field was stored')
+        if ch.get('cover_url') != 'https://pbs.twimg.com/media/example.jpg':
+            sys.exit('self-test: cover_url was not stored from cover media')
+        if not str(ch.get('article_id') or '').startswith('91'):
+            sys.exit('self-test: article_id was not stored')
+
+    king = next((ch for ch in auron['chapters'] if str(ch.get('article_id') or '') == '2127986984643670016'), None)
+    if not king:
+        sys.exit('self-test: article 28 is missing')
+    if king.get('arc') != 'battle-of-hogwarts' or king.get('needs_review'):
+        sys.exit('self-test: article 28 is not in The Battle of Hogwarts without needs_review')
+    king_i = auron['chapters'].index(king)
+    prev_title = auron['chapters'][king_i - 1].get('title') or ''
+    if king_i == 0 or 'The Boy Who Lived, Come To Die' not in prev_title:
+        sys.exit('self-test: article 28 is not after The Boy Who Lived, Come To Die')
+    if king_i + 1 != len(auron['chapters']):
+        sys.exit('self-test: article 28 is not the last Battle of Hogwarts article')
+    if any(ch.get('arc') == 'new' for ch in auron['chapters']):
+        sys.exit('self-test: an Auron chapter is still not yet placed')
+    rendered_arcs = series_arcs(auron)
+    if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_arcs):
+        sys.exit('self-test: the not-yet-placed arc is still listed')
+    _nav, auron_html, _auron_shown = listing_html(auron)
+    if 'not yet placed' in auron_html.lower() or 'aurondarklords-malfoid-fics-new' in auron_html:
+        sys.exit('self-test: the not-yet-placed section is still rendered')
+    boy_at = auron_html.find('The Boy Who Lived, Come To Die')
+    king_at = auron_html.find('The King, the Maiden, and the Monster')
+    if boy_at < 0 or king_at < boy_at:
+        sys.exit('self-test: the page does not list The King after The Boy Who Lived')
+
     print('self-test ok (%d parts)' % shown)
 
 
@@ -2381,9 +2604,14 @@ def main():
                 entry['article_title'] = c['article_title']
             if c.get('cover_url'):
                 entry['cover_url'] = c['cover_url']
-        series['chapters'].append(entry)
-        if a.after:
-            move(d, a.include, a.after, a.arc)
+        if ingest_mode(series) == 'fic' and not a.arc and not a.after:
+            place_fic_chapter(series, entry)
+        else:
+            if 'arc' not in entry:
+                entry['arc'] = a.arc or default_arc(series, None)
+            series['chapters'].append(entry)
+            if a.after:
+                move(d, a.include, a.after, a.arc)
     if a.updated:
         d['updated'] = a.updated
     if a.fetch_media:
