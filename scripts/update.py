@@ -47,6 +47,15 @@ Usage:
       embedded. Retweets, list posts, quote-only chronology labels, short
       replies, announcement posts, index replies, and master lists are
       skipped. Move an article with --move when it belongs somewhere else.
+      @catholic_comedy posts are story X Articles only. A title matching
+      "Sanctuarium, Chapter N" or the typo "Santuarium, Chapter N" is placed
+      in the Sanctuarium arc, in chapter order, including a display title
+      that adds a colon subtitle. That match does not use the colon-prefix
+      rule. The index article title in non_fic_article_titles is skipped.
+      Any other new story article is placed in the section for its own story
+      name, or a new section named for that story, never a holding section.
+      Non-articles are skipped and are not embedded. Article plain text and
+      preview text are dropped before a chapter is stored.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -69,6 +78,17 @@ DEFAULT_REPO = 'https://github.com/RGuillimanXIII/malfoid-reader'
 
 ARTICLE_TITLE_RE = re.compile(r'Love\s+at\s+Second\s+Sight\s+Chapter\s+(\d+)\s*$', re.I)
 ARTICLE_URL_RE = re.compile(r'https?://(?:www\.)?(?:x|twitter)\.com/i/article/(\d+)', re.I)
+# CatholicComedy's novel. The official titles have a comma and no colon.
+# Chapters 9 and 13 were published as "Santuarium". Both spellings are one arc.
+# A display title may add ": subtitle"; that colon must not split the arc.
+SANCTUARIUM_ARC_TITLE = 'Sanctuarium: the Novel'
+SANCTUARIUM_CHAPTER_RE = re.compile(
+    r'(?:sanctuarium|santuarium),\s*chapter\s+(\d+)\b', re.I)
+# "Name, Chapter N" or "Name, Chapter N: subtitle" — the story is Name.
+STORY_CHAPTER_RE = re.compile(r'^(.*?),\s*chapter\s+\d+\b', re.I)
+INDEX_DATE_RE = re.compile(
+    r'\s*\((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}\)\s*$',
+    re.I)
 # Heading only. The series title is required, so a bare "Part N" is not a part.
 # The match itself is the caption; the rest of the post is the letter and is not stored.
 PART_RE = re.compile(
@@ -115,7 +135,8 @@ REMOVED_USERNAMES = frozenset((
 # page, so a rebuild keeps this exact string instead of recomputing it.
 # The home page alt is computed from series that opt into the preview.
 FROZEN_SERIES_IMAGE_ALT = (
-    'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, and @Aurondarklord.'
+    'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
+    '@Aurondarklord, and @catholic_comedy.'
 )
 
 
@@ -210,7 +231,7 @@ def assert_no_body(series):
                 sys.exit('refusing to store a letter body on a chapter row of %s; it belongs in the sidecar' % sid)
         limit_captions(series, ('summary', 'title', 'caption'))
         return
-    if ingest_mode(series) == 'fic' or kind == 'mixed':
+    if ingest_mode(series) in ('fic', 'story') or kind == 'mixed':
         for ch in series.get('chapters', []):
             if ch.get('text'):
                 sys.exit('refusing to store a post body on %s' % sid)
@@ -345,9 +366,13 @@ def default_arc(series, n):
     # use the not-yet-placed arc. Shorts still do.
     if ingest_mode(series) == 'short':
         return 'new'
-    if ingest_mode(series) == 'fic':
-        arcs = [a['id'] for a in (series.get('arcs') or []) if a.get('id') and a['id'] != 'new']
-        return arcs[0] if arcs else 'story'
+    if ingest_mode(series) in ('fic', 'story'):
+        arcs = [a for a in (series.get('arcs') or []) if a.get('id') and a['id'] != 'new']
+        if ingest_mode(series) == 'story':
+            for a in arcs:
+                if norm_title(a.get('title') or '') == norm_title(SANCTUARIUM_ARC_TITLE):
+                    return a['id']
+        return arcs[0]['id'] if arcs else 'story'
     if ingest_mode(series) == 'letter':
         arcs = series.get('arcs') or []
         return arcs[0]['id'] if arcs else 'parts'
@@ -975,6 +1000,20 @@ def cache_post(series, pid, p, extra):
         caption = clean(full_text(p)).replace('\n', ' ')
         if caption:
             rec['caption'] = caption[:140]
+    elif mode == 'story':
+        # Display title or article id only. Never the announcement or the article body.
+        redact_article_body(p)
+        title = article_title(p).strip()
+        display = sanctuarium_display_title(series, title) or title
+        aid = fic_article_id(p) if attached_article(p) else None
+        if display or aid:
+            if display:
+                rec['article_title'] = display[:CAPTION_LIMIT]
+            if aid:
+                rec['article_id'] = aid
+            cover = (extra or {}).get('cover_url')
+            if cover:
+                rec['cover_url'] = cover
     elif mode == 'fic':
         # Title or article id only. Never the announcement, the story, or article plain_text.
         title = article_title(p).strip()
@@ -1014,6 +1053,7 @@ def ingest(d, files):
             for p in data:
                 if not p.get('id'):
                     continue
+                redact_article_body(p)
                 aid = p.get('author_id')
                 aid_s = str(aid or '')
                 if post_is_removed(p) or (aid_s and aid_s in skip_ids):
@@ -1037,6 +1077,8 @@ def ingest(d, files):
             ingest_shorts(series, rows)
         elif mode == 'fic':
             ingest_fics(series, rows)
+        elif mode == 'story':
+            ingest_stories(series, rows)
         else:
             ingest_articles(series, rows)
     if removed:
@@ -1233,6 +1275,166 @@ def place_fic_chapter(series, entry):
     return arc_id
 
 
+def redact_article_body(p):
+    """Drop article body fields before any chapter or cache record is built."""
+    if not isinstance(p, dict):
+        return
+    art = p.get('article')
+    if isinstance(art, dict):
+        art.pop('plain_text', None)
+        art.pop('preview_text', None)
+    p.pop('plain_text', None)
+    p.pop('preview_text', None)
+
+
+def sanctuarium_chapter_number(title):
+    m = SANCTUARIUM_CHAPTER_RE.search(title or '')
+    return int(m.group(1)) if m else None
+
+
+def index_subtitle(series, n):
+    """Subtitle from the series map, without a trailing '(Mon D)' date."""
+    subs = series.get('index_subtitles') or {}
+    raw = subs.get(str(n))
+    if raw is None:
+        raw = subs.get(n)
+    if not raw:
+        return ''
+    text = str(raw).strip()
+    text = INDEX_DATE_RE.sub('', text).strip()
+    text = re.sub(r'^chapter\s+\d+\s*:\s*', '', text, flags=re.I).strip()
+    return text
+
+
+def sanctuarium_display_title(series, official):
+    """Correct Santuarium → Sanctuarium and append the index subtitle.
+
+    Returns None when the title is not a Sanctuarium chapter.
+    """
+    n = sanctuarium_chapter_number(official)
+    if n is None:
+        return None
+    base = 'Sanctuarium, Chapter %d' % n
+    sub = index_subtitle(series, n)
+    if not sub:
+        # Keep a subtitle already published on the article, and still fix Santuarium.
+        found = re.search(
+            r'(?:sanctuarium|santuarium),\s*chapter\s+\d+\s*:\s*(.+)$',
+            official or '', re.I)
+        if found:
+            sub = INDEX_DATE_RE.sub('', found.group(1)).strip()
+    if sub:
+        return '%s: %s' % (base, sub)
+    return base
+
+
+def story_section_name(title):
+    """Section for one CatholicComedy story article.
+
+    Sanctuarium and Santuarium chapters share one arc. A colon in
+    "Sanctuarium, Chapter N: subtitle" does not split that arc, and this
+    series does not use the Aurondarklord colon-prefix rule. Another
+    "Name, Chapter N" title shares the section Name. Any other title is
+    its own section.
+    """
+    title = re.sub(r'\s+', ' ', (title or '')).strip()
+    if sanctuarium_chapter_number(title) is not None:
+        return SANCTUARIUM_ARC_TITLE
+    m = STORY_CHAPTER_RE.match(title)
+    if m and m.group(1).strip():
+        name = m.group(1).strip()
+        if norm_title(name) in ('sanctuarium', 'santuarium'):
+            return SANCTUARIUM_ARC_TITLE
+        return name
+    return title or 'Untitled'
+
+
+def arc_by_title(series, name):
+    key = norm_title(name)
+    if not key:
+        return None
+    for a in series.get('arcs') or []:
+        if a.get('id') == 'new':
+            continue
+        if norm_title(a.get('title') or '') == key:
+            return a.get('id')
+    return None
+
+
+def insert_sanctuarium_chapter(series, entry, arc_id):
+    """Insert in chapter-number order inside the Sanctuarium arc."""
+    entry['arc'] = arc_id
+    n = entry.get('chapter')
+    if n is None:
+        n = sanctuarium_chapter_number(entry.get('article_title') or entry.get('title'))
+    chapters = series.setdefault('chapters', [])
+    if n is None:
+        insert_at_arc_end(series, entry, arc_id)
+        return
+    for i, ch in enumerate(chapters):
+        if ch.get('arc') != arc_id:
+            continue
+        other = ch.get('chapter')
+        if other is None:
+            other = sanctuarium_chapter_number(ch.get('article_title') or ch.get('title'))
+        if other is not None and int(other) > int(n):
+            chapters.insert(i, entry)
+            return
+    insert_at_arc_end(series, entry, arc_id)
+
+
+def place_story_chapter(series, entry, official_title=None):
+    """Place a CatholicComedy article in its story section. Never a holding arc.
+
+    Sanctuarium grouping uses the chapter regex, not the text before a colon.
+    needs_review is not set.
+    """
+    official = official_title or entry.get('article_title') or entry.get('title') or ''
+    display = sanctuarium_display_title(series, official)
+    if display:
+        entry['title'] = display
+        entry['article_title'] = display
+        n = sanctuarium_chapter_number(official)
+        if n is not None:
+            entry['chapter'] = n
+    name = story_section_name(official)
+    arc_id = arc_by_title(series, name)
+    if not arc_id or arc_id == 'new':
+        arc_id = add_story_arc(series, name)
+    entry.pop('needs_review', None)
+    if sanctuarium_chapter_number(official) is not None or entry.get('chapter'):
+        # A non-Sanctuarium ", Chapter N" title also has no sanctuarium number.
+        # Only the Sanctuarium arc is ordered by chapter number.
+        if norm_title(name) == norm_title(SANCTUARIUM_ARC_TITLE):
+            insert_sanctuarium_chapter(series, entry, arc_id)
+        else:
+            insert_at_arc_end(series, entry, arc_id)
+    else:
+        insert_at_arc_end(series, entry, arc_id)
+    if entry.get('arc') == 'new':
+        sys.exit('refusing to place a story article in the holding arc')
+    return arc_id
+
+
+def classify_story(p, series):
+    """Story X Articles only. Comics, threads, videos, and the index are skipped.
+
+    Article plain_text is not read. A title equal to non_fic_article_titles
+    (the Mega-Thread index) is not a chapter.
+    """
+    refs = ref_map(p)
+    if 'retweeted' in refs:
+        return 'skip', 'repost'
+    title = article_title(p).strip()
+    if attached_article(p):
+        aid = fic_article_id(p)
+        blocked = fic_article_block(series, aid, title)
+        if blocked:
+            return 'skip', blocked
+        return 'article', title or 'Untitled article'
+    return 'skip', 'not an X Article'
+
+
 def ingest_fics(series, rows):
     """Aurondarklord: X Articles only. New articles join their story arc.
 
@@ -1323,6 +1525,83 @@ def ingest_fics(series, rows):
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
     for s in skipped:
         print('  - %s [%s] | %s' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
+
+
+def story_row_key(row):
+    p = row[0]
+    created = p.get('created_at') or ''
+    n = sanctuarium_chapter_number(article_title(p)) or 10 ** 9
+    pid = latest_edit_id(p)
+    return (created, n, int(pid) if str(pid).isdigit() else 0)
+
+
+def ingest_stories(series, rows):
+    """CatholicComedy: story X Articles only, each in its own story section.
+
+    Sanctuarium and Santuarium chapters go in the Sanctuarium arc, in chapter
+    order. The colon-prefix rule is not used for those titles. A display title
+    prefers the index subtitle and corrects Santuarium to Sanctuarium. The
+    index article, matched in full via non_fic_article_titles, is skipped.
+    Another new story article joins the section for its story name, or starts
+    that section. It is not marked needs_review and it is not put in a holding
+    arc. Non-articles are skipped and are not embedded. Announcement text and
+    article plain_text / preview_text are not stored.
+    """
+    seen = known_post_ids(series)
+    added, skipped = [], []
+    for p, media in sorted(rows, key=story_row_key):
+        redact_article_body(p)
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        edits = edit_ids_of(p)
+        touch_newest(series, pid, latest)
+        if any(eid in seen for eid in edits):
+            for eid in edits:
+                if eid in seen:
+                    continue
+                remember_skipped(series, seen, eid, 'earlier edit')
+            continue
+        for eid in edits:
+            if eid != latest and eid not in seen:
+                remember_skipped(series, seen, eid, 'earlier edit')
+        seen.add(latest)
+        cover = cover_url_of(p, media)
+        kind, info = classify_story(p, series)
+        if kind == 'article':
+            aid = fic_article_id(p)
+            official = info
+            entry = {
+                'kind': 'article', 'post_ids': [latest],
+                'date': (p.get('created_at') or '')[:10],
+                'title': official,
+                'article_title': official}
+            if not entry['date']:
+                entry.pop('date')
+            if aid:
+                entry['article_id'] = aid
+                entry['article_url'] = 'https://x.com/i/article/%s' % aid
+                if aid not in seen:
+                    seen.add(aid)
+            if cover:
+                entry['cover_url'] = cover
+            arc_id = place_story_chapter(series, entry, official)
+            cache_post(series, latest, p, {'cover_url': cover} if cover else {})
+            added.append((latest, arc_id, entry.get('title') or official))
+        else:
+            why = info or 'not an X Article'
+            series.setdefault('skipped', {})[latest] = why
+            aid = fic_article_id(p) if attached_article(p) else None
+            if aid and aid not in seen and aid != latest:
+                series.setdefault('skipped', {})[aid] = why
+                seen.add(aid)
+            skipped.append((latest, why, ''))
+    print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s]' % (s[0], s[1]))
     print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
@@ -1505,7 +1784,7 @@ def chapter_kind(series, ch):
 def series_uses_embed(series):
     if series.get('kind') == 'embed':
         return True
-    if series.get('kind') != 'mixed' and ingest_mode(series) != 'fic':
+    if series.get('kind') != 'mixed' and ingest_mode(series) not in ('fic', 'story'):
         return False
     return any(chapter_kind(series, ch) == 'embed' for ch in series.get('chapters') or [])
 
@@ -1518,6 +1797,8 @@ def count_label(series):
         if posts:
             return '%d stories (%d articles, %d posts)' % (n, articles, posts)
         return '%d articles' % articles
+    if ingest_mode(series) == 'story':
+        return '%d chapters' % n
     if ingest_mode(series) == 'short':
         return '%d shorts' % n
     labels = [label_of(ch) for ch in series.get('chapters') or []]
@@ -1543,7 +1824,9 @@ def story_positions(series):
 
 
 def entry_label(series, ch, pos):
-    if ingest_mode(series) in ('short', 'fic'):
+    if ingest_mode(series) == 'story' and ch.get('chapter') is not None:
+        return label_of(ch)
+    if ingest_mode(series) in ('short', 'fic', 'story'):
         return str(pos[id(ch)])
     return label_of(ch)
 
@@ -1556,6 +1839,8 @@ def format_note(series):
         if series_uses_embed(series):
             return 'X Articles and long-form posts, in in-universe order. Articles open on X. Posts are read in the official embeds.'
         return "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here."
+    if ingest_mode(series) == 'story':
+        return 'Story X Articles, in chapter order. Each chapter opens on X. The stories are not copied here.'
     if ingest_mode(series) == 'short':
         return 'Short stories on X, in in-universe order, read in the official post embeds.'
     if series.get('kind') == 'embed':
@@ -1815,7 +2100,7 @@ def build(d):
         if extracted:
             extracted_total += shown
             verify_vendored_media(series, load_sidecar(series))
-        elif ingest_mode(series) == 'fic':
+        elif ingest_mode(series) in ('fic', 'story'):
             for ch in series['chapters']:
                 if chapter_kind(series, ch) == 'embed':
                     embed_total += 1
@@ -1872,6 +2157,9 @@ def build(d):
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
         if extracted and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
             sys.exit('extracted series page must not embed an X post')
+        if ingest_mode(series) == 'story' and (
+                'platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
+            sys.exit('story series page must not embed an X post')
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
         print('Built %s/index.html: %s' % (series_dir(series), label))
         current_dirs = set(series_dir(s) for s in d['series'])
@@ -2187,6 +2475,8 @@ def self_test(d):
     love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
     love_chapters = json.dumps(love.get('chapters'), sort_keys=True)
     letters_chapters = json.dumps(letters.get('chapters'), sort_keys=True)
+    auron_saved = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
+    auron_chapters = json.dumps(auron_saved.get('chapters'), sort_keys=True)
     if any(s.get('id') in REMOVED_SERIES_IDS for s in d['series']):
         sys.exit('self-test: Karla series is still registered')
     if love.get('kind') == 'extracted':
@@ -2282,9 +2572,14 @@ def self_test(d):
         sys.exit('self-test: home hash script lost Aurondarklord')
     if 'karla' in FROZEN_SERIES_IMAGE_ALT.lower():
         sys.exit('self-test: preview alt still names Karla')
-    expect_alt = 'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, and @Aurondarklord.'
+    expect_alt = (
+        'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
+        '@Aurondarklord, and @catholic_comedy.'
+    )
     if FROZEN_SERIES_IMAGE_ALT != expect_alt:
-        sys.exit('self-test: frozen preview alt does not name the three remaining series')
+        sys.exit('self-test: frozen preview alt does not name the listed authors')
+    if '@catholic_comedy' not in FROZEN_SERIES_IMAGE_ALT:
+        sys.exit('self-test: preview alt omits @catholic_comedy')
     if preview_alt('Malfoid story reader', d['series']) != FROZEN_SERIES_IMAGE_ALT:
         sys.exit('self-test: home preview alt does not match the frozen series alt')
 
@@ -2381,6 +2676,8 @@ def self_test(d):
         sys.exit('self-test: Love at Second Sight chapters changed')
     if json.dumps(letters.get('chapters'), sort_keys=True) != letters_chapters:
         sys.exit('self-test: Letters to My Cousin chapters changed')
+    if json.dumps(auron_saved.get('chapters'), sort_keys=True) != auron_chapters:
+        sys.exit('self-test: Aurondarklord chapters changed')
 
     placed = copy.deepcopy(auron)
     boh_before = [ch['title'] for ch in placed['chapters'] if ch.get('arc') == 'battle-of-hogwarts']
@@ -2502,6 +2799,159 @@ def self_test(d):
     if boy_at < 0 or king_at < boy_at:
         sys.exit('self-test: the page does not list The King after The Boy Who Lived')
 
+    comedy = next((s for s in d['series'] if s['id'] == 'catholiccomedys-malfoid-stories'), None)
+    if not comedy:
+        sys.exit('self-test: CatholicComedy series is missing')
+    if comedy.get('ingest') != 'story':
+        sys.exit('self-test: CatholicComedy series is not ingest story')
+    if str((comedy.get('author') or {}).get('id')) != '1392155728375259143':
+        sys.exit('self-test: CatholicComedy author id mismatch')
+    index_title = 'The Malfoid Story Index: every story, in one place'
+    if index_title not in (comedy.get('non_fic_article_titles') or []):
+        sys.exit('self-test: the Malfoid Story Index title is not excluded')
+    comedy_chapters = comedy.get('chapters') or []
+    if len(comedy_chapters) != 14:
+        sys.exit('self-test: expected 14 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if any(ch.get('arc') != 'sanctuarium' for ch in comedy_chapters):
+        sys.exit('self-test: a Sanctuarium chapter is outside the one arc')
+    if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
+        sys.exit('self-test: a Sanctuarium chapter was left for review')
+    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 15)):
+        sys.exit('self-test: Sanctuarium chapters are not in chapter order')
+    for ch in comedy_chapters:
+        blob = json.dumps(ch)
+        if 'Santuarium' in blob or 'plain_text' in blob or 'preview_text' in blob or ch.get('text'):
+            sys.exit('self-test: a Sanctuarium chapter kept a typo or an article body')
+        if not ch.get('article_id') or not ch.get('cover_url') or not ch.get('article_url'):
+            sys.exit('self-test: a Sanctuarium chapter is missing its article card fields')
+        if 'blockquote' in blob or ch.get('kind') == 'embed':
+            sys.exit('self-test: a Sanctuarium chapter embeds the announcement')
+    if comedy_chapters[0].get('title') != 'Sanctuarium, Chapter 1: Unless Someone Else':
+        sys.exit('self-test: chapter 1 display title dropped the index subtitle')
+    if comedy_chapters[8].get('title') != "Sanctuarium, Chapter 9: The Girl I'm Seeing":
+        sys.exit('self-test: chapter 9 typo was not corrected with its subtitle')
+    if comedy_chapters[12].get('title') != 'Sanctuarium, Chapter 13: The Ruin':
+        sys.exit('self-test: chapter 13 typo was not corrected with its subtitle')
+    rendered_comedy = series_arcs(comedy)
+    if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_comedy):
+        sys.exit('self-test: CatholicComedy still has a holding arc')
+    _nav, comedy_html, comedy_shown = listing_html(comedy)
+    if comedy_shown != 14:
+        sys.exit('self-test: CatholicComedy page did not render 14 chapters')
+    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
+        if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
+            sys.exit('self-test: CatholicComedy page contains %s' % banned)
+        if banned == 'Santuarium' and banned in comedy_html:
+            sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
+    if comedy_html.count('Read the article on X') != 14 or comedy_html.count('Announcement post') != 14:
+        sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
+    if 'catholiccomedys-malfoid-stories/' not in home_hash_script(d['series']):
+        sys.exit('self-test: home hash script lost CatholicComedy')
+
+    fresh = {
+        'id': 'catholiccomedys-malfoid-stories',
+        'title': "CatholicComedy's Malfoid Stories",
+        'kind': 'article',
+        'ingest': 'story',
+        'author': {'username': 'catholic_comedy', 'id': '1392155728375259143', 'name': 'CatholicComedy'},
+        'non_fic_article_titles': [index_title],
+        'index_subtitles': {
+            '1': 'Unless Someone Else (Nov 19)',
+            '9': "The Girl I'm Seeing",
+            '13': 'The Ruin (Dec 1)',
+        },
+        'arcs': [{'id': 'sanctuarium', 'title': SANCTUARIUM_ARC_TITLE}],
+        'chapters': [],
+        'skipped': {},
+    }
+    secret_body = 'SECRET BODY MUST NOT BE STORED'
+    secret_preview = 'SECRET PREVIEW MUST NOT BE STORED'
+
+    def story_row(pid, aid, title, created, article=True):
+        post = {
+            'id': pid,
+            'author_id': '1392155728375259143',
+            'created_at': created,
+            'text': 'Announcement caption that must not be stored. ' + secret_body,
+        }
+        if article:
+            post['article'] = {
+                'title': title,
+                'plain_text': secret_body,
+                'preview_text': secret_preview,
+                'cover_media': {'url': 'https://pbs.twimg.com/media/%s.jpg' % pid},
+            }
+            post['entities'] = {'urls': [{
+                'expanded_url': 'https://x.com/i/article/%s' % aid}]}
+        return (post, {})
+
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_stories(fresh, [
+            story_row('2128218628822552600', '2128218080056688640', index_title,
+                      '2026-12-02T20:03:56.000Z'),
+            story_row('9013', '8013', 'Santuarium, Chapter 13', '2026-12-01T14:43:31.000Z'),
+            story_row('9009', '8009', 'Santuarium, Chapter 9', '2026-11-27T15:28:01.000Z'),
+            story_row('9001', '8001', 'Sanctuarium, Chapter 1', '2026-11-19T18:27:45.000Z'),
+            story_row('9004', '8004', 'Sanctuarium, Chapter 4: You Owe Me, Malfoy',
+                      '2026-11-22T16:22:14.000Z'),
+            story_row('8901', '8801', '', '2026-11-01T00:00:00.000Z', article=False),
+            story_row('9101', '8101', 'Another Novel, Chapter 1', '2026-12-03T00:00:00.000Z'),
+            story_row('9102', '8102', 'A Colon Tale: Opening', '2026-12-04T00:00:00.000Z'),
+        ])
+    if chapter_by_post(fresh, '2128218628822552600') is not None:
+        sys.exit('self-test: the index article was ingested')
+    if any(norm_title(a.get('title') or '') == norm_title(index_title) for a in fresh.get('arcs') or []):
+        sys.exit('self-test: the index article started an arc')
+    if fresh.get('skipped', {}).get('2128218628822552600', '')[:4] == '' and '2128218628822552600' not in fresh.get('skipped', {}):
+        sys.exit('self-test: the index article was not skipped')
+    got = [(ch.get('chapter'), ch.get('title'), ch.get('arc')) for ch in fresh['chapters']
+           if ch.get('arc') == 'sanctuarium']
+    if [row[0] for row in got] != [1, 4, 9, 13]:
+        sys.exit('self-test: typo titles were not grouped in chapter order (%s)' % (got,))
+    titles = {row[0]: row[1] for row in got}
+    if titles[1] != 'Sanctuarium, Chapter 1: Unless Someone Else':
+        sys.exit('self-test: index subtitle kept its date or was dropped (%s)' % titles[1])
+    if titles[9] != "Sanctuarium, Chapter 9: The Girl I'm Seeing":
+        sys.exit('self-test: Santuarium Chapter 9 was not corrected (%s)' % titles[9])
+    if titles[13] != 'Sanctuarium, Chapter 13: The Ruin':
+        sys.exit('self-test: Santuarium Chapter 13 was not corrected (%s)' % titles[13])
+    if titles[4] != 'Sanctuarium, Chapter 4: You Owe Me, Malfoy':
+        sys.exit('self-test: a subtitled Sanctuarium title was split on the colon (%s)' % titles[4])
+    if any(ch.get('arc') == 'new' or ch.get('needs_review') for ch in fresh['chapters']):
+        sys.exit('self-test: a new story article was segregated for review')
+    other = chapter_by_post(fresh, '9101')
+    colon = chapter_by_post(fresh, '9102')
+    if not other or other.get('arc') in ('sanctuarium', 'new'):
+        sys.exit('self-test: another novel did not start its own section')
+    other_arc = next(a for a in fresh['arcs'] if a['id'] == other['arc'])
+    if other_arc.get('title') != 'Another Novel':
+        sys.exit('self-test: Name, Chapter N did not join a section named Name')
+    if not colon or colon.get('arc') in ('sanctuarium', 'new', other.get('arc')):
+        sys.exit('self-test: a different story did not start its own section')
+    if story_prefix(colon.get('title') or '').lower() == 'a colon tale' and colon.get('arc') == 'a-colon-tale':
+        sys.exit('self-test: story placement used the colon-prefix arc')
+    if chapter_by_post(fresh, '8901') is not None:
+        sys.exit('self-test: a non-article was ingested')
+    if fresh.get('skipped', {}).get('8901') != 'not an X Article':
+        sys.exit('self-test: a non-article was not skipped as not an X Article')
+    fresh_blob = json.dumps(fresh)
+    if secret_body in fresh_blob or secret_preview in fresh_blob or 'plain_text' in fresh_blob or 'preview_text' in fresh_blob:
+        sys.exit('self-test: an article body was stored for CatholicComedy')
+    if any(ch.get('text') for ch in fresh['chapters']):
+        sys.exit('self-test: an announcement was stored for CatholicComedy')
+    _nav, fresh_html, _shown = listing_html(fresh)
+    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending'):
+        if banned in fresh_html:
+            sys.exit('self-test: story listing embeds a post (%s)' % banned)
+
+    if json.dumps(love.get('chapters'), sort_keys=True) != love_chapters:
+        sys.exit('self-test: Love at Second Sight chapters changed')
+    if json.dumps(letters.get('chapters'), sort_keys=True) != letters_chapters:
+        sys.exit('self-test: Letters to My Cousin chapters changed')
+    if json.dumps(auron_saved.get('chapters'), sort_keys=True) != auron_chapters:
+        sys.exit('self-test: Aurondarklord chapters changed')
+
     print('self-test ok (%d parts)' % shown)
 
 
@@ -2591,6 +3041,20 @@ def main():
             else:
                 entry['kind'] = 'embed'
                 entry['title'] = (a.title or c.get('title') or entry['title'])[:FIC_TITLE_LIMIT]
+        elif ingest_mode(series) == 'story':
+            if not a.summary:
+                entry.pop('summary', None)
+            if not entry.get('date'):
+                entry.pop('date', None)
+            entry['kind'] = 'article'
+            official = c.get('article_title') or entry['title']
+            entry['title'] = a.title or official
+            entry['article_title'] = a.title or official
+            if c.get('article_id'):
+                entry['article_id'] = c['article_id']
+                entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+            if c.get('cover_url'):
+                entry['cover_url'] = c['cover_url']
         elif series.get('kind') in ('embed', 'extracted'):
             entry['part'] = c.get('part') or a.title or a.include
             if caption:
@@ -2606,6 +3070,8 @@ def main():
                 entry['cover_url'] = c['cover_url']
         if ingest_mode(series) == 'fic' and not a.arc and not a.after:
             place_fic_chapter(series, entry)
+        elif ingest_mode(series) == 'story' and not a.arc and not a.after:
+            place_story_chapter(series, entry, entry.get('article_title') or entry.get('title'))
         else:
             if 'arc' not in entry:
                 entry['arc'] = a.arc or default_arc(series, None)

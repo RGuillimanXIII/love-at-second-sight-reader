@@ -3,9 +3,9 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, and Aurondarklord's Malfoid Fics. Each series has its own page, and each author is credited there. Love at Second Sight and Aurondarklord's Malfoid Fics are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, with a link to each original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, and CatholicComedy's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, and CatholicComedy's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, with a link to each original post."
  },
- "updated": "2026-12-01",
+ "updated": "2026-12-02",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -1356,6 +1356,499 @@
      "article_title": "The Battle of Hogwarts: The King, the Maiden, and the Monster",
      "article_id": "2127986984643670016",
      "cover_url": "https://pbs.twimg.com/media/HYg6TrCXwAAXVWC.jpg"
+    }
+   }
+  },
+  {
+   "id": "catholiccomedys-malfoid-stories",
+   "title": "CatholicComedy's Malfoid Stories",
+   "kind": "article",
+   "ingest": "story",
+   "include_in_preview_alt": true,
+   "blurb": "Story X Articles. Each chapter uses the title and cover, and opens the article on X. The announcement post is linked and is not embedded. The article body is not copied.",
+   "page_credit": "Posted as X Articles.",
+   "author": {
+    "username": "catholic_comedy",
+    "id": "1392155728375259143",
+    "name": "CatholicComedy"
+   },
+   "source_query": "from:catholic_comedy -is:retweet",
+   "updated": "2026-12-02",
+   "non_fic_article_titles": [
+    "The Malfoid Story Index: every story, in one place"
+   ],
+   "index_subtitles": {
+    "1": "Unless Someone Else",
+    "2": "Every Night",
+    "3": "No One Is Coming",
+    "4": "You Owe Me, Malfoy",
+    "5": "The Boathouse",
+    "6": "Sanctuarium",
+    "7": "The Stand",
+    "8": "Feeling Better",
+    "9": "The Girl I'm Seeing",
+    "10": "Nice Try, Weasley",
+    "11": "Future Husband",
+    "12": "Every. Single. Day.",
+    "13": "The Ruin",
+    "14": "Until Easter?"
+   },
+   "arcs": [
+    {
+     "id": "sanctuarium",
+     "title": "Sanctuarium: the Novel",
+     "blurb": "In chapter order."
+    }
+   ],
+   "chapters": [
+    {
+     "kind": "article",
+     "post_ids": [
+      "2123483384190021873"
+     ],
+     "date": "2026-11-19",
+     "title": "Sanctuarium, Chapter 1: Unless Someone Else",
+     "article_title": "Sanctuarium, Chapter 1: Unless Someone Else",
+     "article_id": "2123478954870702080",
+     "article_url": "https://x.com/i/article/2123478954870702080",
+     "cover_url": "https://pbs.twimg.com/media/HXggu8GWUAAOVIV.jpg",
+     "chapter": 1,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2123790151205675266"
+     ],
+     "date": "2026-11-20",
+     "title": "Sanctuarium, Chapter 2: Every Night",
+     "article_title": "Sanctuarium, Chapter 2: Every Night",
+     "article_id": "2123789797705621504",
+     "article_url": "https://x.com/i/article/2123789797705621504",
+     "cover_url": "https://pbs.twimg.com/media/HXk3rQPXUAAv1tX.jpg",
+     "chapter": 2,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2124169941658013757"
+     ],
+     "date": "2026-11-21",
+     "title": "Sanctuarium, Chapter 3: No One Is Coming",
+     "article_title": "Sanctuarium, Chapter 3: No One Is Coming",
+     "article_id": "2124007721309523968",
+     "article_url": "https://x.com/i/article/2124007721309523968",
+     "cover_url": "https://pbs.twimg.com/media/HXn99DnXUAAANvZ.jpg",
+     "chapter": 3,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2124538957652226092"
+     ],
+     "date": "2026-11-22",
+     "title": "Sanctuarium, Chapter 4: You Owe Me, Malfoy",
+     "article_title": "Sanctuarium, Chapter 4: You Owe Me, Malfoy",
+     "article_id": "2124538770288431104",
+     "article_url": "https://x.com/i/article/2124538770288431104",
+     "cover_url": "https://pbs.twimg.com/media/HXvg0bUXwAIAL6S.jpg",
+     "chapter": 4,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2124895330655252553"
+     ],
+     "date": "2026-11-23",
+     "title": "Sanctuarium, Chapter 5: The Boathouse",
+     "article_title": "Sanctuarium, Chapter 5: The Boathouse",
+     "article_id": "2124894968086966272",
+     "article_url": "https://x.com/i/article/2124894968086966272",
+     "cover_url": "https://pbs.twimg.com/media/HX0kv2GWEAAc_oo.jpg",
+     "chapter": 5,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2125254866364776896"
+     ],
+     "date": "2026-11-24",
+     "title": "Sanctuarium, Chapter 6: Sanctuarium",
+     "article_title": "Sanctuarium, Chapter 6: Sanctuarium",
+     "article_id": "2125254676912201728",
+     "article_url": "https://x.com/i/article/2125254676912201728",
+     "cover_url": "https://pbs.twimg.com/media/HX5r8XvXMAAeKdC.jpg",
+     "chapter": 6,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2125615095908585474"
+     ],
+     "date": "2026-11-25",
+     "title": "Sanctuarium, Chapter 7: The Stand",
+     "article_title": "Sanctuarium, Chapter 7: The Stand",
+     "article_id": "2125614895165014018",
+     "article_url": "https://x.com/i/article/2125614895165014018",
+     "cover_url": "https://pbs.twimg.com/media/HX-zkaQW4AAF5pC.jpg",
+     "chapter": 7,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2125978938954461189"
+     ],
+     "date": "2026-11-26",
+     "title": "Sanctuarium, Chapter 8: Feeling Better",
+     "article_title": "Sanctuarium, Chapter 8: Feeling Better",
+     "article_id": "2125977370188251136",
+     "article_url": "https://x.com/i/article/2125977370188251136",
+     "cover_url": "https://pbs.twimg.com/media/HYD-WSBWcAASwZd.jpg",
+     "chapter": 8,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2126337256243732691"
+     ],
+     "date": "2026-11-27",
+     "title": "Sanctuarium, Chapter 9: The Girl I'm Seeing",
+     "article_title": "Sanctuarium, Chapter 9: The Girl I'm Seeing",
+     "article_id": "2126334183253409792",
+     "article_url": "https://x.com/i/article/2126334183253409792",
+     "cover_url": "https://pbs.twimg.com/media/HYJELT-XAAA4ATs.jpg",
+     "chapter": 9,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2126711543106515337"
+     ],
+     "date": "2026-11-28",
+     "title": "Sanctuarium, Chapter 10: Nice Try, Weasley",
+     "article_title": "Sanctuarium, Chapter 10: Nice Try, Weasley",
+     "article_id": "2126710792804298752",
+     "article_url": "https://x.com/i/article/2126710792804298752",
+     "cover_url": "https://pbs.twimg.com/media/HYOYwxhW8AEWa2C.jpg",
+     "chapter": 10,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2127090433805144085"
+     ],
+     "date": "2026-11-29",
+     "title": "Sanctuarium, Chapter 11: Future Husband",
+     "article_title": "Sanctuarium, Chapter 11: Future Husband",
+     "article_id": "2127089929620484096",
+     "article_url": "https://x.com/i/article/2127089929620484096",
+     "cover_url": "https://pbs.twimg.com/media/HYTxLFXa4AAkZz8.jpg",
+     "chapter": 11,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2127431923433722167"
+     ],
+     "date": "2026-11-30",
+     "title": "Sanctuarium, Chapter 12: Every. Single. Day.",
+     "article_title": "Sanctuarium, Chapter 12: Every. Single. Day.",
+     "article_id": "2127431731229630464",
+     "article_url": "https://x.com/i/article/2127431731229630464",
+     "cover_url": "https://pbs.twimg.com/media/HYYoB6TXoAAGgXG.jpg",
+     "chapter": 12,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2127775605219315875"
+     ],
+     "date": "2026-12-01",
+     "title": "Sanctuarium, Chapter 13: The Ruin",
+     "article_title": "Sanctuarium, Chapter 13: The Ruin",
+     "article_id": "2127774908394430465",
+     "article_url": "https://x.com/i/article/2127774908394430465",
+     "cover_url": "https://pbs.twimg.com/media/HYdgSpKXwAARE-4.jpg",
+     "chapter": 13,
+     "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2128161529790935214"
+     ],
+     "date": "2026-12-02",
+     "title": "Sanctuarium, Chapter 14: Until Easter?",
+     "article_title": "Sanctuarium, Chapter 14: Until Easter?",
+     "article_id": "2128160294446768128",
+     "article_url": "https://x.com/i/article/2128160294446768128",
+     "cover_url": "https://pbs.twimg.com/media/HYi_I_BaIAAtHtx.jpg",
+     "chapter": 14,
+     "arc": "sanctuarium"
+    }
+   ],
+   "excluded": {
+    "2128218628822552600": "index article, not a story",
+    "2128218080056688640": "index article, not a story"
+   },
+   "skipped": {
+    "2107123784037650666": "not an X Article",
+    "2107123788852998245": "not an X Article",
+    "2107123793852264776": "not an X Article",
+    "2107123797887213600": "not an X Article",
+    "2107231636345536933": "not an X Article",
+    "2107862118250803210": "not an X Article",
+    "2112224092338459109": "not an X Article",
+    "2112596232539697171": "not an X Article",
+    "2112897940624703957": "not an X Article",
+    "2112937475689820412": "not an X Article",
+    "2113055194552652056": "not an X Article",
+    "2113113261528719511": "not an X Article",
+    "2113264504209375461": "not an X Article",
+    "2113277335390593335": "not an X Article",
+    "2113301139001053669": "not an X Article",
+    "2113310306516508728": "not an X Article",
+    "2113342373392437300": "not an X Article",
+    "2113346480962707516": "not an X Article",
+    "2113357232662528505": "not an X Article",
+    "2113360194965041192": "not an X Article",
+    "2113374630371381265": "not an X Article",
+    "2113610344174059568": "not an X Article",
+    "2113618727111377113": "not an X Article",
+    "2113646582021173564": "not an X Article",
+    "2113649735001326006": "not an X Article",
+    "2113656149517951228": "not an X Article",
+    "2113659616903025128": "not an X Article",
+    "2113798073776583078": "not an X Article",
+    "2113885139537432791": "not an X Article",
+    "2113994235863060695": "not an X Article",
+    "2114031671851012513": "not an X Article",
+    "2114086964588859730": "not an X Article",
+    "2114733019617722475": "not an X Article",
+    "2114792632157413468": "not an X Article",
+    "2115111286367564206": "not an X Article",
+    "2115112811609329855": "not an X Article",
+    "2115123523438219276": "not an X Article",
+    "2115124900063285682": "not an X Article",
+    "2115450176819388549": "not an X Article",
+    "2115457344872341523": "not an X Article",
+    "2115491282105594121": "not an X Article",
+    "2115601111877079247": "not an X Article",
+    "2115815669531119677": "not an X Article",
+    "2115820028020801681": "not an X Article",
+    "2115831020679487957": "not an X Article",
+    "2115846371919986963": "not an X Article",
+    "2116183659514364096": "not an X Article",
+    "2116225521814032537": "not an X Article",
+    "2116250283097391170": "not an X Article",
+    "2116505716483559679": "not an X Article",
+    "2116547743380574231": "not an X Article",
+    "2116907614961385826": "not an X Article",
+    "2117290490710430012": "not an X Article",
+    "2117378636168781836": "not an X Article",
+    "2117607476225020070": "not an X Article",
+    "2117634429371707878": "not an X Article",
+    "2117664417672536283": "not an X Article",
+    "2117667028358373459": "not an X Article",
+    "2117970116063408614": "not an X Article",
+    "2117995296303300848": "not an X Article",
+    "2118332755381489676": "not an X Article",
+    "2118360154496209339": "not an X Article",
+    "2118373020800573698": "not an X Article",
+    "2118695394993471742": "not an X Article",
+    "2118706468077863335": "not an X Article",
+    "2118723329045532781": "not an X Article",
+    "2118805729415188534": "not an X Article",
+    "2118882184287395909": "not an X Article",
+    "2119057782980714577": "not an X Article",
+    "2119082697465209112": "not an X Article",
+    "2119098300062224639": "not an X Article",
+    "2119204527882576286": "not an X Article",
+    "2119420422118945167": "not an X Article",
+    "2119444837271584893": "not an X Article",
+    "2119464733879456091": "not an X Article",
+    "2119783061684707838": "not an X Article",
+    "2119807725039243750": "not an X Article",
+    "2119832134940528949": "not an X Article",
+    "2120143688047161363": "not an X Article",
+    "2120155013485859026": "not an X Article",
+    "2120175145448820745": "not an X Article",
+    "2120506327688507400": "not an X Article",
+    "2120516914535411876": "not an X Article",
+    "2120538036480168277": "not an X Article",
+    "2120544364828967403": "not an X Article",
+    "2120868967069962357": "not an X Article",
+    "2120879293421044164": "not an X Article",
+    "2120896749959360898": "not an X Article",
+    "2120901322027446731": "not an X Article",
+    "2121231355086352484": "not an X Article",
+    "2121241685791314221": "not an X Article",
+    "2121251744730792071": "not an X Article",
+    "2121257780019450361": "not an X Article",
+    "2121314436090872179": "not an X Article",
+    "2121358969851793785": "not an X Article",
+    "2121474991581491357": "not an X Article",
+    "2121588967241908608": "not an X Article",
+    "2121604071878434959": "not an X Article",
+    "2121619915857703371": "not an X Article",
+    "2121686885542047823": "not an X Article",
+    "2121951349743239295": "not an X Article",
+    "2121966454581170380": "not an X Article",
+    "2121982555264258287": "not an X Article",
+    "2122313748593729687": "not an X Article",
+    "2122345195090202737": "not an X Article",
+    "2122360896492318721": "not an X Article",
+    "2122475529765019939": "not an X Article",
+    "2122676133825011972": "not an X Article",
+    "2122691224683307302": "not an X Article",
+    "2122707833926074602": "not an X Article",
+    "2123038523074986099": "not an X Article",
+    "2123057890625757352": "not an X Article",
+    "2123068719848907100": "not an X Article",
+    "2123400906783817900": "not an X Article",
+    "2123431116040221169": "not an X Article",
+    "2123473312466813145": "not an X Article",
+    "2123763296708841761": "not an X Article",
+    "2123763792345518280": "not an X Article",
+    "2123830188265947236": "not an X Article",
+    "2124140775868891416": "not an X Article",
+    "2124155884825641298": "not an X Article",
+    "2124169716541395283": "not an X Article",
+    "2124189749938466999": "not an X Article",
+    "2124488065859092965": "not an X Article",
+    "2124518265326125379": "not an X Article",
+    "2124542133797269951": "not an X Article",
+    "2124650460636475825": "not an X Article",
+    "2124850459165036974": "not an X Article",
+    "2124881154960691702": "not an X Article",
+    "2124945664681574790": "not an X Article",
+    "2124960040855785557": "not an X Article",
+    "2125214853149426166": "not an X Article",
+    "2125244046754910718": "not an X Article",
+    "2125292998653030494": "not an X Article",
+    "2125606434239140188": "not an X Article",
+    "2125611765564108886": "not an X Article",
+    "2125670953413713924": "not an X Article",
+    "2125969074173997450": "not an X Article",
+    "2125976950540054710": "not an X Article",
+    "2125991470549348827": "not an X Article",
+    "2126058672703041903": "not an X Article",
+    "2126300007351329254": "not an X Article",
+    "2126331461280407748": "not an X Article",
+    "2126349746545549681": "not an X Article",
+    "2126694603554533507": "not an X Article",
+    "2126712674239357159": "not an X Article",
+    "2126722358006501551": "not an X Article",
+    "2127057243153858638": "not an X Article",
+    "2127081825273303196": "not an X Article",
+    "2127101786540704087": "not an X Article",
+    "2127432329874243829": "not an X Article",
+    "2127443628121333856": "not an X Article",
+    "2127450663739400465": "not an X Article",
+    "2127752323698938093": "not an X Article",
+    "2127765913784959264": "not an X Article",
+    "2127860411156590815": "not an X Article",
+    "2128112950028423304": "not an X Article",
+    "2128149633285415203": "not an X Article",
+    "2128169945775349935": "not an X Article",
+    "2128190915726504116": "not an X Article"
+   },
+   "newest_post_id": "2128190915726504116",
+   "posts_cache": {
+    "2123483384190021873": {
+     "created_at": "2026-11-19T18:27:45.000Z",
+     "article_title": "Sanctuarium, Chapter 1: Unless Someone Else",
+     "article_id": "2123478954870702080",
+     "cover_url": "https://pbs.twimg.com/media/HXggu8GWUAAOVIV.jpg"
+    },
+    "2123790151205675266": {
+     "created_at": "2026-11-20T14:46:44.000Z",
+     "article_title": "Sanctuarium, Chapter 2: Every Night",
+     "article_id": "2123789797705621504",
+     "cover_url": "https://pbs.twimg.com/media/HXk3rQPXUAAv1tX.jpg"
+    },
+    "2124169941658013757": {
+     "created_at": "2026-11-21T15:55:53.000Z",
+     "article_title": "Sanctuarium, Chapter 3: No One Is Coming",
+     "article_id": "2124007721309523968",
+     "cover_url": "https://pbs.twimg.com/media/HXn99DnXUAAANvZ.jpg"
+    },
+    "2124538957652226092": {
+     "created_at": "2026-11-22T16:22:14.000Z",
+     "article_title": "Sanctuarium, Chapter 4: You Owe Me, Malfoy",
+     "article_id": "2124538770288431104",
+     "cover_url": "https://pbs.twimg.com/media/HXvg0bUXwAIAL6S.jpg"
+    },
+    "2124895330655252553": {
+     "created_at": "2026-11-23T15:58:20.000Z",
+     "article_title": "Sanctuarium, Chapter 5: The Boathouse",
+     "article_id": "2124894968086966272",
+     "cover_url": "https://pbs.twimg.com/media/HX0kv2GWEAAc_oo.jpg"
+    },
+    "2125254866364776896": {
+     "created_at": "2026-11-24T15:47:00.000Z",
+     "article_title": "Sanctuarium, Chapter 6: Sanctuarium",
+     "article_id": "2125254676912201728",
+     "cover_url": "https://pbs.twimg.com/media/HX5r8XvXMAAeKdC.jpg"
+    },
+    "2125615095908585474": {
+     "created_at": "2026-11-25T15:38:25.000Z",
+     "article_title": "Sanctuarium, Chapter 7: The Stand",
+     "article_id": "2125614895165014018",
+     "cover_url": "https://pbs.twimg.com/media/HX-zkaQW4AAF5pC.jpg"
+    },
+    "2125978938954461189": {
+     "created_at": "2026-11-26T15:44:12.000Z",
+     "article_title": "Sanctuarium, Chapter 8: Feeling Better",
+     "article_id": "2125977370188251136",
+     "cover_url": "https://pbs.twimg.com/media/HYD-WSBWcAASwZd.jpg"
+    },
+    "2126337256243732691": {
+     "created_at": "2026-11-27T15:28:01.000Z",
+     "article_title": "Sanctuarium, Chapter 9: The Girl I'm Seeing",
+     "article_id": "2126334183253409792",
+     "cover_url": "https://pbs.twimg.com/media/HYJELT-XAAA4ATs.jpg"
+    },
+    "2126711543106515337": {
+     "created_at": "2026-11-28T16:15:18.000Z",
+     "article_title": "Sanctuarium, Chapter 10: Nice Try, Weasley",
+     "article_id": "2126710792804298752",
+     "cover_url": "https://pbs.twimg.com/media/HYOYwxhW8AEWa2C.jpg"
+    },
+    "2127090433805144085": {
+     "created_at": "2026-11-29T17:20:53.000Z",
+     "article_title": "Sanctuarium, Chapter 11: Future Husband",
+     "article_id": "2127089929620484096",
+     "cover_url": "https://pbs.twimg.com/media/HYTxLFXa4AAkZz8.jpg"
+    },
+    "2127431923433722167": {
+     "created_at": "2026-11-30T15:57:50.000Z",
+     "article_title": "Sanctuarium, Chapter 12: Every. Single. Day.",
+     "article_id": "2127431731229630464",
+     "cover_url": "https://pbs.twimg.com/media/HYYoB6TXoAAGgXG.jpg"
+    },
+    "2127775605219315875": {
+     "created_at": "2026-12-01T14:43:31.000Z",
+     "article_title": "Sanctuarium, Chapter 13: The Ruin",
+     "article_id": "2127774908394430465",
+     "cover_url": "https://pbs.twimg.com/media/HYdgSpKXwAARE-4.jpg"
+    },
+    "2128161529790935214": {
+     "created_at": "2026-12-02T16:17:02.000Z",
+     "article_title": "Sanctuarium, Chapter 14: Until Easter?",
+     "article_id": "2128160294446768128",
+     "cover_url": "https://pbs.twimg.com/media/HYi_I_BaIAAtHtx.jpg"
     }
    }
   }
