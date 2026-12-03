@@ -910,6 +910,44 @@
    }
   ]
  },
+ "2128528788753408028": {
+  "part": "19",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 19",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 19 \n\n25.3.99\n \nHey Duds,\n \nHow are you? It’s been a while. Very busy here. I just finished Auror training and have started work. But the wedding preparation has been ramping up.\nLook, I’m going to just come out and say it : How would you like to be a groomsman at my wedding? I would be honored if you said yes. But also I understand if you said no.\nWe may or may not have a partner for you. If you remember, Dracey’s been having trouble with her old school friends snubbing her. But there’s one friend in particular she wants to come – name of Parkinson. Pansy Parkinson. I don’t really know her that well, or like her either, but Dracey insists that she’s her best friend and has to be there.\nPansy’s been giving her the runaround. First she said she’ll come, then she’s been waffling, saying that she might not be able to make it, blah blah blah. It’s the same as all these other Slytherin girls have been saying, but Dracey says Pansy’s different. To be fair, she’s had some family issues recently – I believe her dad passed away, and there’s some trouble with her mum.\nBut anyway, the point is that we don’t know for sure that Parkinson's going to make it. We have to plan for both. So here’s what I reckon we should do:\nIf you’re okay with it, we make you a groomsman. To be clear, I would have asked you regardless of the Parkinson situation. If she shows up, you walk up the aisle with her. If not, you don’t have to walk up the aisle – but you’ll still be sitting at the head table with us. What do you say?\n \nPS Dracey says I’m mad and men should just stay out of wedding planning, but I think this covers all our bases. \n\nPPS I need a quick response so please send via owl. This one will wait as long as you need it to.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2128528788753408028"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "pic.x.com/xZklfLzm2H",
+    "end": 302,
+    "expanded_url": "https://x.com/jardiniernormie/status/2128528788753408028/photo/1",
+    "media_key": "3_2128528776891895809",
+    "start": 279,
+    "url": "https://t.co/xZklfLzm2H"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2128528776891895809",
+    "alt_text": "",
+    "width": 1728,
+    "height": 1152,
+    "source_url": "https://pbs.twimg.com/media/HYoNpSjWkAEYiqB.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HYoNpSjWkAEYiqB?format=jpg&name=orig",
+    "file": "media/part-19-1.jpg",
+    "repo_path": "letters-to-my-cousin/media/part-19-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2128528788753408028/photo/1",
+    "bytes": 196790,
+    "sha256": "a9c94bd7a3dc8dde5eaadceaf5fae72a28a88e15e3d35687eef8eeb4e7396ec7"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -1156,6 +1194,60 @@
    {
     "url": "https://t.co/cL39Ee3Y3N",
     "expanded_url": "https://twitter.com/jardiniernormie/status/2127990953637994775",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2128529110674845727": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued here:",
+  "quoted_post_id": "2128528788753408028",
+  "edit_history_post_ids": [
+   "2128529110674845727"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 39,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128528788753408028",
+    "start": 16,
+    "url": "https://t.co/lXqYnfkezx"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/lXqYnfkezx",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128528788753408028",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2128529516209263026": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Previous letter:",
+  "quoted_post_id": "2128479120254206297",
+  "edit_history_post_ids": [
+   "2128529516209263026"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 40,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128479120254206297",
+    "start": 17,
+    "url": "https://t.co/aMEB9hYy46"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/aMEB9hYy46",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128479120254206297",
     "why": "quote-of-previous-part link"
    }
   ],
