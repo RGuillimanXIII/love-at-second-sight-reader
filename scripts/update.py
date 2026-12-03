@@ -17,8 +17,12 @@ karlas-malfoid-shorts or malfoid-shorts, and --build deletes those paths.
 Usage:
   python3 scripts/update.py --build
       Regenerate index.html, each series page, and each extracted entry page
-      from chapters.json (no network). Entry pages are part-N/ or
-      year-N/chapter-M/ under the series. The series page lists them.
+      from chapters.json. Entry pages are part-N/ or year-N/chapter-M/ under
+      the series. The series page lists them. A missing og/<series-id>.png is
+      drawn with Pillow (scripts/og.py). That draw can download a chapter
+      cover. An image already on disk is left alone, so a rebuild stays offline.
+  python3 scripts/update.py --og
+      Redraw every series link-preview image, then rebuild the pages.
   python3 scripts/update.py --fetch-media
       Download missing media for the extracted series into its media directory,
       record bytes and sha256, then rebuild. This is the only network step.
@@ -173,13 +177,15 @@ REMOVED_AUTHOR_IDS = frozenset((
 REMOVED_USERNAMES = frozenset((
     'karlaboban97',
 ))
-# This sentence matches assets/og-image.png. It is inlined on every series
-# page, so a rebuild keeps this exact string instead of recomputing it.
-# The home page alt is computed from series that opt into the preview.
+# This sentence matches assets/og-image.png. The home page inlines it.
+# A series page uses og/<id>.png and its own alt, so this string stays put
+# until the home image itself changes.
 FROZEN_SERIES_IMAGE_ALT = (
     'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
     '@Aurondarklord, @catholic_comedy, and @DodgerWing.'
 )
+# sha256 of assets/og-image.png. The home page keeps this file.
+SITE_OG_SHA256 = '7992d5cc9487dfc5bb2301647208c961bc2b97c9ec960374669b60d91f63c4fb'
 
 
 def removed_series_reason(series):
@@ -2671,15 +2677,41 @@ def prune_removed_pages():
             print('Removed %s' % sid)
 
 
+def load_og():
+    """scripts/og.py, loaded by path so --build can draw a missing card."""
+    name = 'malfoid_series_og'
+    if name in sys.modules:
+        return sys.modules[name]
+    import importlib.util
+    path = os.path.join(ROOT, 'scripts', 'og.py')
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def ensure_series_og(d, force=False):
+    return load_og().ensure(d, force=force)
+
+
+def series_preview(site, series):
+    """Absolute lowercase og:image URL and the per-series alt."""
+    og = load_og()
+    url = (site_root(site) + og.rel_path(series)).lower()
+    alt = og.alt_text(series, (site or {}).get('title') or 'Malfoid story reader')
+    return url, alt
+
+
 def build(d):
     assert_no_removed_series(d)
+    ensure_series_og(d, force=False)
     site = d.get('site') or {}
     root = site_root(site)
     site_title = site.get('title', 'Malfoid story reader')
     image = root + 'assets/og-image.png'
-    # Series pages inline the frozen alt, which matches assets/og-image.png.
-    # The home page names the series that opt into the preview alt.
-    series_image_alt = FROZEN_SERIES_IMAGE_ALT
+    # The home page keeps assets/og-image.png and the frozen alt.
+    # Each series page, and each extracted entry page, uses og/<id>.png.
     home_image_alt = preview_alt(site_title, d['series'])
     css_all = open(os.path.join(ROOT, 'assets', 'style.css'), encoding='utf-8').read()
     # Letter rules are appended after this marker. Other pages keep the CSS
@@ -2735,12 +2767,13 @@ def build(d):
                         % esc(series['master_list_url']))
         page_desc = '%s by @%s. %s. %s' % (series['title'], handle, label, blurb_count)
         page_footer = reader_footer(series, prof, handle, takedown, 0)
+        series_image, series_alt = series_preview(site, series)
         # The contents page has no extract, so it keeps the CSS the article
         # pages already inline. Entry pages get the letter rules.
         page = render_page(
             css=css_base,
             title='%s by @%s' % (series['title'], handle), desc=page_desc,
-            canonical=root + href, image=image, image_alt=series_image_alt,
+            canonical=root + href, image=series_image, image_alt=series_alt,
             kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
             intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s%s'
                   % (esc(prof), esc(name), esc(handle), ''.join(bits), nav),
@@ -2781,7 +2814,7 @@ def build(d):
                 entry = render_page(
                     css=css_all,
                     title=entry_title, desc=entry_desc,
-                    canonical=root + href + slug + '/', image=image, image_alt=series_image_alt,
+                    canonical=root + href + slug + '/', image=series_image, image_alt=series_alt,
                     kicker='<a href="%s">%s</a>' % (esc(up), esc(series['title'])),
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
                     footer=entry_footer, script='',
@@ -3101,6 +3134,108 @@ def check_vendored(series, rel, expect, pid):
     got = hash_file(dest)
     if got != expect:
         sys.exit('sha256 mismatch for %s (part post %s)' % (rel, pid))
+
+
+def png_size(path):
+    with open(path, 'rb') as f:
+        sig = f.read(8)
+        if sig != b'\x89PNG\r\n\x1a\n':
+            sys.exit('self-test: %s is not a png' % path)
+        length = int.from_bytes(f.read(4), 'big')
+        if f.read(4) != b'IHDR':
+            sys.exit('self-test: %s has no IHDR' % path)
+        data = f.read(length)
+    return int.from_bytes(data[0:4], 'big'), int.from_bytes(data[4:8], 'big')
+
+
+def check_series_previews(d):
+    """Each series page has its own og:image, and that file exists."""
+    site = d.get('site') or {}
+    root_url = site_root(site)
+    home_url = root_url + 'assets/og-image.png'
+    home_path = os.path.join(ROOT, 'assets', 'og-image.png')
+    digest = hashlib.sha256(open(home_path, 'rb').read()).hexdigest()
+    if digest != SITE_OG_SHA256:
+        sys.exit('self-test: site og-image changed (%s)' % digest)
+    home_html = open(INDEX, encoding='utf-8').read()
+    if 'property="og:image" content="%s"' % home_url not in home_html:
+        sys.exit('self-test: home page og:image is not the site image')
+    if 'name="twitter:image" content="%s"' % home_url not in home_html:
+        sys.exit('self-test: home page twitter:image is not the site image')
+    if FROZEN_SERIES_IMAGE_ALT not in home_html:
+        sys.exit('self-test: home preview alt changed')
+    og = load_og()
+    try:
+        og.rel_path({'id': 'karlas-malfoid-shorts', 'author': {'username': 'KarlaBoban97'}})
+    except SystemExit:
+        pass
+    else:
+        sys.exit('self-test: an og path was allowed for Karla')
+    sample = {'id': 'example-series', 'title': 'Example Series', 'author': {'username': 'Someone'}}
+    if og.rel_path(sample) != 'og/example-series.png':
+        sys.exit('self-test: a new series would not get og/<id>.png')
+    sample_alt = 'Example Series by @Someone — Malfoid story reader'
+    if og.alt_text(sample, 'Malfoid story reader') != sample_alt:
+        sys.exit('self-test: series alt is not "<title> by @<author> — Malfoid story reader"')
+    seen = {}
+    hashes = {}
+    alts = {}
+    for series in d['series']:
+        sid = series['id']
+        url, alt = series_preview(site, series)
+        if url == home_url or url in seen:
+            sys.exit('self-test: %s og:image is not distinct' % sid)
+        if not url.startswith('https://') or url != url.lower():
+            sys.exit('self-test: %s og:image is not an absolute lowercase URL' % sid)
+        if alt in alts:
+            sys.exit('self-test: %s og:image:alt matches %s' % (sid, alts[alt]))
+        seen[url] = sid
+        alts[alt] = sid
+        rel = url[len(root_url):] if url.startswith(root_url) else ''
+        path = os.path.join(ROOT, rel) if rel else ''
+        if not rel or not os.path.isfile(path):
+            sys.exit('self-test: missing og image for %s; run --build' % sid)
+        width, height = png_size(path)
+        if (width, height) != (1200, 630):
+            sys.exit('self-test: %s og image is %dx%d, not 1200x630' % (sid, width, height))
+        file_hash = hashlib.sha256(open(path, 'rb').read()).hexdigest()
+        if file_hash in hashes:
+            sys.exit('self-test: %s og image bytes match %s' % (sid, hashes[file_hash]))
+        hashes[file_hash] = sid
+        page_path = os.path.join(ROOT, sid, 'index.html')
+        if not os.path.isfile(page_path):
+            sys.exit('self-test: missing series page %s; run --build' % sid)
+        page = open(page_path, encoding='utf-8').read()
+        expect_alt = esc(alt)
+        needles = (
+            ('property="og:image" content="%s"' % url, 'og:image'),
+            ('property="og:image:width" content="1200"', 'og:image:width'),
+            ('property="og:image:height" content="630"', 'og:image:height'),
+            ('property="og:image:alt" content="%s"' % expect_alt, 'og:image:alt'),
+            ('name="twitter:card" content="summary_large_image"', 'twitter:card'),
+            ('name="twitter:image" content="%s"' % url, 'twitter:image'),
+        )
+        for needle, label in needles:
+            if needle not in page:
+                sys.exit('self-test: %s page is missing %s' % (sid, label))
+        if home_url in page:
+            sys.exit('self-test: %s page still references the site og-image' % sid)
+        if series.get('kind') == 'extracted':
+            for _ch, _label, slug in ordered_entries(series):
+                entry_path = os.path.join(ROOT, sid, slug, 'index.html')
+                if not os.path.isfile(entry_path):
+                    sys.exit('self-test: missing entry page %s/%s; run --build' % (sid, slug))
+                text = open(entry_path, encoding='utf-8').read()
+                if 'property="og:image" content="%s"' % url not in text:
+                    sys.exit('self-test: %s/%s does not use the series og:image' % (sid, slug))
+                if 'name="twitter:image" content="%s"' % url not in text:
+                    sys.exit('self-test: %s/%s twitter:image is not the series image' % (sid, slug))
+                if 'name="twitter:card" content="summary_large_image"' not in text:
+                    sys.exit('self-test: %s/%s twitter:card is missing' % (sid, slug))
+                if home_url in text:
+                    sys.exit('self-test: %s/%s still uses the site og-image' % (sid, slug))
+    if len(seen) != len(d['series']):
+        sys.exit('self-test: series og:image urls are not all distinct')
 
 
 def self_test(d):
@@ -4010,6 +4145,8 @@ def self_test(d):
     if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
         sys.exit('self-test: CatholicComedy chapters changed')
 
+    check_series_previews(d)
+
     print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars; %d part pages, %d chapter pages)'
           % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1], len(letters_ordered), len(flirt_ordered)))
 
@@ -4018,6 +4155,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('files', nargs='*')
     ap.add_argument('--build', action='store_true')
+    ap.add_argument('--og', action='store_true', help='redraw every series link-preview image')
     ap.add_argument('--fetch-media', action='store_true')
     ap.add_argument('--self-test', action='store_true')
     ap.add_argument('--move'); ap.add_argument('--after'); ap.add_argument('--arc')
@@ -4157,6 +4295,8 @@ def main():
         d['updated'] = a.updated
     if a.fetch_media:
         fetch_media(d)
+    if a.og:
+        ensure_series_og(d, force=True)
     save(d)
     build(d)
 
