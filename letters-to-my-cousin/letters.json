@@ -872,6 +872,44 @@
    }
   ]
  },
+ "2128479120254206297": {
+  "part": "18",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 18",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 18 \n\n5.2.99\n \nDuds,\n \nReceived your letter and got the message. I was out of line offering you money, but I understand now why you refused, and I respect it.\nI don't understand why I offered it, I suppose I was worried about you. I seem to have a tendency to worry about family members; I have so few.\nJust you now, really. After all, you got my mum's blood in you: magic blood, same as mine.\nAnyway, you can rest assured you can fall back on me if you're in a fix.\nAuror training continues to ramp up. Also wedding preparations - Dracey is practically frantic with them.  There's also a lot of rubbish with her old Slytherin friends (Slytherin is her house from school) - apparently a lot of them have decided to not like her anymore because she's marrying me. She's worth more than all of them put together but it's still galling to her. She's gotten a lot of \"polite refusals\" to be bridesmaids. Petty stuff like that. But she takes it to heart, and every day she needs \"Potter time\" to \"keep from going mad.\"\nThankfully her mum's trial is over and she's out of prison. Her dad won't be for a few years (He was also part of Voldemort's gang).\nAnyway sometimes I envy you, with your simple life!\nI found the books you asked for. Never heard of Patrick O'Brian before; he looks brilliant. Bought a copy of him for myself. Enjoy!\n \nCheers,\n \nH. Potter",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2128479120254206297"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "pic.x.com/rItKPEhBgL",
+    "end": 298,
+    "expanded_url": "https://x.com/jardiniernormie/status/2128479120254206297/photo/1",
+    "media_key": "3_2128479116051488768",
+    "start": 275,
+    "url": "https://t.co/rItKPEhBgL"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2128479116051488768",
+    "alt_text": "",
+    "width": 1792,
+    "height": 1008,
+    "source_url": "https://pbs.twimg.com/media/HYngepgWIAAoFI4.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HYngepgWIAAoFI4?format=jpg&name=orig",
+    "file": "media/part-18-1.jpg",
+    "repo_path": "letters-to-my-cousin/media/part-18-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2128479120254206297/photo/1",
+    "bytes": 252690,
+    "sha256": "a7a0fa29d6bed0265758b31e5dfcc2feb31258af058dc15ce69d20b61aca81e7"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -986,6 +1024,141 @@
    "2127823394947346567"
   ],
   "entities_urls": [],
+  "media": [],
+  "heading": null
+ },
+ "2127991087595979121": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued:",
+  "quoted_post_id": "2127990953637994775",
+  "edit_history_post_ids": [
+   "2127991087595979121"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 34,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127990953637994775",
+    "start": 11,
+    "url": "https://t.co/cL39Ee3Y3N"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/cL39Ee3Y3N",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127990953637994775",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2127991425921118380": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Last letter:",
+  "quoted_post_id": "2127822267379769417",
+  "edit_history_post_ids": [
+   "2127991425921118380"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 36,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127822267379769417",
+    "start": 13,
+    "url": "https://t.co/w36tbkwDXU"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/w36tbkwDXU",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127822267379769417",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2128285980876550245": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Please note:",
+  "quoted_post_id": "2127804726117085260",
+  "edit_history_post_ids": [
+   "2128285980876550245"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 36,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127804726117085260",
+    "start": 13,
+    "url": "https://t.co/lMJGseOlpO"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/lMJGseOlpO",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127804726117085260",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2128479252257628323": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued here:",
+  "quoted_post_id": "2128479120254206297",
+  "edit_history_post_ids": [
+   "2128479252257628323"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 39,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128479120254206297",
+    "start": 16,
+    "url": "https://t.co/aMEB9hZ5TE"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/aMEB9hZ5TE",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128479120254206297",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2128479723949113410": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Previous letter:",
+  "quoted_post_id": "2127990953637994775",
+  "edit_history_post_ids": [
+   "2128479723949113410"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 40,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127990953637994775",
+    "start": 17,
+    "url": "https://t.co/cL39Ee3Y3N"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/cL39Ee3Y3N",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2127990953637994775",
+    "why": "quote-of-previous-part link"
+   }
+  ],
   "media": [],
   "heading": null
  }
