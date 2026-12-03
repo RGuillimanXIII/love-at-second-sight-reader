@@ -60,7 +60,7 @@ series_lines = [
     "Love at Second Sight  ·  Letters to My Cousin",
     "Aurondarklord's Malfoid Fics  ·  CatholicComedy's Malfoid Stories",
 ]
-author_line = '@Veydrick  ·  @jardiniernormie  ·  @Aurondarklord  ·  @catholic_comedy'
+author_line = '@Veydrick  ·  @jardiniernormie  ·  @Aurondarklord  ·  @catholic_comedy  ·  @DodgerWing'
 kicker = font('sans', 26)
 title = fit('italic', 'Malfoid story reader', 84, 56)
 sub = fit('italic', series_lines[1], 32, 20)

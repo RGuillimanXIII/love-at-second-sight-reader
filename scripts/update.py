@@ -56,6 +56,16 @@ Usage:
       name, or a new section named for that story, never a holding section.
       Non-articles are skipped and are not embedded. Article plain text and
       preview text are dropped before a chapter is stored.
+      @DodgerWing posts are Flirt chapters only when the note text matches a
+      Year/Chapter #Malfoid heading (Year N, then Chapter M, then a rule).
+      Chapter 1 is the Year line and a rule with no Chapter line. The word
+      Flirt is not required. Chapters are placed in a Year arc by chapter
+      number, not by created_at. The id stored is the latest edit id. A quote
+      of the previous chapter is kept and is not attached as a continuation.
+      Patreon "Chapter N of Flirt is up" posts, Delinquent Harry, other
+      #Malfoid posts, and scheduling or apology posts are skipped. A bare
+      #Malfoid hashtag is not a chapter. The post body is not stored. The
+      page embeds the official post.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -94,6 +104,24 @@ INDEX_DATE_RE = re.compile(
 PART_RE = re.compile(
     r"^\s*letters\s+to\s+my\s+cousin\b\s*[-–—:]*\s*part\s+(\d+(?:\.\d+)?)\b",
     re.I)
+# Flirt, and any later Year/Chapter #Malfoid serial. The word "Flirt" is not
+# in the public heading. Optional author notes and a rule may sit above Year.
+# Chapter 1 is a Year line and a rule, with no Chapter line. A missing blank
+# line before the closing rule still matches. The body after that rule is not
+# part of the match and is not stored.
+YEAR_HEADING_RE = re.compile(
+    r"(?im)^\s*#Malfoid\b[\s\S]*?(?:^---\s*\n+)?"
+    r"^\s*Year\s+(\d+)\s*$"
+    r"(?:\n+\s*Chapter\s+(\d+(?:\.\d+)?)\s*$)?"
+    r"\n+---\s*$"
+)
+PATREON_CHAPTER_RE = re.compile(
+    r"(?i)\bchapter\s+\d+(?:\.\d+)?\s+of\s+flirt\b"
+)
+DELINQUENT_RE = re.compile(r"(?i)\bdelinquent\s+harry\b")
+SCHEDULING_RE = re.compile(
+    r"(?i)\b(?:sorry|apolog(?:y|ise|ize)|no chapter(?:\s+today)?|scheduling)\b"
+)
 CAPTION_LIMIT = 400
 # A standard post is at most 280 characters. Longer than that is a long post.
 LONG_FORM_MIN = 280
@@ -115,8 +143,12 @@ def load():
 
 
 # These series stay cards or embeds. A letter body must never land on them,
-# even if a future edit flips their kind or adds a sidecar.
-PROTECTED_SERIES = ('love-at-second-sight',)
+# even if a future edit flips their kind or adds a sidecar. Flirt is an embed
+# series. This author has not been granted the Letters body-copy exception.
+PROTECTED_SERIES = (
+    'love-at-second-sight',
+    'flirt',
+)
 
 # Karla's Malfoid Shorts was removed from the reader. Matching a saved X
 # response, or putting the series back into chapters.json, must not ingest
@@ -136,7 +168,7 @@ REMOVED_USERNAMES = frozenset((
 # The home page alt is computed from series that opt into the preview.
 FROZEN_SERIES_IMAGE_ALT = (
     'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
-    '@Aurondarklord, and @catholic_comedy.'
+    '@Aurondarklord, @catholic_comedy, and @DodgerWing.'
 )
 
 
@@ -376,6 +408,11 @@ def default_arc(series, n):
     if ingest_mode(series) == 'letter':
         arcs = series.get('arcs') or []
         return arcs[0]['id'] if arcs else 'parts'
+    if ingest_mode(series) == 'year':
+        arcs = [a for a in (series.get('arcs') or []) if year_number_from_arc(a.get('id')) is not None]
+        if arcs:
+            return arcs[-1]['id']
+        return 'year-4'
     if n is None:
         return 'new'
     if n <= 7:
@@ -420,6 +457,58 @@ def letter_heading(p):
         return None, None
     caption = re.sub(r'\s+', ' ', m.group(0)).strip()
     return m.group(1), caption
+
+
+def stored_chapter(raw):
+    """Missing Chapter line is chapter 1. Whole numbers stay ints so 4.5 can be a string."""
+    if raw is None or str(raw).strip() == '':
+        return 1
+    text = str(raw).strip()
+    if re.fullmatch(r'\d+', text):
+        return int(text)
+    return text
+
+
+def year_heading(p):
+    """Return (year, chapter, caption) for a Year/Chapter #Malfoid heading.
+
+    caption is "Year N, Chapter M" only. Author notes above the rule are not
+    the title, and the story after the closing rule is not returned. A Letters
+    heading does not match. The truncated text field is not enough when the
+    heading sits in note_tweet.
+    """
+    text = (full_text(p) or '').replace('\r\n', '\n').replace('\r', '\n')
+    m = YEAR_HEADING_RE.search(text)
+    if not m:
+        return None, None, None
+    year = int(m.group(1))
+    chapter = stored_chapter(m.group(2))
+    caption = 'Year %d, Chapter %s' % (year, chapter)
+    return year, chapter, caption
+
+
+def year_number_from_arc(arc_id):
+    m = re.fullmatch(r'year-(\d+)', arc_id or '')
+    return int(m.group(1)) if m else None
+
+
+def year_skip_reason(p):
+    """Why a post is not a Year/Chapter. A bare #Malfoid is not enough."""
+    refs = ref_map(p)
+    if 'retweeted' in refs:
+        return 'repost'
+    text = full_text(p) or ''
+    if PATREON_CHAPTER_RE.search(text):
+        return 'Patreon announcement, not a chapter'
+    if DELINQUENT_RE.search(text):
+        return 'not a Flirt chapter'
+    if SCHEDULING_RE.search(text):
+        return 'scheduling or apology post, not a chapter'
+    if 'replied_to' in refs:
+        return 'reply'
+    if 'quoted' in refs:
+        return 'quote post (not a Year/Chapter)'
+    return 'not a Year/Chapter'
 
 
 STATUS_RE = re.compile(r'/(?:status|statuses)/\d+')
@@ -978,6 +1067,10 @@ def guess_series(d, p):
         for s in d['series']:
             if ingest_mode(s) == 'letter':
                 return s
+    if year_heading(p)[0] is not None:
+        for s in d['series']:
+            if ingest_mode(s) == 'year':
+                return s
     ok, _why = looks_like_short(p, set())
     if ok:
         for s in d['series']:
@@ -1030,6 +1123,15 @@ def cache_post(series, pid, p, extra):
             first = fic_first_line(p)
             if first:
                 rec['title'] = first
+    elif mode == 'year':
+        # Heading caption only. Never the note body, the author note, or an article body.
+        redact_article_body(p)
+        year, chapter, caption = year_heading(p)
+        if year is not None:
+            rec['year'] = year
+            rec['chapter'] = chapter
+            if caption:
+                rec['caption'] = caption[:CAPTION_LIMIT]
     else:
         rec['text'] = clean(full_text(p))
         rec['article_title'] = article_title(p) or None
@@ -1079,6 +1181,8 @@ def ingest(d, files):
             ingest_fics(series, rows)
         elif mode == 'story':
             ingest_stories(series, rows)
+        elif mode == 'year':
+            ingest_years(series, rows)
         else:
             ingest_articles(series, rows)
     if removed:
@@ -1605,6 +1709,132 @@ def ingest_stories(series, rows):
     print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
+def ensure_year_arc(series, year):
+    """Return the arc id for Year N, creating it in year order when it is new."""
+    year = int(year)
+    arc_id = 'year-%d' % year
+    arcs = series.setdefault('arcs', [])
+    for a in arcs:
+        if a.get('id') == arc_id:
+            return arc_id
+    arc = {'id': arc_id, 'title': 'Year %d' % year, 'blurb': 'In chapter order.'}
+    for i, a in enumerate(list(arcs)):
+        n = year_number_from_arc(a.get('id'))
+        if n is not None and n > year:
+            arcs.insert(i, arc)
+            return arc_id
+    arcs.append(arc)
+    return arc_id
+
+
+def year_place_key(ch):
+    y = year_number_from_arc(ch.get('arc'))
+    if y is None:
+        y = 10 ** 9
+    return (y, sort_key(ch))
+
+
+def find_year_chapter(series, year, chapter):
+    arc = 'year-%d' % int(year)
+    want = sort_key({'chapter': chapter})
+    for ch in series.get('chapters') or []:
+        if ch.get('arc') != arc:
+            continue
+        if sort_key(ch) == want:
+            return ch
+    return None
+
+
+def insert_year_chapter(series, entry):
+    """Place by year, then chapter number. created_at is not the order."""
+    target = year_place_key(entry)
+    for i, ch in enumerate(series['chapters']):
+        if year_place_key(ch) > target:
+            series['chapters'].insert(i, entry)
+            return
+    series['chapters'].append(entry)
+
+
+def ingest_years(series, rows):
+    """Ingest Year/Chapter #Malfoid posts as embeds of the latest edit.
+
+    The quote of the previous chapter is not a reason to drop the post, and
+    the quoted text is not attached. Only the heading caption is stored.
+    """
+    seen = known_post_ids(series)
+    added, skipped = [], []
+    for p, _media in rows:
+        redact_article_body(p)
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        touch_newest(series, pid, latest)
+        refs = ref_map(p)
+        year = chapter = caption = None
+        if 'retweeted' not in refs:
+            year, chapter, caption = year_heading(p)
+        if latest in seen:
+            if pid not in seen:
+                why = ('earlier edit of year %s chapter %s' % (year, chapter)
+                       if year is not None else 'earlier edit')
+                remember_skipped(series, seen, pid, why)
+                skipped.append((pid, why))
+            for eid in edit_ids_of(p):
+                if eid != latest and eid not in seen:
+                    why = ('earlier edit of year %s chapter %s' % (year, chapter)
+                           if year is not None else 'earlier edit')
+                    remember_skipped(series, seen, eid, why)
+            continue
+        for eid in edit_ids_of(p):
+            if eid != latest and eid not in seen:
+                why = ('earlier edit of year %s chapter %s' % (year, chapter)
+                       if year is not None else 'earlier edit')
+                remember_skipped(series, seen, eid, why)
+        seen.add(latest)
+        cache_post(series, latest, p, {})
+        if year is None:
+            why = year_skip_reason(p)
+            series.setdefault('skipped', {})[latest] = why
+            skipped.append((latest, why))
+            continue
+        existing = find_year_chapter(series, year, chapter)
+        date = (p.get('created_at') or '')[:10]
+        if existing:
+            old = str(existing['post_ids'][0])
+            if int(latest) > int(old):
+                existing['post_ids'] = [latest]
+                existing['title'] = caption
+                if date:
+                    existing['date'] = date
+                    existing['summary'] = posted_summary(date, None)
+                existing['needs_review'] = True
+                series.setdefault('skipped', {})[old] = (
+                    'superseded edit of year %s chapter %s' % (year, chapter))
+                seen.add(old)
+                added.append((latest, caption, 'latest edit, replaces %s' % old))
+            else:
+                why = 'earlier edit of year %s chapter %s' % (year, chapter)
+                series.setdefault('skipped', {})[latest] = why
+                skipped.append((latest, why))
+            continue
+        entry = {
+            'arc': ensure_year_arc(series, year),
+            'chapter': chapter,
+            'post_ids': [latest],
+            'date': date,
+            'title': caption,
+            'summary': posted_summary(date, None),
+        }
+        insert_year_chapter(series, entry)
+        added.append((latest, caption, ''))
+    print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s]' % s)
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
+
+
 def find_part(series, part):
     want = tuple(int(x) for x in str(part).split('.'))
     for ch in series['chapters']:
@@ -1619,6 +1849,7 @@ def find_part(series, part):
 def ingest_letters(series, rows):
     extracted = series.get('kind') == 'extracted'
     side = load_sidecar(series) if extracted else None
+    side_before = json.dumps(side, sort_keys=True) if extracted else None
     seen = known_post_ids(series)
     added, skipped = [], []
     for p, media in rows:
@@ -1695,7 +1926,7 @@ def ingest_letters(series, rows):
             entry['summary'] = (caption or '')[:140]
         insert_entry(series, entry)
         added.append((latest, 'Part %s' % part, caption))
-    if extracted:
+    if extracted and json.dumps(side, sort_keys=True) != side_before:
         save_sidecar(series, side)
     print('[%s] Added %d new part(s) (needs_review):' % (series['id'], len(added)))
     for a in added:
@@ -1751,6 +1982,16 @@ def esc(t):
 def anchor_id(series_id, label):
     safe = re.sub(r'[^a-z0-9]+', '-', str(label).lower()).strip('-')
     return '%s-c-%s' % (series_id, safe)
+
+
+def chapter_anchor_label(series, ch, label):
+    """Year chapters include the year so a later Year 5 Chapter 1 stays distinct."""
+    if ingest_mode(series) != 'year':
+        return label
+    yn = year_number_from_arc(ch.get('arc'))
+    if yn is None:
+        return label
+    return '%s-%s' % (yn, label)
 
 
 def arc_dom_id(series_id, arc_id):
@@ -1843,6 +2084,9 @@ def format_note(series):
         return 'Story X Articles, in chapter order. Each chapter opens on X. The stories are not copied here.'
     if ingest_mode(series) == 'short':
         return 'Short stories on X, in in-universe order, read in the official post embeds.'
+    if ingest_mode(series) == 'year':
+        return ('Long-form posts on X, in year and chapter order, read in the official post embeds. '
+                'The chapters are not copied here.')
     if series.get('kind') == 'embed':
         return 'Long-form posts on X, read in the official post embeds.'
     return 'X Articles. Each chapter opens the official article on X.'
@@ -1946,7 +2190,7 @@ def listing_html(series):
             esc(dom), esc(a['title']), esc(first_label), esc(last_label)))
         for ch in items:
             label = entry_label(series, ch, pos)
-            aid = anchor_id(sid, label)
+            aid = anchor_id(sid, chapter_anchor_label(series, ch, label))
             # #s1 … on the old Karla page, in this same in-universe order.
             if shorts:
                 block.append('<span id="s%s"></span>' % esc(label))
@@ -2477,6 +2721,12 @@ def self_test(d):
     letters_chapters = json.dumps(letters.get('chapters'), sort_keys=True)
     auron_saved = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     auron_chapters = json.dumps(auron_saved.get('chapters'), sort_keys=True)
+    comedy_saved = next(s for s in d['series'] if s['id'] == 'catholiccomedys-malfoid-stories')
+    comedy_chapters_snap = json.dumps(comedy_saved.get('chapters'), sort_keys=True)
+    flirt_saved = next((s for s in d['series'] if s['id'] == 'flirt'), None)
+    if flirt_saved is None:
+        sys.exit('self-test: Flirt series is missing')
+    flirt_chapters_snap = json.dumps(flirt_saved.get('chapters'), sort_keys=True)
     if any(s.get('id') in REMOVED_SERIES_IDS for s in d['series']):
         sys.exit('self-test: Karla series is still registered')
     if love.get('kind') == 'extracted':
@@ -2574,12 +2824,12 @@ def self_test(d):
         sys.exit('self-test: preview alt still names Karla')
     expect_alt = (
         'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
-        '@Aurondarklord, and @catholic_comedy.'
+        '@Aurondarklord, @catholic_comedy, and @DodgerWing.'
     )
     if FROZEN_SERIES_IMAGE_ALT != expect_alt:
         sys.exit('self-test: frozen preview alt does not name the listed authors')
-    if '@catholic_comedy' not in FROZEN_SERIES_IMAGE_ALT:
-        sys.exit('self-test: preview alt omits @catholic_comedy')
+    if '@catholic_comedy' not in FROZEN_SERIES_IMAGE_ALT or '@DodgerWing' not in FROZEN_SERIES_IMAGE_ALT:
+        sys.exit('self-test: preview alt omits a listed author')
     if preview_alt('Malfoid story reader', d['series']) != FROZEN_SERIES_IMAGE_ALT:
         sys.exit('self-test: home preview alt does not match the frozen series alt')
 
@@ -2951,6 +3201,245 @@ def self_test(d):
         sys.exit('self-test: Letters to My Cousin chapters changed')
     if json.dumps(auron_saved.get('chapters'), sort_keys=True) != auron_chapters:
         sys.exit('self-test: Aurondarklord chapters changed')
+    if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
+        sys.exit('self-test: CatholicComedy chapters changed')
+    if json.dumps(flirt_saved.get('chapters'), sort_keys=True) != flirt_chapters_snap:
+        sys.exit('self-test: Flirt chapters changed')
+
+    if flirt_saved.get('kind') != 'embed' or flirt_saved.get('ingest') != 'year':
+        sys.exit('self-test: Flirt is not an embed year series')
+    if str((flirt_saved.get('author') or {}).get('id')) != '1531338334852681729':
+        sys.exit('self-test: Flirt author id mismatch')
+    if flirt_saved.get('source_query') != 'from:DodgerWing -is:retweet':
+        sys.exit('self-test: Flirt source_query mismatch')
+    if flirt_saved.get('include_in_preview_alt') is False:
+        sys.exit('self-test: Flirt is missing from the preview alt')
+    flipped_flirt = copy.deepcopy(flirt_saved)
+    flipped_flirt['kind'] = 'extracted'
+    try:
+        assert_no_body(flipped_flirt)
+    except SystemExit:
+        pass
+    else:
+        sys.exit('self-test: Flirt was allowed to become extracted')
+    flirt_rows = flirt_saved.get('chapters') or []
+    if len(flirt_rows) != 32:
+        sys.exit('self-test: expected 32 Flirt chapters, got %d' % len(flirt_rows))
+    if [ch.get('chapter') for ch in flirt_rows] != list(range(1, 33)):
+        sys.exit('self-test: Flirt chapters are not in chapter order')
+    if any(ch.get('arc') != 'year-4' for ch in flirt_rows):
+        sys.exit('self-test: a Flirt chapter is outside Year 4')
+    if flirt_rows[0].get('title') != 'Year 4, Chapter 1' or flirt_rows[0].get('post_ids') != ['2108657501407433152']:
+        sys.exit('self-test: Flirt chapter 1 is not the Year-only post')
+    if flirt_rows[-1].get('post_ids') != ['2128181703760044522']:
+        sys.exit('self-test: Flirt chapter 32 is not the latest post')
+    latest_edits = {
+        3: '2109237408558657817',
+        4: '2109680916922769738',
+        5: '2110063078620659985',
+        7: '2110826348084363507',
+        16: '2117320610997305538',
+        22: '2120599246596620721',
+        30: '2126027424450425101',
+    }
+    by_num = {ch.get('chapter'): ch for ch in flirt_rows}
+    for num, pid in latest_edits.items():
+        if by_num[num].get('post_ids') != [pid]:
+            sys.exit('self-test: Flirt chapter %s is not the latest edit' % num)
+    superseded = {
+        '2109235223598899490', '2109676338215084387', '2110056334829973573',
+        '2110824776197615792', '2110825401417359660', '2117311142544781363',
+        '2120592406492192864', '2126026497295053001',
+    }
+    stored_ids = {pid for ch in flirt_rows for pid in ch.get('post_ids') or []}
+    if stored_ids & superseded:
+        sys.exit('self-test: a superseded Flirt edit is listed as the chapter')
+    if not superseded <= set((flirt_saved.get('skipped') or {})):
+        sys.exit('self-test: a superseded Flirt edit was not skipped')
+    flirt_blob = json.dumps(flirt_saved)
+    if 'plain_text' in flirt_blob or 'preview_text' in flirt_blob:
+        sys.exit('self-test: Flirt stored an article body field')
+    for ch in flirt_rows:
+        if ch.get('text') or len(json.dumps(ch)) > 500:
+            sys.exit('self-test: Flirt stored more than a heading caption')
+        if len(ch.get('post_ids') or []) != 1:
+            sys.exit('self-test: a Flirt quote was attached as a continuation')
+    for rec in (flirt_saved.get('posts_cache') or {}).values():
+        if rec.get('text') or len(json.dumps(rec)) > 500:
+            sys.exit('self-test: Flirt cache stored a post body')
+    if not series_uses_embed(flirt_saved):
+        sys.exit('self-test: Flirt does not use official embeds')
+    _nav, flirt_html, flirt_shown = listing_html(flirt_saved)
+    if flirt_shown != 32 or flirt_html.count('<blockquote') != 32:
+        sys.exit('self-test: Flirt page did not embed every chapter')
+    if 'tw-pending' not in flirt_html or 'flirt-c-4-1' not in flirt_html or 'flirt-c-4-32' not in flirt_html:
+        sys.exit('self-test: Flirt embeds or year anchors are missing')
+    if 'class="letter"' in flirt_html or 'Read the article on X' in flirt_html:
+        sys.exit('self-test: Flirt copied a letter or rendered an article card')
+    if "location.replace('flirt/' + h);" not in home_hash_script(d['series']):
+        sys.exit('self-test: home hash script lost Flirt')
+
+    sentinel = 'SENTINEL_BODY_MUST_NOT_BE_STORED'
+    quote_body = 'QUOTED_BODY_MUST_NOT_BE_ATTACHED'
+    secret_body = 'SECRET BODY MUST NOT BE STORED'
+    secret_preview = 'SECRET PREVIEW MUST NOT BE STORED'
+
+    def year_post(pid, created, note, text=None, refs=None, edits=None, article=False):
+        post = {
+            'id': str(pid),
+            'author_id': '1531338334852681729',
+            'created_at': created,
+            'text': text if text is not None else note[:120],
+            'note_tweet': {'text': note},
+            'edit_history_post_ids': [str(x) for x in (edits or [pid])],
+        }
+        if refs:
+            post['referenced_tweets'] = refs
+        if article:
+            post['article'] = {
+                'title': 'Not an article chapter',
+                'plain_text': secret_body,
+                'preview_text': secret_preview,
+            }
+        return (post, {})
+
+    ch1 = ("#Malfoid #HarryPotter #Fanfiction\n\nYear 4\n\n---\n\n" + sentinel)
+    note_only = (
+        "#Malfoid\n\n" + ("author note " * 30) + "\n---\n\nYear 4\n\nChapter 19\n\n---\n\n" + sentinel
+    )
+    if YEAR_HEADING_RE.search(note_only[:280]) is not None:
+        sys.exit('self-test: truncated text was enough for a long author note')
+    if year_heading({'text': note_only[:280], 'note_tweet': {'text': note_only}}) != (4, 19, 'Year 4, Chapter 19'):
+        sys.exit('self-test: note_tweet Year/Chapter heading was not read')
+    if letter_heading({'text': ch1})[0]:
+        sys.exit('self-test: a Flirt heading matched Letters')
+    routed = guess_series(d, {'text': ch1, 'note_tweet': {'text': ch1}})
+    if not routed or routed.get('id') != 'flirt':
+        sys.exit('self-test: a Year heading was not routed to Flirt')
+    if year_heading({'text': 'Letters to my cousin - Part 3\n\nDear cousin'})[0] is not None:
+        sys.exit('self-test: a Letters heading matched Flirt')
+    implied = year_heading({'note_tweet': {'text': ch1}})
+    if implied != (4, 1, 'Year 4, Chapter 1'):
+        sys.exit('self-test: Year with no Chapter line was not chapter 1 (%s)' % (implied,))
+    tight = year_heading({'text': '#Malfoid\n\nYear 4\nChapter 14\n---\n' + sentinel})
+    if tight != (4, 14, 'Year 4, Chapter 14'):
+        sys.exit('self-test: a missing blank line before the rule did not match (%s)' % (tight,))
+    noted = year_heading({'text': "#Malfoid\n\nHappy Halloween! Please enjoy.\n---\n\nYear 4\n\nChapter 15\n\n---\n" + sentinel})
+    if noted != (4, 15, 'Year 4, Chapter 15'):
+        sys.exit('self-test: an author note was used as the Flirt title (%s)' % (noted,))
+    if year_heading({'text': '#Malfoid\n\nJust a one-shot.'})[0] is not None:
+        sys.exit('self-test: a bare #Malfoid post matched a chapter')
+
+    fresh_year = {
+        'id': 'flirt-trial',
+        'title': 'Flirt',
+        'kind': 'embed',
+        'ingest': 'year',
+        'author': {'username': 'DodgerWing', 'id': '1531338334852681729', 'name': 'DodgerWing'},
+        'arcs': [],
+        'chapters': [],
+        'skipped': {},
+    }
+    # created_at and id order disagree with chapter order. Year 5 is the earliest.
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_years(fresh_year, [
+            year_post('50', '2025-01-01T00:00:00.000Z',
+                      '#Malfoid\n\nYear 5\n\nChapter 1\n\n---\n\n' + sentinel),
+            year_post('300', '2026-01-01T00:00:00.000Z',
+                      '#Malfoid\n\nYear 4\n\nChapter 10\n\n---\n\n' + sentinel),
+            year_post('100', '2026-06-01T00:00:00.000Z',
+                      '#Malfoid\n\nYear 4\n\nChapter 2\n\n---\n\n' + sentinel,
+                      refs=[{'type': 'quoted', 'id': '500'}]),
+            year_post('500', '2026-12-01T00:00:00.000Z', ch1),
+            year_post('900', '2026-12-02T00:00:00.000Z',
+                      '#Malfoid\n\nYear 4\nChapter 4.5\n---\n' + sentinel),
+            year_post('77', '2026-11-05T00:00:00.000Z', note_only, text=note_only[:280]),
+            year_post('14', '2026-10-29T00:00:00.000Z',
+                      '#Malfoid\n\nYear 4\nChapter 14\n---\n' + sentinel),
+            year_post('15', '2026-10-31T00:00:00.000Z',
+                      '#Malfoid\n\nHappy Halloween! Please enjoy.\n---\n\nYear 4\n\nChapter 15\n\n---\n' + sentinel),
+            year_post('23', '2026-11-12T00:00:00.000Z',
+                      '#Malfoid\n\nMore is on my Patreon.\n---\n\nYear 4\n\nChapter 23\n\n---\n' + sentinel,
+                      article=True),
+            year_post('701', '2026-08-01T00:00:00.000Z',
+                      '#Malfoid\n\nYear 4\n\nChapter 7\n\n---\n' + sentinel,
+                      edits=['701', '702', '703']),
+            year_post('40', '2026-07-01T00:00:00.000Z',
+                      '#Malfoid\n\nChapter 40 of Flirt is up on Patreon.'),
+            year_post('41', '2026-07-02T00:00:00.000Z',
+                      '#Malfoid\n\nDelinquent Harry kept walking.'),
+            year_post('42', '2026-07-03T00:00:00.000Z',
+                      '#Malfoid\n\nKissing Booth, a one-shot.'),
+            year_post('43', '2026-07-04T00:00:00.000Z',
+                      '#Malfoid\n\nSorry, no chapter today.'),
+            year_post('44', '2026-07-05T00:00:00.000Z', '#Malfoid'),
+            year_post('45', '2026-07-06T00:00:00.000Z',
+                      '#Malfoid\n\nA thought.\n\n' + quote_body,
+                      refs=[{'type': 'quoted', 'id': '500'}]),
+        ])
+    got_year = [(ch.get('arc'), ch.get('chapter'), ch.get('post_ids')) for ch in fresh_year['chapters']]
+    expect_year = [
+        ('year-4', 1, ['500']),
+        ('year-4', 2, ['100']),
+        ('year-4', 4.5, ['900']),
+        ('year-4', 7, ['703']),
+        ('year-4', 10, ['300']),
+        ('year-4', 14, ['14']),
+        ('year-4', 15, ['15']),
+        ('year-4', 19, ['77']),
+        ('year-4', 23, ['23']),
+        ('year-5', 1, ['50']),
+    ]
+    # 4.5 is stored as the string from stored_chapter when it contains a dot.
+    expect_year[2] = ('year-4', '4.5', ['900'])
+    if got_year != expect_year:
+        sys.exit('self-test: Year chapters were not placed by chapter number (%s)' % (got_year,))
+    if [a['id'] for a in fresh_year['arcs']] != ['year-4', 'year-5']:
+        sys.exit('self-test: Year arcs were not ordered by year')
+    ch15 = chapter_by_post(fresh_year, '15')
+    if not ch15 or ch15.get('title') != 'Year 4, Chapter 15':
+        sys.exit('self-test: an author note became the chapter title')
+    if ch15.get('text') or sentinel in json.dumps(fresh_year) or quote_body in json.dumps(fresh_year):
+        sys.exit('self-test: a Flirt body or quote was stored')
+    if secret_body in json.dumps(fresh_year) or secret_preview in json.dumps(fresh_year):
+        sys.exit('self-test: an article body was stored on a Year chapter')
+    ch2 = chapter_by_post(fresh_year, '100')
+    if not ch2 or ch2.get('post_ids') != ['100']:
+        sys.exit('self-test: quoting the previous chapter dropped the post or attached the quote')
+    if chapter_by_post(fresh_year, '40') or chapter_by_post(fresh_year, '41') or chapter_by_post(fresh_year, '42'):
+        sys.exit('self-test: a non-chapter #Malfoid post was ingested')
+    if chapter_by_post(fresh_year, '43') or chapter_by_post(fresh_year, '44') or chapter_by_post(fresh_year, '45'):
+        sys.exit('self-test: a scheduling post, bare tag, or quote-only post was ingested')
+    skipped_why = fresh_year.get('skipped') or {}
+    if skipped_why.get('40') != 'Patreon announcement, not a chapter':
+        sys.exit('self-test: a Patreon Flirt announcement was not skipped')
+    if skipped_why.get('41') != 'not a Flirt chapter':
+        sys.exit('self-test: Delinquent Harry was not skipped')
+    if skipped_why.get('42') != 'not a Year/Chapter' or skipped_why.get('44') != 'not a Year/Chapter':
+        sys.exit('self-test: a non-chapter #Malfoid post was not skipped')
+    if skipped_why.get('43') != 'scheduling or apology post, not a chapter':
+        sys.exit('self-test: a scheduling post was not skipped')
+    if skipped_why.get('45') != 'quote post (not a Year/Chapter)':
+        sys.exit('self-test: a quote that is not a chapter was treated as a chapter')
+    if '701' not in skipped_why or '702' not in skipped_why:
+        sys.exit('self-test: earlier edits were not skipped')
+    if chapter_by_post(fresh_year, '703') is None:
+        sys.exit('self-test: the latest edit id was not stored')
+    _nav, trial_html, _shown = listing_html(fresh_year)
+    if sentinel in trial_html or quote_body in trial_html or '<blockquote' not in trial_html:
+        sys.exit('self-test: the Year listing copied a body or skipped the embed')
+    if 'needs_review' in json.dumps(fresh_year['chapters']):
+        sys.exit('self-test: a first Year placement was held for review')
+
+    if json.dumps(love.get('chapters'), sort_keys=True) != love_chapters:
+        sys.exit('self-test: Love at Second Sight chapters changed')
+    if json.dumps(letters.get('chapters'), sort_keys=True) != letters_chapters:
+        sys.exit('self-test: Letters to My Cousin chapters changed')
+    if json.dumps(auron_saved.get('chapters'), sort_keys=True) != auron_chapters:
+        sys.exit('self-test: Aurondarklord chapters changed')
+    if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
+        sys.exit('self-test: CatholicComedy chapters changed')
 
     print('self-test ok (%d parts)' % shown)
 
@@ -3055,6 +3544,18 @@ def main():
                 entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
             if c.get('cover_url'):
                 entry['cover_url'] = c['cover_url']
+        elif ingest_mode(series) == 'year':
+            entry.pop('text', None)
+            caption = c.get('caption') or ''
+            if c.get('chapter') is not None:
+                entry['chapter'] = c['chapter']
+            if c.get('year'):
+                entry['arc'] = ensure_year_arc(series, c['year'])
+            entry['title'] = a.title or caption or entry['title']
+            if a.summary:
+                entry['summary'] = a.summary
+            elif caption:
+                entry['summary'] = caption[:140]
         elif series.get('kind') in ('embed', 'extracted'):
             entry['part'] = c.get('part') or a.title or a.include
             if caption:
@@ -3072,6 +3573,10 @@ def main():
             place_fic_chapter(series, entry)
         elif ingest_mode(series) == 'story' and not a.arc and not a.after:
             place_story_chapter(series, entry, entry.get('article_title') or entry.get('title'))
+        elif ingest_mode(series) == 'year' and not a.after:
+            if not entry.get('arc'):
+                entry['arc'] = a.arc or default_arc(series, None)
+            insert_year_chapter(series, entry)
         else:
             if 'arc' not in entry:
                 entry['arc'] = a.arc or default_arc(series, None)

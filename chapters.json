@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, and CatholicComedy's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, and CatholicComedy's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, with a link to each original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and Flirt. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and Flirt are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, with a link to each original post."
  },
  "updated": "2026-12-02",
  "series": [
@@ -1850,6 +1850,556 @@
      "article_id": "2128160294446768128",
      "cover_url": "https://pbs.twimg.com/media/HYi_I_BaIAAtHtx.jpg"
     }
+   }
+  },
+  {
+   "id": "flirt",
+   "title": "Flirt",
+   "kind": "embed",
+   "ingest": "year",
+   "include_in_preview_alt": true,
+   "blurb": "Long-form posts on X. Each chapter is read in the official post embed. The chapter text is not copied here.",
+   "page_credit": "Long-form posts, read in the official X embeds.",
+   "author": {
+    "username": "DodgerWing",
+    "id": "1531338334852681729",
+    "name": "DodgerWing"
+   },
+   "source_query": "from:DodgerWing -is:retweet",
+   "updated": "2026-12-03",
+   "arcs": [
+    {
+     "id": "year-4",
+     "title": "Year 4",
+     "blurb": "In chapter order."
+    }
+   ],
+   "chapters": [
+    {
+     "arc": "year-4",
+     "chapter": 1,
+     "post_ids": [
+      "2108657501407433152"
+     ],
+     "date": "2026-10-09",
+     "title": "Year 4, Chapter 1",
+     "summary": "Posted 2026-10-09."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 2,
+     "post_ids": [
+      "2108977715206627834"
+     ],
+     "date": "2026-10-10",
+     "title": "Year 4, Chapter 2",
+     "summary": "Posted 2026-10-10."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 3,
+     "post_ids": [
+      "2109237408558657817"
+     ],
+     "date": "2026-10-11",
+     "title": "Year 4, Chapter 3",
+     "summary": "Posted 2026-10-11."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 4,
+     "post_ids": [
+      "2109680916922769738"
+     ],
+     "date": "2026-10-12",
+     "title": "Year 4, Chapter 4",
+     "summary": "Posted 2026-10-12."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 5,
+     "post_ids": [
+      "2110063078620659985"
+     ],
+     "date": "2026-10-13",
+     "title": "Year 4, Chapter 5",
+     "summary": "Posted 2026-10-13."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 6,
+     "post_ids": [
+      "2110420352396562599"
+     ],
+     "date": "2026-10-14",
+     "title": "Year 4, Chapter 6",
+     "summary": "Posted 2026-10-14."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 7,
+     "post_ids": [
+      "2110826348084363507"
+     ],
+     "date": "2026-10-15",
+     "title": "Year 4, Chapter 7",
+     "summary": "Posted 2026-10-15."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 8,
+     "post_ids": [
+      "2111145314447196304"
+     ],
+     "date": "2026-10-16",
+     "title": "Year 4, Chapter 8",
+     "summary": "Posted 2026-10-16."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 9,
+     "post_ids": [
+      "2112240966430347314"
+     ],
+     "date": "2026-10-19",
+     "title": "Year 4, Chapter 9",
+     "summary": "Posted 2026-10-19."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 10,
+     "post_ids": [
+      "2112779293143261503"
+     ],
+     "date": "2026-10-21",
+     "title": "Year 4, Chapter 10",
+     "summary": "Posted 2026-10-21."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 11,
+     "post_ids": [
+      "2113029799270809689"
+     ],
+     "date": "2026-10-21",
+     "title": "Year 4, Chapter 11",
+     "summary": "Posted 2026-10-21."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 12,
+     "post_ids": [
+      "2113332945478193490"
+     ],
+     "date": "2026-10-22",
+     "title": "Year 4, Chapter 12",
+     "summary": "Posted 2026-10-22."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 13,
+     "post_ids": [
+      "2113708851547803822"
+     ],
+     "date": "2026-10-23",
+     "title": "Year 4, Chapter 13",
+     "summary": "Posted 2026-10-23."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 14,
+     "post_ids": [
+      "2115866257681420346"
+     ],
+     "date": "2026-10-29",
+     "title": "Year 4, Chapter 14",
+     "summary": "Posted 2026-10-29."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 15,
+     "post_ids": [
+      "2116537617781313697"
+     ],
+     "date": "2026-10-31",
+     "title": "Year 4, Chapter 15",
+     "summary": "Posted 2026-10-31."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 16,
+     "post_ids": [
+      "2117320610997305538"
+     ],
+     "date": "2026-11-02",
+     "title": "Year 4, Chapter 16",
+     "summary": "Posted 2026-11-02."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 17,
+     "post_ids": [
+      "2117624787820515809"
+     ],
+     "date": "2026-11-03",
+     "title": "Year 4, Chapter 17",
+     "summary": "Posted 2026-11-03."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 18,
+     "post_ids": [
+      "2118047279164932442"
+     ],
+     "date": "2026-11-04",
+     "title": "Year 4, Chapter 18",
+     "summary": "Posted 2026-11-04."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 19,
+     "post_ids": [
+      "2118423680619602403"
+     ],
+     "date": "2026-11-05",
+     "title": "Year 4, Chapter 19",
+     "summary": "Posted 2026-11-05."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 20,
+     "post_ids": [
+      "2119846007811047530"
+     ],
+     "date": "2026-11-09",
+     "title": "Year 4, Chapter 20",
+     "summary": "Posted 2026-11-09."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 21,
+     "post_ids": [
+      "2120230015015023010"
+     ],
+     "date": "2026-11-10",
+     "title": "Year 4, Chapter 21",
+     "summary": "Posted 2026-11-10."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 22,
+     "post_ids": [
+      "2120599246596620721"
+     ],
+     "date": "2026-11-11",
+     "title": "Year 4, Chapter 22",
+     "summary": "Posted 2026-11-11."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 23,
+     "post_ids": [
+      "2120909498177016226"
+     ],
+     "date": "2026-11-12",
+     "title": "Year 4, Chapter 23",
+     "summary": "Posted 2026-11-12."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 24,
+     "post_ids": [
+      "2122404336852451576"
+     ],
+     "date": "2026-11-16",
+     "title": "Year 4, Chapter 24",
+     "summary": "Posted 2026-11-16."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 25,
+     "post_ids": [
+      "2122766729864695866"
+     ],
+     "date": "2026-11-17",
+     "title": "Year 4, Chapter 25",
+     "summary": "Posted 2026-11-17."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 26,
+     "post_ids": [
+      "2122831674539114831"
+     ],
+     "date": "2026-11-17",
+     "title": "Year 4, Chapter 26",
+     "summary": "Posted 2026-11-17."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 27,
+     "post_ids": [
+      "2123469194868265026"
+     ],
+     "date": "2026-11-19",
+     "title": "Year 4, Chapter 27",
+     "summary": "Posted 2026-11-19."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 28,
+     "post_ids": [
+      "2124941058039742719"
+     ],
+     "date": "2026-11-23",
+     "title": "Year 4, Chapter 28",
+     "summary": "Posted 2026-11-23."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 29,
+     "post_ids": [
+      "2125665835129983329"
+     ],
+     "date": "2026-11-25",
+     "title": "Year 4, Chapter 29",
+     "summary": "Posted 2026-11-25."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 30,
+     "post_ids": [
+      "2126027424450425101"
+     ],
+     "date": "2026-11-26",
+     "title": "Year 4, Chapter 30",
+     "summary": "Posted 2026-11-26."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 31,
+     "post_ids": [
+      "2127478269826228280"
+     ],
+     "date": "2026-11-30",
+     "title": "Year 4, Chapter 31",
+     "summary": "Posted 2026-11-30."
+    },
+    {
+     "arc": "year-4",
+     "chapter": 32,
+     "post_ids": [
+      "2128181703760044522"
+     ],
+     "date": "2026-12-02",
+     "title": "Year 4, Chapter 32",
+     "summary": "Posted 2026-12-02."
+    }
+   ],
+   "newest_post_id": "2128181703760044522",
+   "posts_cache": {
+    "2108657501407433152": {
+     "created_at": "2026-10-09T20:34:59.000Z",
+     "year": 4,
+     "chapter": 1,
+     "caption": "Year 4, Chapter 1"
+    },
+    "2108977715206627834": {
+     "created_at": "2026-10-10T17:47:24.000Z",
+     "year": 4,
+     "chapter": 2,
+     "caption": "Year 4, Chapter 2"
+    },
+    "2109237408558657817": {
+     "created_at": "2026-10-11T10:59:20.000Z",
+     "year": 4,
+     "chapter": 3,
+     "caption": "Year 4, Chapter 3"
+    },
+    "2109680916922769738": {
+     "created_at": "2026-10-12T16:21:41.000Z",
+     "year": 4,
+     "chapter": 4,
+     "caption": "Year 4, Chapter 4"
+    },
+    "2110063078620659985": {
+     "created_at": "2026-10-13T17:40:15.000Z",
+     "year": 4,
+     "chapter": 5,
+     "caption": "Year 4, Chapter 5"
+    },
+    "2110420352396562599": {
+     "created_at": "2026-10-14T17:19:56.000Z",
+     "year": 4,
+     "chapter": 6,
+     "caption": "Year 4, Chapter 6"
+    },
+    "2110826348084363507": {
+     "created_at": "2026-10-15T20:13:13.000Z",
+     "year": 4,
+     "chapter": 7,
+     "caption": "Year 4, Chapter 7"
+    },
+    "2111145314447196304": {
+     "created_at": "2026-10-16T17:20:40.000Z",
+     "year": 4,
+     "chapter": 8,
+     "caption": "Year 4, Chapter 8"
+    },
+    "2112240966430347314": {
+     "created_at": "2026-10-19T17:54:24.000Z",
+     "year": 4,
+     "chapter": 9,
+     "caption": "Year 4, Chapter 9"
+    },
+    "2112779293143261503": {
+     "created_at": "2026-10-21T05:33:31.000Z",
+     "year": 4,
+     "chapter": 10,
+     "caption": "Year 4, Chapter 10"
+    },
+    "2113029799270809689": {
+     "created_at": "2026-10-21T22:08:56.000Z",
+     "year": 4,
+     "chapter": 11,
+     "caption": "Year 4, Chapter 11"
+    },
+    "2113332945478193490": {
+     "created_at": "2026-10-22T18:13:32.000Z",
+     "year": 4,
+     "chapter": 12,
+     "caption": "Year 4, Chapter 12"
+    },
+    "2113708851547803822": {
+     "created_at": "2026-10-23T19:07:15.000Z",
+     "year": 4,
+     "chapter": 13,
+     "caption": "Year 4, Chapter 13"
+    },
+    "2115866257681420346": {
+     "created_at": "2026-10-29T18:00:01.000Z",
+     "year": 4,
+     "chapter": 14,
+     "caption": "Year 4, Chapter 14"
+    },
+    "2116537617781313697": {
+     "created_at": "2026-10-31T14:27:46.000Z",
+     "year": 4,
+     "chapter": 15,
+     "caption": "Year 4, Chapter 15"
+    },
+    "2117320610997305538": {
+     "created_at": "2026-11-02T18:19:06.000Z",
+     "year": 4,
+     "chapter": 16,
+     "caption": "Year 4, Chapter 16"
+    },
+    "2117624787820515809": {
+     "created_at": "2026-11-03T14:27:47.000Z",
+     "year": 4,
+     "chapter": 17,
+     "caption": "Year 4, Chapter 17"
+    },
+    "2118047279164932442": {
+     "created_at": "2026-11-04T18:26:37.000Z",
+     "year": 4,
+     "chapter": 18,
+     "caption": "Year 4, Chapter 18"
+    },
+    "2118423680619602403": {
+     "created_at": "2026-11-05T19:22:18.000Z",
+     "year": 4,
+     "chapter": 19,
+     "caption": "Year 4, Chapter 19"
+    },
+    "2119846007811047530": {
+     "created_at": "2026-11-09T17:34:07.000Z",
+     "year": 4,
+     "chapter": 20,
+     "caption": "Year 4, Chapter 20"
+    },
+    "2120230015015023010": {
+     "created_at": "2026-11-10T19:00:02.000Z",
+     "year": 4,
+     "chapter": 21,
+     "caption": "Year 4, Chapter 21"
+    },
+    "2120599246596620721": {
+     "created_at": "2026-11-11T19:27:13.000Z",
+     "year": 4,
+     "chapter": 22,
+     "caption": "Year 4, Chapter 22"
+    },
+    "2120909498177016226": {
+     "created_at": "2026-11-12T16:00:03.000Z",
+     "year": 4,
+     "chapter": 23,
+     "caption": "Year 4, Chapter 23"
+    },
+    "2122404336852451576": {
+     "created_at": "2026-11-16T19:00:00.000Z",
+     "year": 4,
+     "chapter": 24,
+     "caption": "Year 4, Chapter 24"
+    },
+    "2122766729864695866": {
+     "created_at": "2026-11-17T19:00:02.000Z",
+     "year": 4,
+     "chapter": 25,
+     "caption": "Year 4, Chapter 25"
+    },
+    "2122831674539114831": {
+     "created_at": "2026-11-17T23:18:06.000Z",
+     "year": 4,
+     "chapter": 26,
+     "caption": "Year 4, Chapter 26"
+    },
+    "2123469194868265026": {
+     "created_at": "2026-11-19T17:31:22.000Z",
+     "year": 4,
+     "chapter": 27,
+     "caption": "Year 4, Chapter 27"
+    },
+    "2124941058039742719": {
+     "created_at": "2026-11-23T19:00:02.000Z",
+     "year": 4,
+     "chapter": 28,
+     "caption": "Year 4, Chapter 28"
+    },
+    "2125665835129983329": {
+     "created_at": "2026-11-25T19:00:02.000Z",
+     "year": 4,
+     "chapter": 29,
+     "caption": "Year 4, Chapter 29"
+    },
+    "2126027424450425101": {
+     "created_at": "2026-11-26T18:56:52.000Z",
+     "year": 4,
+     "chapter": 30,
+     "caption": "Year 4, Chapter 30"
+    },
+    "2127478269826228280": {
+     "created_at": "2026-11-30T19:02:00.000Z",
+     "year": 4,
+     "chapter": 31,
+     "caption": "Year 4, Chapter 31"
+    },
+    "2128181703760044522": {
+     "created_at": "2026-12-02T17:37:12.000Z",
+     "year": 4,
+     "chapter": 32,
+     "caption": "Year 4, Chapter 32"
+    }
+   },
+   "skipped": {
+    "2109235223598899490": "earlier edit of year 4 chapter 3",
+    "2109676338215084387": "earlier edit of year 4 chapter 4",
+    "2110056334829973573": "earlier edit of year 4 chapter 5",
+    "2110824776197615792": "earlier edit of year 4 chapter 7",
+    "2110825401417359660": "earlier edit of year 4 chapter 7",
+    "2117311142544781363": "earlier edit of year 4 chapter 16",
+    "2120592406492192864": "earlier edit of year 4 chapter 22",
+    "2126026497295053001": "earlier edit of year 4 chapter 30"
    }
   }
  ]
