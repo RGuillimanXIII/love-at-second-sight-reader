@@ -3532,7 +3532,7 @@ def self_test(d):
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', '<div class="letter">', 'Dear Mr Dursley'):
         if banned in letters_html:
             sys.exit('self-test: Letters contents page contains %s' % banned)
-    if 'href="part-4-5/"' not in letters_html or 'href="part-14/"' not in letters_html or 'href="part-16/"' not in letters_html or 'href="part-18/"' not in letters_html or 'href="part-19/"' not in letters_html or 'href="part-20/"' not in letters_html:
+    if 'href="part-4-5/"' not in letters_html or 'href="part-14/"' not in letters_html or 'href="part-16/"' not in letters_html or 'href="part-18/"' not in letters_html or 'href="part-19/"' not in letters_html or 'href="part-20/"' not in letters_html or 'href="part-21/"' not in letters_html:
         sys.exit('self-test: Letters contents links are missing')
     if 'letters-to-my-cousin-c-4-5' not in letters_html or 'letters-to-my-cousin-c-14' not in letters_html:
         sys.exit('self-test: missing part anchors')
@@ -3542,8 +3542,8 @@ def self_test(d):
     if '"letters-to-my-cousin-c-14": "part-14/"' not in letters_script:
         sys.exit('self-test: part 14 anchor does not redirect')
     letters_ordered = ordered_entries(letters)
-    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-20':
-        sys.exit('self-test: Letters entry slugs are not part-1 through part-20')
+    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-21':
+        sys.exit('self-test: Letters entry slugs are not part-1 through part-21')
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
     letters_page_path = os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')

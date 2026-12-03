@@ -986,6 +986,44 @@
    }
   ]
  },
+ "2128608552608551143": {
+  "part": "21",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 21",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 21 \n\n2.4.99\n \nDudley,\n \nI caught my idiot fiancé writing a response to your previous letter and stopped him. I’ve had enough. I’m taking over.\nPansy is not a “bint” and she’s not “snubbing” me. Pansy’s been my best friend since age 7, and she WILL be coming to my wedding.\nI admit there’s no love lost between her and Potter, and there was an unfortunate…incident at the Battle of Hogwarts but she’s apologized for that. And she really is going through some hard times. Her father was murdered by her worthless uncles, and her mother’s been ill for years. She’s been dealing with that and with working at her father’s business, so it’s no wonder she hasn’t had the time to keep up with letters to me.\nBut she really is a dear friend, Dudley, and I know you and her will get along splendidly. She’s much more approachable than me. She’ll talk to anyone, even a great stinking Muggle like you. Actually, I have an idea that she’ll like you very much. Can’t explain it but I just have a sense about these things. You and her both have a… well, an unpolished charm. Some would call it boorish. I chose a kinder word. Pansy thinks she’s sophisticated but she’s too friendly to pull it off. While you are more honest about it. She may find that amusing, or annoying. Or both.\nYes. I think you and her will go well together. I could be wrong (but I’m not) so we shall see.\nNow look. The wedding is on May 15th. Before then, I’ll need to be taking you to get fitted for robes. You’ve already said yes, so take off work tomorrow. I’ll be at your flat 8 am sharp. We’ll pop into Madam Malkin’s and get you sorted. You’ll have to deal with being around Wizards for a few hours. It won’t kill you. See you tomorrow.\n \nSincerely,\n \nDraceana Malfoy (for just a little longer) \n\nPS Congratulations on your apprenticeship. And thank you from the bottom of my heart for encouraging Harry to marry me. I will never forget it.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2128608552608551143"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "pic.x.com/KFlKFlLyVS",
+    "end": 302,
+    "expanded_url": "https://x.com/jardiniernormie/status/2128608552608551143/photo/1",
+    "media_key": "3_2128608548670132224",
+    "start": 279,
+    "url": "https://t.co/KFlKFlLyVS"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2128608548670132224",
+    "alt_text": "",
+    "width": 1792,
+    "height": 1008,
+    "source_url": "https://pbs.twimg.com/media/HYpWMnlX0AAveJy.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HYpWMnlX0AAveJy?format=jpg&name=orig",
+    "file": "media/part-21-1.jpg",
+    "repo_path": "letters-to-my-cousin/media/part-21-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2128608552608551143/photo/1",
+    "bytes": 273372,
+    "sha256": "1e9e87f763b0222b7e019205e07eb98d57cabd41c0294257d7140d6fb8413393"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -1301,6 +1339,60 @@
    "2128580981477257228"
   ],
   "entities_urls": [],
+  "media": [],
+  "heading": null
+ },
+ "2128608788681015515": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Previous letter:",
+  "quoted_post_id": "2128580715411337401",
+  "edit_history_post_ids": [
+   "2128608788681015515"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 40,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128580715411337401",
+    "start": 17,
+    "url": "https://t.co/vknTmmpPLG"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/vknTmmpPLG",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128580715411337401",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2128609105770131777": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued:",
+  "quoted_post_id": "2128608552608551143",
+  "edit_history_post_ids": [
+   "2128609105770131777"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 34,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128608552608551143",
+    "start": 11,
+    "url": "https://t.co/msfNvC5WaY"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/msfNvC5WaY",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128608552608551143",
+    "why": "quote-of-previous-part link"
+   }
+  ],
   "media": [],
   "heading": null
  }
