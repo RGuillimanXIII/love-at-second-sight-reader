@@ -4,8 +4,10 @@
 chapters.json holds one entry per series. Love at Second Sight chapters are
 X Article cards. Letters to My Cousin and Flirt are the extracted series.
 Letter text and media live in letters-to-my-cousin/letters.json. Flirt chapter
-text and any pictures live in flirt/letters.json. Each page shows that text
-with a link to the original post. Article bodies are never stored.
+text and any pictures live in flirt/letters.json. Each entry has its own page
+(part-N, or year-N/chapter-M) with the text, pictures, and a link to the
+original post. The series page is the table of contents. Article bodies are
+never stored.
 No other series may store a post body.
 
 Karla's Malfoid Shorts (@KarlaBoban97, author id 2009643135618756609) is
@@ -14,7 +16,9 @@ karlas-malfoid-shorts or malfoid-shorts, and --build deletes those paths.
 
 Usage:
   python3 scripts/update.py --build
-      Regenerate index.html and each series page from chapters.json (no network).
+      Regenerate index.html, each series page, and each extracted entry page
+      from chapters.json (no network). Entry pages are part-N/ or
+      year-N/chapter-M/ under the series. The series page lists them.
   python3 scripts/update.py --fetch-media
       Download missing media for the extracted series into its media directory,
       record bytes and sha256, then rebuild. This is the only network step.
@@ -2299,11 +2303,11 @@ def entry_label(series, ch, pos):
 
 def format_note(series):
     if series.get('kind') == 'extracted' and ingest_mode(series) == 'year':
-        return ('Chapters posted on X, shown here. Hashtags and author notes are left off. '
+        return ('Chapters posted on X, each on its own page. Hashtags and author notes are left off. '
                 'Each chapter links to the original post.')
     if series.get('kind') == 'extracted':
         return ("Letters posted on X, shown here with the author's permission. "
-                "Each part links to the original post.")
+                "Each part has its own page and links to the original post.")
     if ingest_mode(series) == 'fic':
         if series_uses_embed(series):
             return 'X Articles and long-form posts, in in-universe order. Articles open on X. Posts are read in the official embeds.'
@@ -2329,19 +2333,84 @@ def series_arcs(series):
     return arcs
 
 
-def neighbor_link(series, other, direction):
+def slug_piece(text):
+    return re.sub(r'[^a-z0-9]+', '-', str(text).lower()).strip('-')
+
+
+def entry_slug(series, ch, label):
+    """Stable path under the series directory. Dots in 4.5 become hyphens."""
+    piece = slug_piece(label)
+    if not piece:
+        sys.exit('entry has no page slug')
+    mode = ingest_mode(series)
+    if mode == 'year':
+        yn = year_number_from_arc(ch.get('arc'))
+        if yn is None:
+            return 'chapter-%s' % piece
+        return 'year-%d/chapter-%s' % (yn, piece)
+    if mode == 'letter' or ch.get('part') is not None:
+        return 'part-%s' % piece
+    return 'entry-%s' % piece
+
+
+def assert_entry_slug(slug):
+    parts = (slug or '').split('/')
+    if not parts or any(not re.match(r'^[a-z0-9-]+$', part) for part in parts):
+        sys.exit('unsafe entry slug: %s' % slug)
+
+
+def entry_depth(slug):
+    assert_entry_slug(slug)
+    return slug.count('/') + 1
+
+
+def entry_neighbor_name(series, other):
     lab = label_of(other)
-    anchor = chapter_anchor_label(series, other, lab)
-    href = '#' + anchor_id(series['id'], anchor)
     if ingest_mode(series) == 'year':
-        name = 'Chapter %s' % lab
-    else:
-        name = 'Part %s' % lab
-    text = ('← %s' % name) if direction == 'prev' else ('%s →' % name)
-    return '<a href="%s">%s</a>' % (esc(href), esc(text))
+        return 'Chapter %s' % lab
+    return 'Part %s' % lab
 
 
-def letter_media_html(item):
+def ordered_entries(series):
+    """Chapters in story order, with the label and the entry-page slug."""
+    pos = story_positions(series)
+    ordered = []
+    for arc in series_arcs(series):
+        for ch in series['chapters']:
+            if ch['arc'] != arc['id']:
+                continue
+            label = entry_label(series, ch, pos)
+            ordered.append((ch, label, entry_slug(series, ch, label)))
+    return ordered
+
+
+def entry_redirect_script(series):
+    """Send an old in-page chapter hash on the series page to that entry page.
+
+    Arc hashes stay on the contents page. The map keys are the existing
+    anchor ids, such as letters-to-my-cousin-c-4-5 and flirt-c-4-32.
+    """
+    mapping = {}
+    for ch, label, slug in ordered_entries(series):
+        aid = anchor_id(series['id'], chapter_anchor_label(series, ch, label))
+        mapping[aid] = slug + '/'
+    if not mapping:
+        return ''
+    return (
+        '<script>\n(function () {\n  var map = %s;\n'
+        '  var h = (location.hash || "").replace(/^#/, "");\n'
+        '  if (Object.prototype.hasOwnProperty.call(map, h)) location.replace(map[h]);\n'
+        '}());\n</script>\n'
+        % json.dumps(mapping, sort_keys=True, ensure_ascii=True))
+
+
+def media_src(path, prefix):
+    if not path or '://' in path or path.startswith('/'):
+        return path or ''
+    return (prefix or '') + path
+
+
+def letter_media_html(item, prefix=''):
     alt = item.get('alt_text') or ''
     width = item.get('width')
     height = item.get('height')
@@ -2349,14 +2418,14 @@ def letter_media_html(item):
         poster = (item.get('poster') or {}).get('file') or ''
         tag = '<video controls preload="none" playsinline'
         if poster:
-            tag += ' poster="%s"' % esc(poster)
+            tag += ' poster="%s"' % esc(media_src(poster, prefix))
         if width:
             tag += ' width="%s"' % esc(str(width))
         if height:
             tag += ' height="%s"' % esc(str(height))
-        tag += '><source src="%s" type="video/mp4"></video>' % esc(item.get('file') or '')
+        tag += '><source src="%s" type="video/mp4"></video>' % esc(media_src(item.get('file') or '', prefix))
         return '<figure class="letter-media">%s</figure>' % tag
-    img = '<img src="%s" alt="%s"' % (esc(item.get('file') or ''), esc(alt))
+    img = '<img src="%s" alt="%s"' % (esc(media_src(item.get('file') or '', prefix)), esc(alt))
     if width:
         img += ' width="%s"' % esc(str(width))
     if height:
@@ -2370,25 +2439,86 @@ def letter_media_html(item):
     return '<figure class="letter-media">%s</figure>' % inner
 
 
-def extracted_letter_lines(series, ch, label, aid, prev, nxt, side):
+def extracted_entry_lines(series, ch, slug, prev, nxt, side):
+    """One entry page: the extract, its pictures, the original post, and neighbors."""
     body, media = letter_plain(ch, side)
     if ingest_mode(series) == 'year':
         rec = lookup_letter(side, str(ch['post_ids'][0])) if ch.get('post_ids') else None
         body = clean_flirt_extract(body, (rec or {}).get('entities_urls') or [])
+    prefix = '../' * entry_depth(slug)
     lines = ['<div class="letter">%s</div>' % esc(body)]
     for item in media:
-        lines.append(letter_media_html(item))
+        lines.append(letter_media_html(item, prefix))
     handle = series['author']['username']
     links = ['<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Original post on X</a>'
              % (esc(handle), esc(str(ch['post_ids'][0])))]
     if prev is not None:
-        links.append(neighbor_link(series, prev, 'prev'))
+        _ch, _label, prev_slug = prev
+        links.append('<a href="%s">← %s</a>' % (
+            esc(prefix + prev_slug + '/'), esc(entry_neighbor_name(series, _ch))))
     if nxt is not None:
-        links.append(neighbor_link(series, nxt, 'next'))
-    links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
-    links.append('<a href="#top">top</a>')
+        _ch, _label, nxt_slug = nxt
+        links.append('<a href="%s">%s →</a>' % (
+            esc(prefix + nxt_slug + '/'), esc(entry_neighbor_name(series, _ch))))
+    links.append('<a href="%s">%s</a>' % (esc(prefix), esc(series['title'])))
     lines.append('<p class="orig">%s</p>' % ' · '.join(links))
-    return lines
+    return '\n'.join(lines)
+
+
+def reader_footer(series, prof, handle, takedown, depth):
+    """depth 0 is the series page. An entry page is nested that many directories deeper."""
+    all_href = '../' * (depth + 1)
+    if series.get('permission_url'):
+        return ('This is an unofficial fan reading list of %s by '
+                '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
+                'The letters are <a href="%s" target="_blank" rel="noopener">shown with the author\'s permission</a>. '
+                'The words and images belong to the author. Please read, like, and repost them on X. '
+                '<a href="%s">All series</a>. %s'
+                % (esc(series['title']), esc(prof), esc(handle),
+                   esc(series['permission_url']), esc(all_href), takedown))
+    return ('This is an unofficial fan reading list of %s by '
+            '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
+            'The words and images belong to the author. Please read, like, and repost them on X. '
+            '<a href="%s">All series</a>. %s'
+            % (esc(series['title']), esc(prof), esc(handle), esc(all_href), takedown))
+
+
+ENTRY_DIR_RE = re.compile(r'^(?:part|year|chapter|entry)-[a-z0-9-]+$')
+
+
+def prune_entry_pages(series, slugs):
+    """Remove generated entry directories that this build did not write.
+
+    letters.json and media/ stay. Only part-, year-, chapter-, and entry-
+    directories are eligible.
+    """
+    root = os.path.join(ROOT, series_dir(series))
+    if not os.path.isdir(root):
+        return
+    wanted = set(slugs)
+    parents = set()
+    for slug in slugs:
+        assert_entry_slug(slug)
+        if '/' in slug:
+            parents.add(slug.split('/')[0])
+    for name in os.listdir(root):
+        path = os.path.join(root, name)
+        if not os.path.isdir(path) or name == 'media' or not ENTRY_DIR_RE.match(name):
+            continue
+        if name in parents:
+            for child in os.listdir(path):
+                rel = name + '/' + child
+                cpath = os.path.join(path, child)
+                if os.path.isdir(cpath) and ENTRY_DIR_RE.match(child) and rel not in wanted:
+                    shutil.rmtree(cpath)
+                    print('Removed %s/%s/' % (series_dir(series), rel))
+            if not os.listdir(path):
+                os.rmdir(path)
+                print('Removed %s/%s/' % (series_dir(series), name))
+            continue
+        if name not in wanted:
+            shutil.rmtree(path)
+            print('Removed %s/%s/' % (series_dir(series), name))
 
 
 def listing_html(series):
@@ -2399,11 +2529,6 @@ def listing_html(series):
     pos = story_positions(series)
     shorts = ingest_mode(series) == 'short'
     extracted = series.get('kind') == 'extracted'
-    side = load_sidecar(series) if extracted else None
-    ordered = []
-    for arc in arcs:
-        ordered.extend(ch for ch in series['chapters'] if ch['arc'] == arc['id'])
-    order_index = {id(ch): i for i, ch in enumerate(ordered)}
     inner = []
     blocks = []
     shown = 0
@@ -2431,14 +2556,16 @@ def listing_html(series):
             if shorts:
                 block.append('<span id="s%s"></span>' % esc(label))
             block.append('<article class="short" id="%s">' % esc(aid))
-            block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
+            if extracted:
+                slug = entry_slug(series, ch, label)
+                block.append('<h4><a href="%s"><span class="n">%s</span> %s</a></h4>' % (
+                    esc(slug + '/'), esc(label), esc(ch['title'])))
+            else:
+                block.append('<h4><span class="n">%s</span> %s</h4>' % (esc(label), esc(ch['title'])))
             if ch.get('summary'):
                 block.append('<p class="sum">%s</p>' % esc(ch['summary']))
             if extracted:
-                i = order_index[id(ch)]
-                prev = ordered[i - 1] if i else None
-                nxt = ordered[i + 1] if i + 1 < len(ordered) else None
-                block.extend(extracted_letter_lines(series, ch, label, aid, prev, nxt, side))
+                pass
             elif chapter_kind(series, ch) == 'embed':
                 for pid in ch['post_ids']:
                     block.append(embed_html(series, ch, pid))
@@ -2607,22 +2734,11 @@ def build(d):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
         page_desc = '%s by @%s. %s. %s' % (series['title'], handle, label, blurb_count)
-        if extracted and series.get('permission_url'):
-            page_footer = ('This is an unofficial fan reading list of %s by '
-                           '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
-                           'The letters are <a href="%s" target="_blank" rel="noopener">shown with the author\'s permission</a>. '
-                           'The words and images belong to the author. Please read, like, and repost them on X. '
-                           '<a href="../">All series</a>. %s'
-                           % (esc(series['title']), esc(prof), esc(handle),
-                              esc(series['permission_url']), takedown))
-        else:
-            page_footer = ('This is an unofficial fan reading list of %s by '
-                           '<a href="%s" target="_blank" rel="noopener">@%s</a>. '
-                           'The words and images belong to the author. Please read, like, and repost them on X. '
-                           '<a href="../">All series</a>. %s'
-                           % (esc(series['title']), esc(prof), esc(handle), takedown))
+        page_footer = reader_footer(series, prof, handle, takedown, 0)
+        # The contents page has no extract, so it keeps the CSS the article
+        # pages already inline. Entry pages get the letter rules.
         page = render_page(
-            css=css_all if extracted else css_base,
+            css=css_base,
             title='%s by @%s' % (series['title'], handle), desc=page_desc,
             canonical=root + href, image=image, image_alt=series_image_alt,
             kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
@@ -2635,13 +2751,54 @@ def build(d):
                   'In story order. Last checked %s.') % esc(series.get('updated') or updated))
         # The series id stays on the header so the old in-page hash still lands on the title.
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
-        if extracted and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
-            sys.exit('extracted series page must not embed an X post')
+        if extracted:
+            page = page.replace('</head>', entry_redirect_script(series) + '</head>', 1)
+        if extracted and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page
+                          or '<div class="letter">' in page):
+            sys.exit('extracted series page must not embed an X post or carry the extract')
         if ingest_mode(series) == 'story' and (
                 'platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
             sys.exit('story series page must not embed an X post')
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
         print('Built %s/index.html: %s' % (series_dir(series), label))
+        if extracted:
+            ordered = ordered_entries(series)
+            side = load_sidecar(series)
+            written = []
+            for i, (ch, entry_label_text, slug) in enumerate(ordered):
+                prev = ordered[i - 1] if i else None
+                nxt = ordered[i + 1] if i + 1 < len(ordered) else None
+                depth = entry_depth(slug)
+                up = '../' * depth
+                entry_body = extracted_entry_lines(series, ch, slug, prev, nxt, side)
+                entry_footer = reader_footer(series, prof, handle, takedown, depth)
+                entry_title = '%s · %s by @%s' % (series['title'], ch['title'], handle)
+                entry_desc = '%s. %s' % (entry_title, blurb_count)
+                intro = ('<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
+                         % (esc(prof), esc(name), esc(handle)))
+                if ch.get('summary'):
+                    intro += '<p class="sum">%s</p>' % esc(ch['summary'])
+                entry = render_page(
+                    css=css_all,
+                    title=entry_title, desc=entry_desc,
+                    canonical=root + href + slug + '/', image=image, image_alt=series_image_alt,
+                    kicker='<a href="%s">%s</a>' % (esc(up), esc(series['title'])),
+                    heading=ch['title'], intro=intro, nav='', body=entry_body,
+                    footer=entry_footer, script='',
+                    meta='Last checked %s.' % esc(series.get('updated') or updated))
+                if ('platform.twitter.com/widgets.js' in entry or '<blockquote' in entry
+                        or 'tw-pending' in entry):
+                    sys.exit('extracted entry page must not embed an X post')
+                if '<div class="letter">' not in entry:
+                    sys.exit('extracted entry page has no text')
+                dest = os.path.join(ROOT, series_dir(series), slug, 'index.html')
+                series_root = os.path.realpath(os.path.join(ROOT, series_dir(series)))
+                if not os.path.realpath(os.path.dirname(dest)).startswith(series_root + os.sep):
+                    sys.exit('unsafe entry path: %s' % slug)
+                write_html(dest, entry)
+                written.append(slug)
+            prune_entry_pages(series, written)
+            print('Built %d entry page(s) under %s/' % (len(written), series_dir(series)))
         current_dirs = set(series_dir(s) for s in d['series'])
         for old_id in series.get('former_paths') or []:
             if old_id in REMOVED_SERIES_IDS:
@@ -3002,19 +3159,59 @@ def self_test(d):
     _nav, letters_html, shown = listing_html(letters)
     if shown != len(letters['chapters']):
         sys.exit('self-test: rendered part count mismatch')
-    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending'):
+    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', '<div class="letter">', 'Dear Mr Dursley'):
         if banned in letters_html:
-            sys.exit('self-test: Letters page contains %s' % banned)
-    if letters_html.count('Original post on X') != shown:
-        sys.exit('self-test: not every part links to the original post')
+            sys.exit('self-test: Letters contents page contains %s' % banned)
+    if 'href="part-4-5/"' not in letters_html or 'href="part-14/"' not in letters_html or 'href="part-16/"' not in letters_html:
+        sys.exit('self-test: Letters contents links are missing')
     if 'letters-to-my-cousin-c-4-5' not in letters_html or 'letters-to-my-cousin-c-14' not in letters_html:
         sys.exit('self-test: missing part anchors')
-    if '\u2028' in letters_html or '\u2029' in letters_html:
-        sys.exit('self-test: a line separator was not turned into a newline')
-    if 'Dear Mr Dursley' not in letters_html or 'media/part-5-1.mp4' not in letters_html:
-        sys.exit('self-test: missing letter text or the Part 5 video')
-    if '<div class="letter">Letters to my cousin' in letters_html:
-        sys.exit('self-test: the heading line was left in a letter body')
+    letters_script = entry_redirect_script(letters)
+    if '"letters-to-my-cousin-c-4-5": "part-4-5/"' not in letters_script:
+        sys.exit('self-test: part 4.5 anchor does not redirect')
+    if '"letters-to-my-cousin-c-14": "part-14/"' not in letters_script:
+        sys.exit('self-test: part 14 anchor does not redirect')
+    letters_ordered = ordered_entries(letters)
+    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-16':
+        sys.exit('self-test: Letters entry slugs are not part-1 through part-16')
+    if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
+        sys.exit('self-test: Part 4.5 slug is missing')
+    letters_page_path = os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')
+    if not os.path.isfile(letters_page_path):
+        sys.exit('self-test: letters index is missing; run --build')
+    letters_page = open(letters_page_path, encoding='utf-8').read()
+    if letters_html not in letters_page or letters_script not in letters_page:
+        sys.exit('self-test: letters index is stale; run --build')
+    dear = 0
+    for _ch, _label, slug in letters_ordered:
+        part_path = os.path.join(ROOT, 'letters-to-my-cousin', slug, 'index.html')
+        if not os.path.isfile(part_path):
+            sys.exit('self-test: missing Letters entry page %s' % slug)
+        part_page = open(part_path, encoding='utf-8').read()
+        if part_page.count('<div class="letter">') != 1 or part_page.count('Original post on X') != 1:
+            sys.exit('self-test: Letters entry %s is not one extract with one original-post link' % slug)
+        for banned in ('<blockquote', 'platform.twitter.com/widgets.js', 'tw-pending'):
+            if banned in part_page:
+                sys.exit('self-test: Letters entry %s contains %s' % (slug, banned))
+        if '\u2028' in part_page or '\u2029' in part_page:
+            sys.exit('self-test: a line separator was not turned into a newline')
+        if '<div class="letter">Letters to my cousin' in part_page:
+            sys.exit('self-test: the heading line was left in a letter body')
+        if 'href="../">Letters to My Cousin</a>' not in part_page:
+            sys.exit('self-test: Letters entry %s does not link back to the series' % slug)
+        if 'Dear Mr Dursley' in part_page:
+            dear += 1
+        if slug == 'part-5':
+            if '../media/part-5-1.mp4' not in part_page or 'src="media/part-5-1.mp4"' in part_page:
+                sys.exit('self-test: Part 5 video path is not relative to the entry page')
+        if slug == 'part-4' and 'href="../part-4-5/"' not in part_page:
+            sys.exit('self-test: Part 4 does not link to Part 4.5')
+        if slug == 'part-4-5' and ('href="../part-4/"' not in part_page or 'href="../part-5/"' not in part_page):
+            sys.exit('self-test: Part 4.5 neighbors are wrong')
+    if dear != 1:
+        sys.exit('self-test: letter text was not on exactly one entry page')
+    if 'Dear Mr Dursley' in letters_page:
+        sys.exit('self-test: letter text leaked onto the contents page')
     auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     exact = 'Unforgivable Curses: What it means to "mean it".'
     if exact not in (auron.get('non_fic_article_titles') or []):
@@ -3514,34 +3711,57 @@ def self_test(d):
     if len(flirt_side) != 32:
         sys.exit('self-test: expected 32 Flirt extracts, got %d' % len(flirt_side))
     _nav, flirt_html, flirt_shown = listing_html(flirt_saved)
-    if flirt_shown != 32 or flirt_html.count('<div class="letter">') != 32:
-        sys.exit('self-test: Flirt page did not show every chapter')
-    for banned in ('<blockquote', 'tw-pending', 'widgets.js', 'twitter-tweet', 'Read the article on X'):
+    if flirt_shown != 32 or '<div class="letter">' in flirt_html:
+        sys.exit('self-test: Flirt contents page is not a chapter list')
+    if flirt_html.count('href="year-4/chapter-') != 32:
+        sys.exit('self-test: Flirt contents page does not link every chapter')
+    for banned in ('<blockquote', 'tw-pending', 'widgets.js', 'twitter-tweet', 'Read the article on X', 'Original post on X'):
         if banned in flirt_html:
             sys.exit('self-test: Flirt listing still embeds (%s)' % banned)
     if 'flirt-c-4-1' not in flirt_html or 'flirt-c-4-32' not in flirt_html:
         sys.exit('self-test: Flirt year anchors are missing')
-    if flirt_html.count('Original post on X') != 32:
-        sys.exit('self-test: not every Flirt chapter links to the original post')
-    if len(re.findall(r'← Chapter \d+', flirt_html)) != 31:
-        sys.exit('self-test: Flirt previous-chapter links are wrong')
-    if len(re.findall(r'Chapter \d+ →', flirt_html)) != 31:
-        sys.exit('self-test: Flirt next-chapter links are wrong')
-    if 'href="#flirt-c-4-2"' not in flirt_html or 'href="#flirt-c-4-31"' not in flirt_html:
-        sys.exit('self-test: Flirt neighbor anchors skipped the year')
+    if 'href="year-4/chapter-1/"' not in flirt_html or 'href="year-4/chapter-32/"' not in flirt_html:
+        sys.exit('self-test: Flirt chapter slugs are missing')
+    if 'id="flirt-year-4"' not in flirt_html:
+        sys.exit('self-test: Flirt Year section is missing')
+    flirt_script = entry_redirect_script(flirt_saved)
+    if '"flirt-c-4-1": "year-4/chapter-1/"' not in flirt_script or '"flirt-c-4-32": "year-4/chapter-32/"' not in flirt_script:
+        sys.exit('self-test: Flirt chapter anchors do not redirect')
     flirt_page_path = os.path.join(ROOT, 'flirt', 'index.html')
     if not os.path.isfile(flirt_page_path):
         sys.exit('self-test: flirt/index.html is missing; run --build')
     flirt_page = open(flirt_page_path, encoding='utf-8').read()
-    if flirt_html not in flirt_page:
+    if flirt_html not in flirt_page or flirt_script not in flirt_page:
         sys.exit('self-test: flirt/index.html is stale; run --build')
-    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending'):
+    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending', '<div class="letter">'):
         if banned in flirt_page:
-            sys.exit('self-test: Flirt page still embeds (%s)' % banned)
-    if 'white-space:pre-wrap' not in flirt_page:
-        sys.exit('self-test: Flirt extract is not pre-wrap')
-    flirt_divs = re.findall(r'<div class="letter">(.*?)</div>', flirt_html, re.S)
-    flirt_rendered = [html.unescape(chunk) for chunk in flirt_divs]
+            sys.exit('self-test: Flirt contents page still carries an extract (%s)' % banned)
+    flirt_ordered = ordered_entries(flirt_saved)
+    if [slug for _ch, _label, slug in flirt_ordered] != ['year-4/chapter-%d' % n for n in range(1, 33)]:
+        sys.exit('self-test: Flirt entry slugs are not year-4/chapter-1 through chapter-32')
+    flirt_rendered = []
+    for ch, _label, slug in flirt_ordered:
+        entry_path = os.path.join(ROOT, 'flirt', slug, 'index.html')
+        if not os.path.isfile(entry_path):
+            sys.exit('self-test: missing Flirt entry page %s' % slug)
+        entry_page = open(entry_path, encoding='utf-8').read()
+        if entry_page.count('<div class="letter">') != 1 or entry_page.count('Original post on X') != 1:
+            sys.exit('self-test: Flirt entry %s is not one extract with one original-post link' % slug)
+        for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending'):
+            if banned in entry_page:
+                sys.exit('self-test: Flirt entry %s still embeds' % slug)
+        if 'white-space:pre-wrap' not in entry_page:
+            sys.exit('self-test: Flirt extract is not pre-wrap')
+        if 'href="../../">Flirt</a>' not in entry_page:
+            sys.exit('self-test: Flirt entry %s does not link back to the series' % slug)
+        divs = re.findall(r'<div class="letter">(.*?)</div>', entry_page, re.S)
+        flirt_rendered.append(html.unescape(divs[0]))
+    ch1_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'), encoding='utf-8').read()
+    ch32_page = open(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-32', 'index.html'), encoding='utf-8').read()
+    if 'href="../../year-4/chapter-2/"' not in ch1_page or '← Chapter' in ch1_page:
+        sys.exit('self-test: Flirt chapter 1 neighbors are wrong')
+    if 'href="../../year-4/chapter-31/"' not in ch32_page or 'Chapter 33' in ch32_page:
+        sys.exit('self-test: Flirt chapter 32 neighbors are wrong')
     note_mark = re.compile(
         r"(?im)\bpatreon\b|https://t\.co/|^\s*(?:a/n\b|an:\s|a\.n\.(?:\s|$)|author'?s note\b)|(?:^|\s)#[A-Za-z0-9_]+"
     )
@@ -3790,8 +4010,8 @@ def self_test(d):
     if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
         sys.exit('self-test: CatholicComedy chapters changed')
 
-    print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars)'
-          % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1]))
+    print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars; %d part pages, %d chapter pages)'
+          % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1], len(letters_ordered), len(flirt_ordered)))
 
 
 def main():
