@@ -533,6 +533,17 @@
      "title": "Part 16",
      "needs_review": true,
      "summary": "Posted 2026-12-01."
+    },
+    {
+     "arc": "parts",
+     "part": "17",
+     "post_ids": [
+      "2127990953637994775"
+     ],
+     "date": "2026-12-02",
+     "title": "Part 17",
+     "needs_review": true,
+     "summary": "Posted 2026-12-02."
     }
    ],
    "excluded": {},
@@ -589,9 +600,14 @@
     },
     "2127823394947346567": {
      "created_at": "2026-12-01T17:53:25.000Z"
+    },
+    "2127990953637994775": {
+     "created_at": "2026-12-02T04:59:14.000Z",
+     "part": "17",
+     "caption": "Letters to my cousin - Part 17"
     }
    },
-   "newest_post_id": "2127823394947346567"
+   "newest_post_id": "2127990953637994775"
   },
   {
    "id": "aurondarklords-malfoid-fics",
