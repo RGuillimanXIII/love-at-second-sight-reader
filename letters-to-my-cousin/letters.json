@@ -948,6 +948,44 @@
    }
   ]
  },
+ "2128580715411337401": {
+  "part": "20",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 20",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 20\n\n26.3.99\n \nHarry,\n \nAlways a pleasure to hear from you. I was beginning to wonder where you’d gone.  I’d be honored to be one of your groomsmen. Hopefully I’ll do all right – I’m guessing it’s the same for wizards as for muggles?\nAs for this Parkinson bint – I’ll do whatever you and Dracey need me to do. But if she’s snubbing Dracey I already don’t like her. She’s not one of those Muggle-hating witches is she? I’m not going to end up with a pig’s tail again? Well, I’ll come anyway, just make sure you take it off again, I can’t afford the hospital bill this time!\nIn other news, I got the carpenters apprenticeship I was aiming for! Just heard the other day. After this job is done – another month or so – I’ll be training with Langley Woodworks. I should be getting a bit of a pay rise with them, and be doing some more interesting work. What day is the wedding? How many days do you need me for? I want to make all the arrangements ASAP.  I know you and Dracey are busy right now but I’d love to have another pint with you two after the wedding. It’s honestly been a pleasure getting to know her (and you too, a bit).\nDid you read Master and Commander yet? I did and finished the next 2 books. End of Post Captain is CLASS.\n \nCheers as always,\n \nD.D.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2128580715411337401"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "pic.x.com/VK660mEhPr",
+    "end": 296,
+    "expanded_url": "https://x.com/jardiniernormie/status/2128580715411337401/photo/1",
+    "media_key": "3_2128580711321878529",
+    "start": 273,
+    "url": "https://t.co/VK660mEhPr"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2128580711321878529",
+    "alt_text": "",
+    "width": 1792,
+    "height": 1008,
+    "source_url": "https://pbs.twimg.com/media/HYo84RYWwAEvzOp.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HYo84RYWwAEvzOp?format=jpg&name=orig",
+    "file": "media/part-20-1.jpg",
+    "repo_path": "letters-to-my-cousin/media/part-20-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2128580715411337401/photo/1",
+    "bytes": 243749,
+    "sha256": "e176ff587a83503b95aa30ad0691544bc9900a0237594c5247dfd617d6a3ad46"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -1251,6 +1289,18 @@
     "why": "quote-of-previous-part link"
    }
   ],
+  "media": [],
+  "heading": null
+ },
+ "2128580981477257228": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "previous letter:",
+  "quoted_post_id": "2128528788753408028",
+  "edit_history_post_ids": [
+   "2128580981477257228"
+  ],
+  "entities_urls": [],
   "media": [],
   "heading": null
  }
