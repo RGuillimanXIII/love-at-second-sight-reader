@@ -2,10 +2,11 @@
 """Malfoid story reader: maintain chapters.json and regenerate index.html.
 
 chapters.json holds one entry per series. Love at Second Sight chapters are
-X Article cards. Letters to My Cousin is the one extracted series: the letter
-text and media live in letters-to-my-cousin/letters.json, and the page shows
-them with a link to the original post. Article bodies are never stored.
-No other series, including any future one, may store a post body.
+X Article cards. Letters to My Cousin and Flirt are the extracted series.
+Letter text and media live in letters-to-my-cousin/letters.json. Flirt chapter
+text and any pictures live in flirt/letters.json. Each page shows that text
+with a link to the original post. Article bodies are never stored.
+No other series may store a post body.
 
 Karla's Malfoid Shorts (@KarlaBoban97, author id 2009643135618756609) is
 removed. Posts from that account are ignored. The script does not recreate
@@ -18,7 +19,7 @@ Usage:
       Download missing media for the extracted series into its media directory,
       record bytes and sha256, then rebuild. This is the only network step.
   python3 scripts/update.py --self-test
-      Check the no-body safeguard and the Letters rendering. Writes nothing.
+      Check the no-body safeguard and the Letters and Flirt rendering. Writes nothing.
   python3 scripts/update.py RESP.json [RESP2.json ...]
       Ingest raw X API v2 responses (search results; the MCP wrapper text
       around the JSON is fine). Posts are routed by author id.
@@ -64,8 +65,9 @@ Usage:
       of the previous chapter is kept and is not attached as a continuation.
       Patreon "Chapter N of Flirt is up" posts, Delinquent Harry, other
       #Malfoid posts, and scheduling or apology posts are skipped. A bare
-      #Malfoid hashtag is not a chapter. The post body is not stored. The
-      page embeds the official post.
+      #Malfoid hashtag is not a chapter. The full note_tweet is stored in
+      flirt/letters.json. The page drops the heading at body_offset and strips
+      hashtags and author notes. It does not embed the post.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -108,7 +110,7 @@ PART_RE = re.compile(
 # in the public heading. Optional author notes and a rule may sit above Year.
 # Chapter 1 is a Year line and a rule, with no Chapter line. A missing blank
 # line before the closing rule still matches. The body after that rule is not
-# part of the match and is not stored.
+# part of the match. An extracted year series stores it in the sidecar.
 YEAR_HEADING_RE = re.compile(
     r"(?im)^\s*#Malfoid\b[\s\S]*?(?:^---\s*\n+)?"
     r"^\s*Year\s+(\d+)\s*$"
@@ -142,11 +144,15 @@ def load():
         return json.load(f)
 
 
-# These series stay cards or embeds. A letter body must never land on them,
-# even if a future edit flips their kind or adds a sidecar. Flirt is an embed
-# series. This author has not been granted the Letters body-copy exception.
+# These series stay cards. A post body must never land on them, even if a
+# future edit flips their kind or adds a sidecar.
 PROTECTED_SERIES = (
     'love-at-second-sight',
+)
+# The only series that copy a post body. The body lives in the sidecar.
+# The chapter row stays a caption.
+EXTRACTED_BODY_SERIES = (
+    'letters-to-my-cousin',
     'flirt',
 )
 
@@ -249,15 +255,15 @@ def assert_series_bodies(d):
 def assert_no_body(series):
     """Refuse a copied post body.
 
-    Letters to My Cousin (kind "extracted") may keep the letter in its sidecar
-    only. The chapter row stays a caption. Every other series is caption-sized,
-    and an embed series cannot carry a text field at all.
+    Letters to My Cousin and Flirt (kind "extracted") may keep the post in
+    the sidecar only. The chapter row stays a caption. Every other series is
+    caption-sized, and an embed series cannot carry a text field at all.
     """
     sid = series.get('id')
     kind = series.get('kind')
     if kind == 'extracted':
-        if sid in PROTECTED_SERIES:
-            sys.exit('refusing to extract letter bodies for %s' % sid)
+        if sid not in EXTRACTED_BODY_SERIES:
+            sys.exit('refusing to extract a post body for %s' % sid)
         for ch in series.get('chapters', []):
             if ch.get('text'):
                 sys.exit('refusing to store a letter body on a chapter row of %s; it belongs in the sidecar' % sid)
@@ -521,6 +527,29 @@ def entities_of(p):
     return [u for u in ents if isinstance(u, dict)]
 
 
+def collected_entities(p):
+    """Union of post and note_tweet URLs. The note carries links the truncated text omits."""
+    found = []
+    seen = set()
+    sources = []
+    ent = p.get('entities')
+    if isinstance(ent, dict):
+        sources.append(ent)
+    note = p.get('note_tweet') or p.get('note_post') or {}
+    if isinstance(note, dict) and isinstance(note.get('entities'), dict):
+        sources.append(note['entities'])
+    for src in sources:
+        for u in src.get('urls') or []:
+            if not isinstance(u, dict):
+                continue
+            key = u.get('url') or u.get('expanded_url') or u.get('unwound_url')
+            if not key or key in seen:
+                continue
+            seen.add(key)
+            found.append(u)
+    return found
+
+
 def strip_trailing_pointer(text, p):
     """Drop a trailing t.co that points at this post's media or a quoted status.
 
@@ -661,8 +690,9 @@ def media_items_from_post(series, p, media_map, part, post_id):
 
 
 def order_letter_record(rec):
-    keys = ('part', 'text_source', 'heading', 'body_offset', 'text', 'quoted_post_id',
-            'edit_history_post_ids', 'entities_urls', 'stripped_trailing_links', 'media')
+    keys = ('year', 'chapter', 'part', 'text_source', 'heading', 'body_offset', 'text',
+            'quoted_post_id', 'edit_history_post_ids', 'entities_urls',
+            'stripped_trailing_links', 'media')
     out = {}
     for key in keys:
         if key not in rec:
@@ -698,13 +728,43 @@ def build_letter_record(series, p, media_map, part=None):
     return order_letter_record(rec)
 
 
+def build_year_record(series, p, media_map, year, chapter):
+    """Full note_tweet for one Year chapter. The heading stays in the text.
+
+    body_offset is the end of the Year/Chapter heading, the same cut Letters
+    uses. Hashtags and the author note above that rule sit inside the heading.
+    Media filenames include the year so a later Year 5 Chapter 1 does not
+    collide with Year 4 Chapter 1.
+    """
+    text, source, _stripped = letter_source_text(p)
+    text = text.replace('\r\n', '\n').replace('\r', '\n')
+    m = YEAR_HEADING_RE.search(text)
+    latest = latest_edit_id(p)
+    label = '%s-%s' % (year, chapter)
+    rec = {
+        'year': int(year),
+        'chapter': chapter,
+        'text_source': source,
+        'heading': 'Year %d, Chapter %s' % (int(year), chapter),
+        'body_offset': m.end() if m else 0,
+        'text': text,
+        'quoted_post_id': ref_map(p).get('quoted'),
+        'edit_history_post_ids': edit_ids_of(p),
+        'entities_urls': collected_entities(p),
+        'media': media_items_from_post(series, p, media_map, label, latest)}
+    return order_letter_record(rec)
+
+
 def sidecar_path(series):
     return os.path.join(ROOT, series_dir(series), 'letters.json')
 
 
 def sidecar_sort_key(item):
     pid, rec = item
-    part = (rec or {}).get('part')
+    rec = rec or {}
+    if rec.get('year') is not None and rec.get('chapter') is not None:
+        return (0, (int(rec['year']),) + sort_key({'chapter': rec['chapter']}), pid)
+    part = rec.get('part')
     if part:
         return (0, tuple(int(x) for x in str(part).split('.')), pid)
     return (1, (10 ** 9,), pid)
@@ -833,6 +893,139 @@ def letter_body(text, body_offset):
     if nl != -1 and body[:nl].strip(' \t') == '':
         body = body[nl + 1:]
     return body.lstrip('\n')
+
+
+HASHTAG_LINE_RE = re.compile(r'^(?:\s*#[A-Za-z0-9_]+)+\s*$')
+TRAILING_TCO_RE = re.compile(r'[ \t]*https://t\.co/[A-Za-z0-9]+[ \t]*$')
+# "A/N", "AN:", "A.N.", or "Author's note". A sentence that starts with "An" is prose.
+AUTHOR_NOTE_RE = re.compile(
+    r"(?i)^\s*(?:a/n\b|an:\s|a\.n\.(?:\s|$)|author'?s note\b)"
+)
+PATREON_WORD_RE = re.compile(r'(?i)\bpatreon\b')
+# Short end notes only. The broader scheduling skip (which matches "sorry")
+# is for whole posts that are not chapters, and must not run on story prose.
+SCHED_NOTE_RE = re.compile(
+    r'(?i)\b(?:twice a week|no chapter today|updates may be|updates will be|'
+    r'i hope you enjoy it|more is on my patreon|check it out on my patreon)\b'
+)
+
+
+def _tco_is_end_note(url, urls):
+    """A trailing t.co is an end note when it points at Patreon, a status, or media.
+
+    With no entity list, a trailing t.co is treated as that note. A link whose
+    expansion is something else stays in the prose.
+    """
+    if not urls:
+        return True
+    ent = None
+    for u in urls:
+        if u.get('url') == url:
+            ent = u
+            break
+    if ent is None:
+        return True
+    expanded = (ent.get('expanded_url') or ent.get('unwound_url') or '')
+    if 'patreon.com' in expanded.lower():
+        return True
+    if STATUS_RE.search(expanded):
+        return True
+    if ent.get('media_key'):
+        return True
+    return False
+
+
+def _strip_trailing_note_links(para, urls):
+    text = para.rstrip()
+    while True:
+        m = TRAILING_TCO_RE.search(text)
+        if not m:
+            break
+        found = re.search(r'https://t\.co/[A-Za-z0-9]+', m.group(0))
+        if not found or not _tco_is_end_note(found.group(0), urls):
+            break
+        text = text[:m.start()].rstrip()
+    return text
+
+
+def _paragraph_bounds(lines, at_end):
+    if at_end:
+        end = len(lines)
+        while end > 0 and not lines[end - 1].strip():
+            end -= 1
+        start = end
+        while start > 0 and lines[start - 1].strip():
+            start -= 1
+        return start, end
+    start = 0
+    while start < len(lines) and not lines[start].strip():
+        start += 1
+    end = start
+    while end < len(lines) and lines[end].strip():
+        end += 1
+    return start, end
+
+
+def _is_author_note(para, allow_rule):
+    s = para.strip()
+    if not s:
+        return True
+    if allow_rule and s == '---':
+        return True
+    if HASHTAG_LINE_RE.match(s):
+        return True
+    if PATREON_WORD_RE.search(s):
+        return True
+    if AUTHOR_NOTE_RE.match(s):
+        return True
+    if len(s) <= 400 and SCHED_NOTE_RE.search(s):
+        return True
+    return False
+
+
+def clean_flirt_extract(text, urls=None):
+    """Strip hashtags and author notes from a Year chapter body.
+
+    The heading, including the opening hashtags and any note above Year, is
+    already removed by body_offset. What remains to remove is a leading note
+    of the same kind, a trailing A/N, a Patreon plug, a short scheduling note,
+    trailing t.co links that point at a status or a Patreon post, a hashtag-only
+    line, and a leftover trailing rule that only separated that note. A scene
+    break that still has prose after it stays. The chapter prose stays intact.
+    """
+    urls = urls or []
+    text = normalize_letter_breaks(text or '').strip('\n')
+    if not text:
+        return ''
+    lines = text.split('\n')
+    while lines:
+        start, end = _paragraph_bounds(lines, at_end=False)
+        if start >= len(lines):
+            lines = []
+            break
+        para = '\n'.join(lines[start:end])
+        if not _is_author_note(para, allow_rule=False):
+            if start:
+                del lines[:start]
+            break
+        del lines[:end]
+    while lines:
+        start, end = _paragraph_bounds(lines, at_end=True)
+        if start >= end:
+            break
+        para = '\n'.join(lines[start:end])
+        trimmed = _strip_trailing_note_links(para, urls)
+        if trimmed != para.rstrip():
+            if not trimmed.strip() or _is_author_note(trimmed, allow_rule=True):
+                del lines[start:end]
+                continue
+            lines[start:end] = trimmed.split('\n')
+            continue
+        if _is_author_note(para, allow_rule=True):
+            del lines[start:end]
+            continue
+        break
+    return '\n'.join(lines).strip('\n')
 
 
 def letter_plain(ch, side):
@@ -1124,7 +1317,7 @@ def cache_post(series, pid, p, extra):
             if first:
                 rec['title'] = first
     elif mode == 'year':
-        # Heading caption only. Never the note body, the author note, or an article body.
+        # Heading caption only. The note body lives in the sidecar, never in the cache.
         redact_article_body(p)
         year, chapter, caption = year_heading(p)
         if year is not None:
@@ -1755,15 +1948,37 @@ def insert_year_chapter(series, entry):
     series['chapters'].append(entry)
 
 
+def upsert_year_extract(series, side, p, media, year, chapter):
+    """Store the latest edit's note. Superseded edits leave the sidecar."""
+    if side is None or year is None:
+        return
+    latest = latest_edit_id(p)
+    rec = build_year_record(series, p, media, year, chapter)
+    previous = side.get(latest)
+    for eid in edit_ids_of(p):
+        if eid == latest:
+            continue
+        if previous is None and eid in side:
+            previous = side.get(eid)
+        side.pop(eid, None)
+    side[latest] = carry_media_hashes(series, previous, rec)
+
+
 def ingest_years(series, rows):
-    """Ingest Year/Chapter #Malfoid posts as embeds of the latest edit.
+    """Ingest Year/Chapter #Malfoid posts of the latest edit.
 
     The quote of the previous chapter is not a reason to drop the post, and
-    the quoted text is not attached. Only the heading caption is stored.
+    the quoted text is not attached. The chapter row stores the heading
+    caption. An extracted series also stores the full note in the sidecar,
+    including when the chapter is already known, so a later ingest refreshes
+    the extract.
     """
+    extracted = series.get('kind') == 'extracted'
+    side = load_sidecar(series) if extracted else None
+    side_before = json.dumps(side, sort_keys=True) if extracted else None
     seen = known_post_ids(series)
     added, skipped = [], []
-    for p, _media in rows:
+    for p, media in rows:
         redact_article_body(p)
         pid = str(p['id'])
         latest = latest_edit_id(p)
@@ -1773,6 +1988,8 @@ def ingest_years(series, rows):
         if 'retweeted' not in refs:
             year, chapter, caption = year_heading(p)
         if latest in seen:
+            if extracted and year is not None and pid == latest:
+                upsert_year_extract(series, side, p, media, year, chapter)
             if pid not in seen:
                 why = ('earlier edit of year %s chapter %s' % (year, chapter)
                        if year is not None else 'earlier edit')
@@ -1810,6 +2027,9 @@ def ingest_years(series, rows):
                 series.setdefault('skipped', {})[old] = (
                     'superseded edit of year %s chapter %s' % (year, chapter))
                 seen.add(old)
+                if extracted:
+                    upsert_year_extract(series, side, p, media, year, chapter)
+                    existing['summary'] = posted_summary(date, (side.get(latest) or {}).get('media'))
                 added.append((latest, caption, 'latest edit, replaces %s' % old))
             else:
                 why = 'earlier edit of year %s chapter %s' % (year, chapter)
@@ -1824,8 +2044,13 @@ def ingest_years(series, rows):
             'title': caption,
             'summary': posted_summary(date, None),
         }
+        if extracted:
+            upsert_year_extract(series, side, p, media, year, chapter)
+            entry['summary'] = posted_summary(date, (side.get(latest) or {}).get('media'))
         insert_year_chapter(series, entry)
         added.append((latest, caption, ''))
+    if extracted and json.dumps(side, sort_keys=True) != side_before:
+        save_sidecar(series, side)
     print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s %s' % a)
@@ -2073,6 +2298,9 @@ def entry_label(series, ch, pos):
 
 
 def format_note(series):
+    if series.get('kind') == 'extracted' and ingest_mode(series) == 'year':
+        return ('Chapters posted on X, shown here. Hashtags and author notes are left off. '
+                'Each chapter links to the original post.')
     if series.get('kind') == 'extracted':
         return ("Letters posted on X, shown here with the author's permission. "
                 "Each part links to the original post.")
@@ -2103,8 +2331,13 @@ def series_arcs(series):
 
 def neighbor_link(series, other, direction):
     lab = label_of(other)
-    href = '#' + anchor_id(series['id'], lab)
-    text = ('← Part %s' % lab) if direction == 'prev' else ('Part %s →' % lab)
+    anchor = chapter_anchor_label(series, other, lab)
+    href = '#' + anchor_id(series['id'], anchor)
+    if ingest_mode(series) == 'year':
+        name = 'Chapter %s' % lab
+    else:
+        name = 'Part %s' % lab
+    text = ('← %s' % name) if direction == 'prev' else ('%s →' % name)
     return '<a href="%s">%s</a>' % (esc(href), esc(text))
 
 
@@ -2139,6 +2372,9 @@ def letter_media_html(item):
 
 def extracted_letter_lines(series, ch, label, aid, prev, nxt, side):
     body, media = letter_plain(ch, side)
+    if ingest_mode(series) == 'year':
+        rec = lookup_letter(side, str(ch['post_ids'][0])) if ch.get('post_ids') else None
+        body = clean_flirt_extract(body, (rec or {}).get('entities_urls') or [])
     lines = ['<div class="letter">%s</div>' % esc(body)]
     for item in media:
         lines.append(letter_media_html(item))
@@ -2763,21 +2999,21 @@ def self_test(d):
     side = load_sidecar(letters)
     if not any(len(rec.get('text') or '') > CAPTION_LIMIT for rec in side.values()):
         sys.exit('self-test: sidecar has no letter body')
-    _nav, html, shown = listing_html(letters)
+    _nav, letters_html, shown = listing_html(letters)
     if shown != len(letters['chapters']):
         sys.exit('self-test: rendered part count mismatch')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending'):
-        if banned in html:
+        if banned in letters_html:
             sys.exit('self-test: Letters page contains %s' % banned)
-    if html.count('Original post on X') != shown:
+    if letters_html.count('Original post on X') != shown:
         sys.exit('self-test: not every part links to the original post')
-    if 'letters-to-my-cousin-c-4-5' not in html or 'letters-to-my-cousin-c-14' not in html:
+    if 'letters-to-my-cousin-c-4-5' not in letters_html or 'letters-to-my-cousin-c-14' not in letters_html:
         sys.exit('self-test: missing part anchors')
-    if '\u2028' in html or '\u2029' in html:
+    if '\u2028' in letters_html or '\u2029' in letters_html:
         sys.exit('self-test: a line separator was not turned into a newline')
-    if 'Dear Mr Dursley' not in html or 'media/part-5-1.mp4' not in html:
+    if 'Dear Mr Dursley' not in letters_html or 'media/part-5-1.mp4' not in letters_html:
         sys.exit('self-test: missing letter text or the Part 5 video')
-    if '<div class="letter">Letters to my cousin' in html:
+    if '<div class="letter">Letters to my cousin' in letters_html:
         sys.exit('self-test: the heading line was left in a letter body')
     auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     exact = 'Unforgivable Curses: What it means to "mean it".'
@@ -3206,22 +3442,27 @@ def self_test(d):
     if json.dumps(flirt_saved.get('chapters'), sort_keys=True) != flirt_chapters_snap:
         sys.exit('self-test: Flirt chapters changed')
 
-    if flirt_saved.get('kind') != 'embed' or flirt_saved.get('ingest') != 'year':
-        sys.exit('self-test: Flirt is not an embed year series')
+    if flirt_saved.get('kind') != 'extracted' or flirt_saved.get('ingest') != 'year':
+        sys.exit('self-test: Flirt is not an extracted year series')
     if str((flirt_saved.get('author') or {}).get('id')) != '1531338334852681729':
         sys.exit('self-test: Flirt author id mismatch')
     if flirt_saved.get('source_query') != 'from:DodgerWing -is:retweet':
         sys.exit('self-test: Flirt source_query mismatch')
     if flirt_saved.get('include_in_preview_alt') is False:
         sys.exit('self-test: Flirt is missing from the preview alt')
-    flipped_flirt = copy.deepcopy(flirt_saved)
-    flipped_flirt['kind'] = 'extracted'
+    assert_no_body(flirt_saved)
+    expect_refuse(flirt_saved, lambda s: s['chapters'][0].__setitem__('text', 'x' * 80), 'chapter row text')
+    stranger = {
+        'id': 'not-copied', 'kind': 'extracted', 'ingest': 'year',
+        'chapters': [{'title': 't', 'summary': 's', 'post_ids': ['1']}],
+        'posts_cache': {},
+    }
     try:
-        assert_no_body(flipped_flirt)
+        assert_no_body(stranger)
     except SystemExit:
         pass
     else:
-        sys.exit('self-test: Flirt was allowed to become extracted')
+        sys.exit('self-test: a series other than Letters and Flirt was extracted')
     flirt_rows = flirt_saved.get('chapters') or []
     if len(flirt_rows) != 32:
         sys.exit('self-test: expected 32 Flirt chapters, got %d' % len(flirt_rows))
@@ -3267,15 +3508,77 @@ def self_test(d):
     for rec in (flirt_saved.get('posts_cache') or {}).values():
         if rec.get('text') or len(json.dumps(rec)) > 500:
             sys.exit('self-test: Flirt cache stored a post body')
-    if not series_uses_embed(flirt_saved):
-        sys.exit('self-test: Flirt does not use official embeds')
+    if series_uses_embed(flirt_saved):
+        sys.exit('self-test: Flirt still uses official embeds')
+    flirt_side = load_sidecar(flirt_saved)
+    if len(flirt_side) != 32:
+        sys.exit('self-test: expected 32 Flirt extracts, got %d' % len(flirt_side))
     _nav, flirt_html, flirt_shown = listing_html(flirt_saved)
-    if flirt_shown != 32 or flirt_html.count('<blockquote') != 32:
-        sys.exit('self-test: Flirt page did not embed every chapter')
-    if 'tw-pending' not in flirt_html or 'flirt-c-4-1' not in flirt_html or 'flirt-c-4-32' not in flirt_html:
-        sys.exit('self-test: Flirt embeds or year anchors are missing')
-    if 'class="letter"' in flirt_html or 'Read the article on X' in flirt_html:
-        sys.exit('self-test: Flirt copied a letter or rendered an article card')
+    if flirt_shown != 32 or flirt_html.count('<div class="letter">') != 32:
+        sys.exit('self-test: Flirt page did not show every chapter')
+    for banned in ('<blockquote', 'tw-pending', 'widgets.js', 'twitter-tweet', 'Read the article on X'):
+        if banned in flirt_html:
+            sys.exit('self-test: Flirt listing still embeds (%s)' % banned)
+    if 'flirt-c-4-1' not in flirt_html or 'flirt-c-4-32' not in flirt_html:
+        sys.exit('self-test: Flirt year anchors are missing')
+    if flirt_html.count('Original post on X') != 32:
+        sys.exit('self-test: not every Flirt chapter links to the original post')
+    if len(re.findall(r'← Chapter \d+', flirt_html)) != 31:
+        sys.exit('self-test: Flirt previous-chapter links are wrong')
+    if len(re.findall(r'Chapter \d+ →', flirt_html)) != 31:
+        sys.exit('self-test: Flirt next-chapter links are wrong')
+    if 'href="#flirt-c-4-2"' not in flirt_html or 'href="#flirt-c-4-31"' not in flirt_html:
+        sys.exit('self-test: Flirt neighbor anchors skipped the year')
+    flirt_page_path = os.path.join(ROOT, 'flirt', 'index.html')
+    if not os.path.isfile(flirt_page_path):
+        sys.exit('self-test: flirt/index.html is missing; run --build')
+    flirt_page = open(flirt_page_path, encoding='utf-8').read()
+    if flirt_html not in flirt_page:
+        sys.exit('self-test: flirt/index.html is stale; run --build')
+    for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending'):
+        if banned in flirt_page:
+            sys.exit('self-test: Flirt page still embeds (%s)' % banned)
+    if 'white-space:pre-wrap' not in flirt_page:
+        sys.exit('self-test: Flirt extract is not pre-wrap')
+    flirt_divs = re.findall(r'<div class="letter">(.*?)</div>', flirt_html, re.S)
+    flirt_rendered = [html.unescape(chunk) for chunk in flirt_divs]
+    note_mark = re.compile(
+        r"(?im)\bpatreon\b|https://t\.co/|^\s*(?:a/n\b|an:\s|a\.n\.(?:\s|$)|author'?s note\b)|(?:^|\s)#[A-Za-z0-9_]+"
+    )
+    flirt_lengths = []
+    for i, ch in enumerate(flirt_rows):
+        pid = ch['post_ids'][0]
+        rec = flirt_side.get(pid)
+        num = ch.get('chapter')
+        if rec is None or rec.get('text_source') != 'note_tweet':
+            sys.exit('self-test: Flirt chapter %s has no note_tweet extract' % num)
+        note = rec.get('text') or ''
+        offset = int(rec.get('body_offset') or 0)
+        if YEAR_HEADING_RE.search(note[:offset]) is None or '#Malfoid' not in note[:offset]:
+            sys.exit('self-test: Flirt chapter %s heading was not dropped by body_offset' % num)
+        raw = letter_body(note, offset)
+        cleaned = clean_flirt_extract(raw, rec.get('entities_urls') or [])
+        if not raw.startswith(cleaned):
+            sys.exit('self-test: Flirt chapter %s extract is not the de-headed note' % num)
+        if clean_flirt_extract(raw[len(cleaned):], rec.get('entities_urls') or []).strip():
+            sys.exit('self-test: Flirt chapter %s dropped prose' % num)
+        if flirt_rendered[i] != cleaned:
+            sys.exit('self-test: Flirt chapter %s page text does not match the extract (%d vs %d)'
+                     % (num, len(flirt_rendered[i]), len(cleaned)))
+        if note_mark.search(cleaned):
+            sys.exit('self-test: Flirt chapter %s still has a hashtag or author note' % num)
+        flirt_lengths.append(len(cleaned))
+    if flirt_lengths[0] != len(letter_body(
+            flirt_side[flirt_rows[0]['post_ids'][0]].get('text'),
+            flirt_side[flirt_rows[0]['post_ids'][0]].get('body_offset') or 0)):
+        sys.exit('self-test: Flirt chapter 1 was truncated')
+    ch32_rec = flirt_side[flirt_rows[-1]['post_ids'][0]]
+    ch32_raw = letter_body(ch32_rec.get('text'), ch32_rec.get('body_offset') or 0)
+    if flirt_lengths[-1] >= len(ch32_raw) or not ch32_raw.startswith(flirt_rendered[-1]):
+        sys.exit('self-test: Flirt chapter 32 trailing note was not removed, or the prose was cut')
+    ch32_expanded = ' '.join((u.get('expanded_url') or '') for u in (ch32_rec.get('entities_urls') or []))
+    if 'patreon.com' not in ch32_expanded or '/status/' not in ch32_expanded:
+        sys.exit('self-test: Flirt chapter 32 did not keep both trailing link entities')
     if "location.replace('flirt/' + h);" not in home_hash_script(d['series']):
         sys.exit('self-test: home hash script lost Flirt')
 
@@ -3431,6 +3734,52 @@ def self_test(d):
         sys.exit('self-test: the Year listing copied a body or skipped the embed')
     if 'needs_review' in json.dumps(fresh_year['chapters']):
         sys.exit('self-test: a first Year placement was held for review')
+    if os.path.exists(os.path.join(ROOT, 'flirt-trial', 'letters.json')):
+        sys.exit('self-test: the embed placement trial wrote a sidecar')
+    plug = (
+        '#Malfoid #HarryPotter\n\n'
+        'Happy Halloween! Please enjoy.\n---\n\n'
+        'Year 4\n\nChapter 2\n\n---\n\n'
+        + sentinel + '\n\n'
+        '---\n\n'
+        'https://t.co/AAAAAAAAAA\n'
+        'Check it out on my Patreon and join if you want more of this! Thank you!'
+    )
+    plug_post = {
+        'id': '2',
+        'text': plug[:120],
+        'note_tweet': {
+            'text': plug,
+            'entities': {'urls': [{
+                'url': 'https://t.co/AAAAAAAAAA',
+                'expanded_url': 'https://www.patreon.com/AndrewJTalon/posts/example',
+            }]},
+        },
+        'edit_history_post_ids': ['2'],
+    }
+    plug_rec = build_year_record(fresh_year, plug_post, {}, 4, 2)
+    plug_body = clean_flirt_extract(
+        letter_body(plug_rec['text'], plug_rec['body_offset']), plug_rec['entities_urls'])
+    if plug_body != sentinel or '#Malfoid' in plug_body or 'Halloween' in plug_body:
+        sys.exit('self-test: Flirt extract kept a heading, hashtag, or author note')
+    if 'patreon' in plug_body.lower() or 't.co' in plug_body or '---' in plug_body:
+        sys.exit('self-test: Flirt extract cleaning left an end note')
+    glued = clean_flirt_extract(
+        'The last sentence stays.\n\nhttps://t.co/BBBBBBBBBB https://t.co/CCCCCCCCCC',
+        [
+            {'url': 'https://t.co/BBBBBBBBBB', 'expanded_url': 'https://x.com/DodgerWing/status/1'},
+            {'url': 'https://t.co/CCCCCCCCCC', 'expanded_url': 'https://www.patreon.com/x'},
+        ])
+    if glued != 'The last sentence stays.':
+        sys.exit('self-test: a trailing link glued to the last sentence was not removed')
+    kept = 'One scene.\n\n---\n\nThe next scene.'
+    if clean_flirt_extract(kept, []) != kept:
+        sys.exit('self-test: an internal scene break was removed')
+    whole = 'The whole chapter stays.\n\nThe last line stays.'
+    if clean_flirt_extract(whole, []) != whole:
+        sys.exit('self-test: a chapter with no end note was truncated')
+    if sentinel in json.dumps(plug_rec.get('heading')):
+        sys.exit('self-test: the Flirt heading caption included the chapter')
 
     if json.dumps(love.get('chapters'), sort_keys=True) != love_chapters:
         sys.exit('self-test: Love at Second Sight chapters changed')
@@ -3441,7 +3790,8 @@ def self_test(d):
     if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
         sys.exit('self-test: CatholicComedy chapters changed')
 
-    print('self-test ok (%d parts)' % shown)
+    print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars)'
+          % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1]))
 
 
 def main():

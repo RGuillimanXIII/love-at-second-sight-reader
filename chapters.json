@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and Flirt. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and Flirt are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, with a link to each original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and Flirt. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, and CatholicComedy's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
  },
  "updated": "2026-12-02",
  "series": [
@@ -1855,11 +1855,12 @@
   {
    "id": "flirt",
    "title": "Flirt",
-   "kind": "embed",
+   "kind": "extracted",
    "ingest": "year",
    "include_in_preview_alt": true,
-   "blurb": "Long-form posts on X. Each chapter is read in the official post embed. The chapter text is not copied here.",
-   "page_credit": "Long-form posts, read in the official X embeds.",
+   "blurb": "Long-form posts on X. Each chapter is shown here, with hashtags and author notes left off, and a link to the original post.",
+   "page_credit": "Long-form posts, shown here. Each chapter links to the original post.",
+   "media_dir": "flirt/media",
    "author": {
     "username": "DodgerWing",
     "id": "1531338334852681729",
