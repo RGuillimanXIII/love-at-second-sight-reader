@@ -242,6 +242,22 @@
      "article_id": "2127418861523763200",
      "article_url": "https://x.com/i/article/2127418861523763200",
      "cover_url": "https://pbs.twimg.com/media/HYYcOCPWEAE-XkN.jpg"
+    },
+    {
+     "arc": "book2",
+     "chapter": 15,
+     "post_ids": [
+      "2128323495050293651"
+     ],
+     "date": "2026-12-03",
+     "title": "Chapter 15",
+     "summary": "Who would have thought I'd be writing this long enough to do a full Christmas chapter in December. Funny.",
+     "text": "Who would have thought I'd be writing this long enough to do a full Christmas chapter in December. Funny.",
+     "article_title": "Love at Second Sight Chapter 15",
+     "needs_review": true,
+     "article_id": "2128323285490270208",
+     "article_url": "https://x.com/i/article/2128323285490270208",
+     "cover_url": "https://pbs.twimg.com/media/HYlS2ZKXQAEYWco.jpg"
     }
    ],
    "excluded": {},
@@ -267,7 +283,9 @@
     "2127547029794468140": "reply",
     "2127588617157583084": "reply",
     "2127588763098640452": "reply",
-    "2127760370765062204": "reply"
+    "2127760370765062204": "reply",
+    "2127788397813252170": "not a Love at Second Sight chapter article",
+    "2128323538717212893": "not a Love at Second Sight chapter article"
    },
    "posts_cache": {
     "2127545629823918390": {
@@ -299,9 +317,27 @@
      "text": "@PunishedJ4n1X I'm aware lol.",
      "article_title": null,
      "article_id": null
+    },
+    "2127788397813252170": {
+     "created_at": "2026-12-01T15:34:21.000Z",
+     "text": "We're exploring Christmas in the next chapter!",
+     "article_title": null,
+     "article_id": null
+    },
+    "2128323495050293651": {
+     "created_at": "2026-12-03T03:00:38.000Z",
+     "text": "Who would have thought I'd be writing this long enough to do a full Christmas chapter in December. Funny.",
+     "article_title": "Love at Second Sight Chapter 15",
+     "article_id": "2128323285490270208"
+    },
+    "2128323538717212893": {
+     "created_at": "2026-12-03T03:00:48.000Z",
+     "text": "",
+     "article_title": null,
+     "article_id": null
     }
    },
-   "newest_post_id": "2127760370765062204"
+   "newest_post_id": "2128323538717212893"
   },
   {
    "id": "letters-to-my-cousin",
