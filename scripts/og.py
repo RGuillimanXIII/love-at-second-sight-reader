@@ -55,7 +55,7 @@ PRESETS = {
         'layout': 'left', 'title': CREAM, 'accent': (214, 140, 96), 'ink': CREAM,
         'muted': (186, 164, 150), 'veil': (14, 16, 20), 'photo_dark': 0.28, 'mark': 'bar',
     },
-    'catholiccomedys-malfoid-stories': {
+    'sanctuarium': {
         'layout': 'center', 'title': (236, 220, 184), 'accent': GOLD, 'ink': CREAM,
         'muted': (206, 196, 176), 'veil': (6, 8, 18), 'photo_dark': 0.50, 'mark': 'diamond',
         # The chapter cover prints its own title along the bottom. Keep the

@@ -58,7 +58,7 @@ def fit(kind, text, start, minimum):
 
 series_lines = [
     "Love at Second Sight  ·  Letters to My Cousin",
-    "Aurondarklord's Malfoid Fics  ·  CatholicComedy's Malfoid Stories",
+    "Aurondarklord's Malfoid Fics  ·  Sanctuarium",
     "BoringBattlecry's Malfoid Stories",
 ]
 author_line = '@Veydrick  ·  @jardiniernormie  ·  @Aurondarklord  ·  @catholic_comedy  ·  @DodgerWing  ·  @BoringBattlecry'

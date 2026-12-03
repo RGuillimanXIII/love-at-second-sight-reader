@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, Flirt, and BoringBattlecry's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
  },
  "updated": "2026-12-03",
  "series": [
@@ -1604,8 +1604,11 @@
    }
   },
   {
-   "id": "catholiccomedys-malfoid-stories",
-   "title": "CatholicComedy's Malfoid Stories",
+   "id": "sanctuarium",
+   "former_paths": [
+    "catholiccomedys-malfoid-stories"
+   ],
+   "title": "Sanctuarium",
    "kind": "article",
    "ingest": "story",
    "include_in_preview_alt": true,

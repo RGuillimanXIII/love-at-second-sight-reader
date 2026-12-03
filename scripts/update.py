@@ -228,7 +228,7 @@ FROZEN_SERIES_IMAGE_ALT = (
     '@Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.'
 )
 # sha256 of assets/og-image.png. The home page keeps this file.
-SITE_OG_SHA256 = 'd1b76daa5fcca811e9e07651e4d13a517044e5165a42f450ed0f42de142d5ad5'
+SITE_OG_SHA256 = 'a528792e820710e73ff6ac243f9ddce59255c06a38e255e2a5d27fc22643010e'
 
 
 def removed_series_reason(series):
@@ -3480,7 +3480,7 @@ def self_test(d):
     letters_chapters = json.dumps(letters.get('chapters'), sort_keys=True)
     auron_saved = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     auron_chapters = json.dumps(auron_saved.get('chapters'), sort_keys=True)
-    comedy_saved = next(s for s in d['series'] if s['id'] == 'catholiccomedys-malfoid-stories')
+    comedy_saved = next(s for s in d['series'] if s['id'] == 'sanctuarium')
     comedy_chapters_snap = json.dumps(comedy_saved.get('chapters'), sort_keys=True)
     flirt_saved = next((s for s in d['series'] if s['id'] == 'flirt'), None)
     if flirt_saved is None:
@@ -3852,9 +3852,13 @@ def self_test(d):
     if boy_at < 0 or king_at < boy_at:
         sys.exit('self-test: the page does not list The King after The Boy Who Lived')
 
-    comedy = next((s for s in d['series'] if s['id'] == 'catholiccomedys-malfoid-stories'), None)
+    comedy = next((s for s in d['series'] if s['id'] == 'sanctuarium'), None)
     if not comedy:
-        sys.exit('self-test: CatholicComedy series is missing')
+        sys.exit('self-test: Sanctuarium series is missing')
+    if comedy.get('title') != 'Sanctuarium':
+        sys.exit('self-test: Sanctuarium display title is wrong')
+    if comedy.get('former_paths') != ['catholiccomedys-malfoid-stories']:
+        sys.exit('self-test: old Sanctuarium path is missing from former_paths')
     if comedy.get('ingest') != 'story':
         sys.exit('self-test: CatholicComedy series is not ingest story')
     if str((comedy.get('author') or {}).get('id')) != '1392155728375259143':
@@ -3912,16 +3916,64 @@ def self_test(d):
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
     if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
         sys.exit('self-test: CatholicComedy page is missing chapter 15')
-    if 'catholiccomedys-malfoid-stories-c-15' not in comedy_html:
+    if 'sanctuarium-c-15' not in comedy_html:
         sys.exit('self-test: chapter 15 anchor is missing')
+    if 'catholiccomedys-malfoid-stories' in comedy_html:
+        sys.exit('self-test: Sanctuarium listing still uses the old series id')
     if 'Chapter Fifteen' in comedy_html or 'Book One (Sanctuarium)' in comedy_html:
         sys.exit('self-test: the Book One title was not normalized on the page')
-    if 'catholiccomedys-malfoid-stories/' not in home_hash_script(d['series']):
-        sys.exit('self-test: home hash script lost CatholicComedy')
+    home_script = home_hash_script(d['series'])
+    if "location.replace('sanctuarium/' + h);" not in home_script:
+        sys.exit('self-test: home hash script lost Sanctuarium')
+    if "h === '#catholiccomedys-malfoid-stories'" not in home_script:
+        sys.exit('self-test: home hash script dropped the old Sanctuarium path')
+    if "h = '#sanctuarium-' + h.substring(33);" not in home_script:
+        sys.exit('self-test: home hash script does not map old chapter anchors')
+    redirect = alias_redirect(comedy, 'catholiccomedys-malfoid-stories', site_root(d.get('site') or {}))
+    for needle in (
+        'rel="canonical" href="https://rguillimanxiii.github.io/malfoid-reader/sanctuarium/"',
+        'http-equiv="refresh" content="0; url=../sanctuarium/"',
+        'var oldId = "catholiccomedys-malfoid-stories";',
+        'var newId = "sanctuarium";',
+        "h = '#' + newId + '-' + h.substring(oldId.length + 2);",
+        "location.replace('../sanctuarium/' + h);",
+        '<title>Sanctuarium</title>',
+    ):
+        if needle not in redirect:
+            sys.exit('self-test: Sanctuarium redirect generator is missing %s' % needle)
+    redirect_path = os.path.join(ROOT, 'catholiccomedys-malfoid-stories', 'index.html')
+    if not os.path.isfile(redirect_path):
+        sys.exit('self-test: old Sanctuarium path has no redirect; run --build')
+    if open(redirect_path, encoding='utf-8').read() != redirect:
+        sys.exit('self-test: old Sanctuarium path redirect is stale; run --build')
+    series_page_path = os.path.join(ROOT, 'sanctuarium', 'index.html')
+    if not os.path.isfile(series_page_path):
+        sys.exit('self-test: Sanctuarium page is missing; run --build')
+    series_html = open(series_page_path, encoding='utf-8').read()
+    for needle in (
+        '<title>Sanctuarium by @catholic_comedy</title>',
+        '<h1>Sanctuarium</h1>',
+        'property="og:title" content="Sanctuarium by @catholic_comedy"',
+        'name="twitter:title" content="Sanctuarium by @catholic_comedy"',
+        'og/sanctuarium.png',
+        'Sanctuarium by @catholic_comedy — Malfoid story reader',
+        'id="sanctuarium"',
+        'id="sanctuarium-c-15"',
+        'id="sanctuarium-sanctuarium"',
+    ):
+        if needle not in series_html:
+            sys.exit('self-test: Sanctuarium page is missing %s' % needle)
+    if "CatholicComedy's Malfoid Stories" in series_html or 'CatholicComedy&#x27;s Malfoid Stories' in series_html:
+        sys.exit('self-test: Sanctuarium page still uses the old display title')
+    home_html = open(INDEX, encoding='utf-8').read()
+    if "CatholicComedy's Malfoid Stories" in home_html or 'CatholicComedy&#x27;s Malfoid Stories' in home_html:
+        sys.exit('self-test: home page still uses the old display title')
+    if 'href="sanctuarium/"' not in home_html:
+        sys.exit('self-test: home page does not link to Sanctuarium')
 
     fresh = {
-        'id': 'catholiccomedys-malfoid-stories',
-        'title': "CatholicComedy's Malfoid Stories",
+        'id': 'sanctuarium',
+        'title': 'Sanctuarium',
         'kind': 'article',
         'ingest': 'story',
         'author': {'username': 'catholic_comedy', 'id': '1392155728375259143', 'name': 'CatholicComedy'},

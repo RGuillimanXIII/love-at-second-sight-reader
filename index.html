@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Malfoid story reader</title>
-<meta name="description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 15 chapters. Letters to My Cousin by @jardiniernormie, 20 parts (1–19, including 4.5). Aurondarklord&#x27;s Malfoid Fics by @Aurondarklord, 28 articles. CatholicComedy&#x27;s Malfoid Stories by @catholic_comedy, 15 chapters. Flirt by @DodgerWing, 32 chapters. BoringBattlecry&#x27;s Malfoid Stories by @BoringBattlecry, 20 articles.">
+<meta name="description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 15 chapters. Letters to My Cousin by @jardiniernormie, 20 parts (1–19, including 4.5). Aurondarklord&#x27;s Malfoid Fics by @Aurondarklord, 28 articles. Sanctuarium by @catholic_comedy, 15 chapters. Flirt by @DodgerWing, 32 chapters. BoringBattlecry&#x27;s Malfoid Stories by @BoringBattlecry, 20 articles.">
 <link rel="canonical" href="https://rguillimanxiii.github.io/malfoid-reader/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Malfoid story reader">
 <meta property="og:url" content="https://rguillimanxiii.github.io/malfoid-reader/">
 <meta property="og:title" content="Malfoid story reader">
-<meta property="og:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 15 chapters. Letters to My Cousin by @jardiniernormie, 20 parts (1–19, including 4.5). Aurondarklord&#x27;s Malfoid Fics by @Aurondarklord, 28 articles. CatholicComedy&#x27;s Malfoid Stories by @catholic_comedy, 15 chapters. Flirt by @DodgerWing, 32 chapters. BoringBattlecry&#x27;s Malfoid Stories by @BoringBattlecry, 20 articles.">
+<meta property="og:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 15 chapters. Letters to My Cousin by @jardiniernormie, 20 parts (1–19, including 4.5). Aurondarklord&#x27;s Malfoid Fics by @Aurondarklord, 28 articles. Sanctuarium by @catholic_comedy, 15 chapters. Flirt by @DodgerWing, 32 chapters. BoringBattlecry&#x27;s Malfoid Stories by @BoringBattlecry, 20 articles.">
 <meta property="og:image" content="https://rguillimanxiii.github.io/malfoid-reader/assets/og-image.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -18,7 +18,7 @@
 <meta property="og:image:alt" content="Malfoid story reader. Stories by @Veydrick, @jardiniernormie, @Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Malfoid story reader">
-<meta name="twitter:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 15 chapters. Letters to My Cousin by @jardiniernormie, 20 parts (1–19, including 4.5). Aurondarklord&#x27;s Malfoid Fics by @Aurondarklord, 28 articles. CatholicComedy&#x27;s Malfoid Stories by @catholic_comedy, 15 chapters. Flirt by @DodgerWing, 32 chapters. BoringBattlecry&#x27;s Malfoid Stories by @BoringBattlecry, 20 articles.">
+<meta name="twitter:description" content="Unofficial Malfoid story reader. Love at Second Sight by @Veydrick, 15 chapters. Letters to My Cousin by @jardiniernormie, 20 parts (1–19, including 4.5). Aurondarklord&#x27;s Malfoid Fics by @Aurondarklord, 28 articles. Sanctuarium by @catholic_comedy, 15 chapters. Flirt by @DodgerWing, 32 chapters. BoringBattlecry&#x27;s Malfoid Stories by @BoringBattlecry, 20 articles.">
 <meta name="twitter:image" content="https://rguillimanxiii.github.io/malfoid-reader/assets/og-image.png">
 <meta name="twitter:image:alt" content="Malfoid story reader. Stories by @Veydrick, @jardiniernormie, @Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.">
 <meta name="twitter:widgets:theme" content="dark">
@@ -83,7 +83,11 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
   } else if (h === '#aurondarklords-malfoid-fics' || h.indexOf('#aurondarklords-malfoid-fics-') === 0) {
     location.replace('aurondarklords-malfoid-fics/' + h);
   } else if (h === '#catholiccomedys-malfoid-stories' || h.indexOf('#catholiccomedys-malfoid-stories-') === 0) {
-    location.replace('catholiccomedys-malfoid-stories/' + h);
+    if (h === '#catholiccomedys-malfoid-stories') h = '#sanctuarium';
+    else if (h.indexOf('#catholiccomedys-malfoid-stories-') === 0) h = '#sanctuarium-' + h.substring(33);
+    location.replace('sanctuarium/' + h);
+  } else if (h === '#sanctuarium' || h.indexOf('#sanctuarium-') === 0) {
+    location.replace('sanctuarium/' + h);
   } else if (h === '#flirt' || h.indexOf('#flirt-') === 0) {
     location.replace('flirt/' + h);
   } else if (h === '#boringbattlecrys-malfoid-stories' || h.indexOf('#boringbattlecrys-malfoid-stories-') === 0) {
@@ -97,7 +101,7 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
 <header class="hero">
   <p class="kicker">Unofficial reader</p>
   <h1>Malfoid story reader</h1>
-  <p class="credit">An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord&#x27;s Malfoid Fics, CatholicComedy&#x27;s Malfoid Stories, Flirt, and BoringBattlecry&#x27;s Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord&#x27;s Malfoid Fics, CatholicComedy&#x27;s Malfoid Stories, and BoringBattlecry&#x27;s Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author&#x27;s permission, and Flirt is shown here, each with a link to the original post.</p>
+  <p class="credit">An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord&#x27;s Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry&#x27;s Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord&#x27;s Malfoid Fics, Sanctuarium, and BoringBattlecry&#x27;s Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author&#x27;s permission, and Flirt is shown here, each with a link to the original post.</p>
   
   <p class="meta">Each series is in story order. Last checked 2026-12-03.</p>
 </header>
@@ -106,13 +110,13 @@ article.short h4 .n{display:inline-block;min-width:2.6rem;color:var(--accent);fo
 <li><h2><a href="love-at-second-sight/">Love at Second Sight</a></h2><p class="byline">by <a href="https://x.com/Veydrick" target="_blank" rel="noopener"><b>Veydrick (@Veydrick)</b></a></p><p class="sum">15 chapters. X Articles. Each chapter opens the official article on X.</p><p class="orig"><a class="btn go" href="love-at-second-sight/">Open the series</a></p></li>
 <li><h2><a href="letters-to-my-cousin/">Letters to My Cousin</a></h2><p class="byline">by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener"><b>jardiniernormie (@jardiniernormie)</b></a></p><p class="sum">20 parts (1–19, including 4.5). Letters posted on X, shown here with the author&#x27;s permission. Each part has its own page and links to the original post.</p><p class="orig"><a class="btn go" href="letters-to-my-cousin/">Open the series</a></p></li>
 <li><h2><a href="aurondarklords-malfoid-fics/">Aurondarklord&#x27;s Malfoid Fics</a></h2><p class="byline">by <a href="https://x.com/Aurondarklord" target="_blank" rel="noopener"><b>Aurondarklord yearns for Malfoid (@Aurondarklord)</b></a></p><p class="sum">28 articles. One chronology of X Articles, in the author&#x27;s in-universe order. Articles open on X. The stories are not copied here.</p><p class="orig"><a class="btn go" href="aurondarklords-malfoid-fics/">Open the series</a></p></li>
-<li><h2><a href="catholiccomedys-malfoid-stories/">CatholicComedy&#x27;s Malfoid Stories</a></h2><p class="byline">by <a href="https://x.com/catholic_comedy" target="_blank" rel="noopener"><b>CatholicComedy (@catholic_comedy)</b></a></p><p class="sum">15 chapters. Story X Articles, in chapter order. Each chapter opens on X. The stories are not copied here.</p><p class="orig"><a class="btn go" href="catholiccomedys-malfoid-stories/">Open the series</a></p></li>
+<li><h2><a href="sanctuarium/">Sanctuarium</a></h2><p class="byline">by <a href="https://x.com/catholic_comedy" target="_blank" rel="noopener"><b>CatholicComedy (@catholic_comedy)</b></a></p><p class="sum">15 chapters. Story X Articles, in chapter order. Each chapter opens on X. The stories are not copied here.</p><p class="orig"><a class="btn go" href="sanctuarium/">Open the series</a></p></li>
 <li><h2><a href="flirt/">Flirt</a></h2><p class="byline">by <a href="https://x.com/DodgerWing" target="_blank" rel="noopener"><b>DodgerWing (@DodgerWing)</b></a></p><p class="sum">32 chapters. Chapters posted on X, each on its own page. Hashtags and author notes are left off. Each chapter links to the original post.</p><p class="orig"><a class="btn go" href="flirt/">Open the series</a></p></li>
 <li><h2><a href="boringbattlecrys-malfoid-stories/">BoringBattlecry&#x27;s Malfoid Stories</a></h2><p class="byline">by <a href="https://x.com/BoringBattlecry" target="_blank" rel="noopener"><b>Boring Battlecry (@BoringBattlecry)</b></a></p><p class="sum">20 articles. Story X Articles, in story order. Each article opens on X. The stories are not copied here.</p><p class="orig"><a class="btn go" href="boringbattlecrys-malfoid-stories/">Open the series</a></p></li>
 </ul>
 </main>
 <footer class="foot">
-  This is an unofficial fan reading list. <a href="love-at-second-sight/">Love at Second Sight</a> by <a href="https://x.com/Veydrick" target="_blank" rel="noopener">@Veydrick</a>. <a href="letters-to-my-cousin/">Letters to My Cousin</a> by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener">@jardiniernormie</a>. <a href="aurondarklords-malfoid-fics/">Aurondarklord&#x27;s Malfoid Fics</a> by <a href="https://x.com/Aurondarklord" target="_blank" rel="noopener">@Aurondarklord</a>. <a href="catholiccomedys-malfoid-stories/">CatholicComedy&#x27;s Malfoid Stories</a> by <a href="https://x.com/catholic_comedy" target="_blank" rel="noopener">@catholic_comedy</a>. <a href="flirt/">Flirt</a> by <a href="https://x.com/DodgerWing" target="_blank" rel="noopener">@DodgerWing</a>. <a href="boringbattlecrys-malfoid-stories/">BoringBattlecry&#x27;s Malfoid Stories</a> by <a href="https://x.com/BoringBattlecry" target="_blank" rel="noopener">@BoringBattlecry</a>. The words and images belong to their authors. Please read, like, and repost them on X. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
+  This is an unofficial fan reading list. <a href="love-at-second-sight/">Love at Second Sight</a> by <a href="https://x.com/Veydrick" target="_blank" rel="noopener">@Veydrick</a>. <a href="letters-to-my-cousin/">Letters to My Cousin</a> by <a href="https://x.com/jardiniernormie" target="_blank" rel="noopener">@jardiniernormie</a>. <a href="aurondarklords-malfoid-fics/">Aurondarklord&#x27;s Malfoid Fics</a> by <a href="https://x.com/Aurondarklord" target="_blank" rel="noopener">@Aurondarklord</a>. <a href="sanctuarium/">Sanctuarium</a> by <a href="https://x.com/catholic_comedy" target="_blank" rel="noopener">@catholic_comedy</a>. <a href="flirt/">Flirt</a> by <a href="https://x.com/DodgerWing" target="_blank" rel="noopener">@DodgerWing</a>. <a href="boringbattlecrys-malfoid-stories/">BoringBattlecry&#x27;s Malfoid Stories</a> by <a href="https://x.com/BoringBattlecry" target="_blank" rel="noopener">@BoringBattlecry</a>. The words and images belong to their authors. Please read, like, and repost them on X. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
 </footer>
 
 </body>
