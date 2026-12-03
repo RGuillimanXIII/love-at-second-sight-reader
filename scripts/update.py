@@ -65,6 +65,16 @@ Usage:
       name, or a new section named for that story, never a holding section.
       Non-articles are skipped and are not embedded. Article plain text and
       preview text are dropped before a chapter is stored.
+      @BoringBattlecry posts are story X Articles only. The story name is
+      the title's story prefix: text before ", part N", " -- ", or
+      " - Part N" / " - Epilogue", or the quoted name in Part N of "Story".
+      "An Ordinary Sunday" is the same story as "An Average Sunday". The
+      card joins the arc whose articles already use that prefix, at the end
+      of the arc, or starts a section named for the story. A sequel with a
+      new title stays its own section. Nothing is placed in a holding arc.
+      Non-articles are skipped. The display title is the official article
+      title. Article plain text and preview text are dropped before a
+      chapter is stored.
       @DodgerWing posts are Flirt chapters only when the note text matches a
       Year/Chapter #Malfoid heading (Year N, then Chapter M, then a rule).
       Chapter 1 is the Year line and a rule with no Chapter line. The word
@@ -106,6 +116,22 @@ SANCTUARIUM_CHAPTER_RE = re.compile(
     r'(?:sanctuarium|santuarium),\s*chapter\s+(\d+)\b', re.I)
 # "Name, Chapter N" or "Name, Chapter N: subtitle" — the story is Name.
 STORY_CHAPTER_RE = re.compile(r'^(.*?),\s*chapter\s+\d+\b', re.I)
+# BoringBattlecry titles name the story, then a part. "Part 1.5" and "Part V"
+# both count. A double dash separates a subtitle ("Unfinished Story -- …").
+PREFIX_PART_NUM = r'(?:\d+(?:\.\d+)?|[ivxlcdm]+)'
+PREFIX_PART_OF_RE = re.compile(
+    r'(?i)^part\s+' + PREFIX_PART_NUM + r'\s+of\s+(.+?)\s*$')
+PREFIX_COMMA_PART_RE = re.compile(
+    r'(?i)^(.+?),\s*part\s+' + PREFIX_PART_NUM + r'\b.*$')
+PREFIX_DASH_PART_RE = re.compile(
+    r'(?i)^(.+?)\s+-\s+(?:part\s+' + PREFIX_PART_NUM + r'|epilogue)\b.*$')
+# The epilogue was titled "An Ordinary Sunday" for the Average Sunday story.
+PREFIX_STORY_ALIASES = {
+    'an average sunday': 'An Average Sunday',
+    'an ordinary sunday': 'An Average Sunday',
+    'average sunday': 'An Average Sunday',
+    'ordinary sunday': 'An Average Sunday',
+}
 INDEX_DATE_RE = re.compile(
     r'\s*\((?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\s+\d{1,2}\)\s*$',
     re.I)
@@ -182,10 +208,10 @@ REMOVED_USERNAMES = frozenset((
 # until the home image itself changes.
 FROZEN_SERIES_IMAGE_ALT = (
     'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
-    '@Aurondarklord, @catholic_comedy, and @DodgerWing.'
+    '@Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.'
 )
 # sha256 of assets/og-image.png. The home page keeps this file.
-SITE_OG_SHA256 = '7992d5cc9487dfc5bb2301647208c961bc2b97c9ec960374669b60d91f63c4fb'
+SITE_OG_SHA256 = 'd1b76daa5fcca811e9e07651e4d13a517044e5165a42f450ed0f42de142d5ad5'
 
 
 def removed_series_reason(series):
@@ -279,7 +305,7 @@ def assert_no_body(series):
                 sys.exit('refusing to store a letter body on a chapter row of %s; it belongs in the sidecar' % sid)
         limit_captions(series, ('summary', 'title', 'caption'))
         return
-    if ingest_mode(series) in ('fic', 'story') or kind == 'mixed':
+    if ingest_mode(series) in ('fic', 'story', 'prefix') or kind == 'mixed':
         for ch in series.get('chapters', []):
             if ch.get('text'):
                 sys.exit('refusing to store a post body on %s' % sid)
@@ -414,7 +440,7 @@ def default_arc(series, n):
     # use the not-yet-placed arc. Shorts still do.
     if ingest_mode(series) == 'short':
         return 'new'
-    if ingest_mode(series) in ('fic', 'story'):
+    if ingest_mode(series) in ('fic', 'story', 'prefix'):
         arcs = [a for a in (series.get('arcs') or []) if a.get('id') and a['id'] != 'new']
         if ingest_mode(series) == 'story':
             for a in arcs:
@@ -1310,6 +1336,19 @@ def cache_post(series, pid, p, extra):
             cover = (extra or {}).get('cover_url')
             if cover:
                 rec['cover_url'] = cover
+    elif mode == 'prefix':
+        # Official title or article id only. Never the announcement or the article body.
+        redact_article_body(p)
+        title = article_title(p).strip()
+        aid = fic_article_id(p) if attached_article(p) else None
+        if title or aid:
+            if title:
+                rec['article_title'] = title[:CAPTION_LIMIT]
+            if aid:
+                rec['article_id'] = aid
+            cover = (extra or {}).get('cover_url')
+            if cover:
+                rec['cover_url'] = cover
     elif mode == 'fic':
         # Title or article id only. Never the announcement, the story, or article plain_text.
         title = article_title(p).strip()
@@ -1384,6 +1423,8 @@ def ingest(d, files):
             ingest_fics(series, rows)
         elif mode == 'story':
             ingest_stories(series, rows)
+        elif mode == 'prefix':
+            ingest_prefix(series, rows)
         elif mode == 'year':
             ingest_years(series, rows)
         else:
@@ -1835,6 +1876,147 @@ def ingest_fics(series, rows):
     print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
 
 
+def prefix_story_name(title):
+    """Story name for a BoringBattlecry article.
+
+    The prefix is the title before a part or epilogue marker. "Part N of
+    Story" uses the quoted or trailing name. "An Ordinary Sunday" is the
+    An Average Sunday story. A sequel whose title does not share that
+    prefix stays a different story.
+    """
+    title = re.sub(r'\s+', ' ', (title or '')).strip()
+    title = title.replace('\u2014', ' -- ').replace('\u2013', ' -- ')
+    title = re.sub(r'\s+', ' ', title).strip()
+    name = title
+    of_part = PREFIX_PART_OF_RE.match(title)
+    comma_part = PREFIX_COMMA_PART_RE.match(title)
+    if of_part:
+        name = of_part.group(1).strip().strip('"\u201c\u201d').strip()
+    elif comma_part and comma_part.group(1).strip():
+        name = comma_part.group(1).strip()
+    elif ' -- ' in title:
+        name = title.split(' -- ', 1)[0].strip() or title
+    else:
+        dash_part = PREFIX_DASH_PART_RE.match(title)
+        if dash_part and dash_part.group(1).strip():
+            name = dash_part.group(1).strip()
+    mapped = PREFIX_STORY_ALIASES.get(norm_title(name))
+    return mapped or name or 'Untitled'
+
+
+def arc_matching_prefix(series, name):
+    """Arc whose articles already use this story prefix. Arc "new" is ignored."""
+    key = norm_title(name)
+    if not key:
+        return None
+    found = None
+    for ch in series.get('chapters') or []:
+        arc = ch.get('arc')
+        if not arc or arc == 'new':
+            continue
+        ch_title = ch.get('article_title') or ch.get('title') or ''
+        if norm_title(prefix_story_name(ch_title)) == key:
+            found = arc
+    return found
+
+
+def place_prefix_chapter(series, entry):
+    """Place a BoringBattlecry article by story prefix. Never a holding arc.
+
+    The card goes at the end of the arc whose articles share that prefix.
+    Otherwise a new arc titled with the story name is created. needs_review
+    is not set. The official title is left as the display title.
+    """
+    title = entry.get('article_title') or entry.get('title') or ''
+    name = prefix_story_name(title)
+    arc_id = arc_matching_prefix(series, name)
+    if not arc_id:
+        arc_id = arc_by_title(series, name)
+    if not arc_id or arc_id == 'new':
+        arc_id = add_story_arc(series, name)
+    entry.pop('needs_review', None)
+    insert_at_arc_end(series, entry, arc_id)
+    if entry.get('arc') == 'new':
+        sys.exit('refusing to place a story article in the holding arc')
+    return arc_id
+
+
+def prefix_row_key(row):
+    p = row[0]
+    created = p.get('created_at') or ''
+    pid = latest_edit_id(p)
+    return (created, int(pid) if str(pid).isdigit() else 0)
+
+
+def ingest_prefix(series, rows):
+    """BoringBattlecry: story X Articles only, placed by story prefix.
+
+    Sections follow the first chapter's date. A later part is inserted at
+    the end of the arc whose articles share its prefix, so "Part 1.5 of
+    Properly" stays under Properly and "An Ordinary Sunday - Epilogue"
+    stays under An Average Sunday. A title that shares no prefix starts a
+    section named for that story. Sequels with a new title stay separate.
+    Nothing is marked needs_review or put in a holding arc. Non-articles
+    are skipped. The announcement and article plain_text / preview_text
+    are not stored. The display title is the official article title.
+    """
+    seen = known_post_ids(series)
+    added, skipped = [], []
+    for p, media in sorted(rows, key=prefix_row_key):
+        redact_article_body(p)
+        pid = str(p['id'])
+        latest = latest_edit_id(p)
+        edits = edit_ids_of(p)
+        touch_newest(series, pid, latest)
+        if any(eid in seen for eid in edits):
+            for eid in edits:
+                if eid in seen:
+                    continue
+                remember_skipped(series, seen, eid, 'earlier edit')
+            continue
+        for eid in edits:
+            if eid != latest and eid not in seen:
+                remember_skipped(series, seen, eid, 'earlier edit')
+        seen.add(latest)
+        cover = cover_url_of(p, media)
+        kind, info = classify_story(p, series)
+        if kind == 'article':
+            aid = fic_article_id(p)
+            official = info
+            entry = {
+                'kind': 'article', 'post_ids': [latest],
+                'date': (p.get('created_at') or '')[:10],
+                'title': official,
+                'article_title': official}
+            if not entry['date']:
+                entry.pop('date')
+            if aid:
+                entry['article_id'] = aid
+                entry['article_url'] = 'https://x.com/i/article/%s' % aid
+                if aid not in seen:
+                    seen.add(aid)
+            if cover:
+                entry['cover_url'] = cover
+            arc_id = place_prefix_chapter(series, entry)
+            cache_post(series, latest, p, {'cover_url': cover} if cover else {})
+            added.append((latest, arc_id, entry.get('title') or official))
+        else:
+            why = info or 'not an X Article'
+            series.setdefault('skipped', {})[latest] = why
+            aid = fic_article_id(p) if attached_article(p) else None
+            if aid and aid not in seen and aid != latest:
+                series.setdefault('skipped', {})[aid] = why
+                seen.add(aid)
+            skipped.append((latest, why))
+    print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
+    for a in added:
+        print('  + %s %s | %s' % a)
+    print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
+    for s in skipped:
+        print('  - %s [%s]' % (s[0], s[1]))
+    print('[%s] newest_post_id = %s' % (series['id'], series.get('newest_post_id')))
+
+
 def story_row_key(row):
     p = row[0]
     created = p.get('created_at') or ''
@@ -2260,7 +2442,7 @@ def chapter_kind(series, ch):
 def series_uses_embed(series):
     if series.get('kind') == 'embed':
         return True
-    if series.get('kind') != 'mixed' and ingest_mode(series) not in ('fic', 'story'):
+    if series.get('kind') != 'mixed' and ingest_mode(series) not in ('fic', 'story', 'prefix'):
         return False
     return any(chapter_kind(series, ch) == 'embed' for ch in series.get('chapters') or [])
 
@@ -2275,6 +2457,8 @@ def count_label(series):
         return '%d articles' % articles
     if ingest_mode(series) == 'story':
         return '%d chapters' % n
+    if ingest_mode(series) == 'prefix':
+        return '%d articles' % n
     if ingest_mode(series) == 'short':
         return '%d shorts' % n
     labels = [label_of(ch) for ch in series.get('chapters') or []]
@@ -2302,7 +2486,7 @@ def story_positions(series):
 def entry_label(series, ch, pos):
     if ingest_mode(series) == 'story' and ch.get('chapter') is not None:
         return label_of(ch)
-    if ingest_mode(series) in ('short', 'fic', 'story'):
+    if ingest_mode(series) in ('short', 'fic', 'story', 'prefix'):
         return str(pos[id(ch)])
     return label_of(ch)
 
@@ -2320,6 +2504,8 @@ def format_note(series):
         return "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here."
     if ingest_mode(series) == 'story':
         return 'Story X Articles, in chapter order. Each chapter opens on X. The stories are not copied here.'
+    if ingest_mode(series) == 'prefix':
+        return 'Story X Articles, in story order. Each article opens on X. The stories are not copied here.'
     if ingest_mode(series) == 'short':
         return 'Short stories on X, in in-universe order, read in the official post embeds.'
     if ingest_mode(series) == 'year':
@@ -2739,7 +2925,7 @@ def build(d):
         if extracted:
             extracted_total += shown
             verify_vendored_media(series, load_sidecar(series))
-        elif ingest_mode(series) in ('fic', 'story'):
+        elif ingest_mode(series) in ('fic', 'story', 'prefix'):
             for ch in series['chapters']:
                 if chapter_kind(series, ch) == 'embed':
                     embed_total += 1
@@ -2789,7 +2975,7 @@ def build(d):
         if extracted and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page
                           or '<div class="letter">' in page):
             sys.exit('extracted series page must not embed an X post or carry the extract')
-        if ingest_mode(series) == 'story' and (
+        if ingest_mode(series) in ('story', 'prefix') and (
                 'platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page):
             sys.exit('story series page must not embed an X post')
         write_html(os.path.join(ROOT, series_dir(series), 'index.html'), page)
@@ -3255,6 +3441,10 @@ def self_test(d):
     if flirt_saved is None:
         sys.exit('self-test: Flirt series is missing')
     flirt_chapters_snap = json.dumps(flirt_saved.get('chapters'), sort_keys=True)
+    battle_saved = next((s for s in d['series'] if s['id'] == 'boringbattlecrys-malfoid-stories'), None)
+    if battle_saved is None:
+        sys.exit('self-test: BoringBattlecry series is missing')
+    battle_chapters_snap = json.dumps(battle_saved.get('chapters'), sort_keys=True)
     if any(s.get('id') in REMOVED_SERIES_IDS for s in d['series']):
         sys.exit('self-test: Karla series is still registered')
     if love.get('kind') == 'extracted':
@@ -3392,11 +3582,11 @@ def self_test(d):
         sys.exit('self-test: preview alt still names Karla')
     expect_alt = (
         'Malfoid story reader. Stories by @Veydrick, @jardiniernormie, '
-        '@Aurondarklord, @catholic_comedy, and @DodgerWing.'
+        '@Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.'
     )
     if FROZEN_SERIES_IMAGE_ALT != expect_alt:
         sys.exit('self-test: frozen preview alt does not name the listed authors')
-    if '@catholic_comedy' not in FROZEN_SERIES_IMAGE_ALT or '@DodgerWing' not in FROZEN_SERIES_IMAGE_ALT:
+    if '@catholic_comedy' not in FROZEN_SERIES_IMAGE_ALT or '@DodgerWing' not in FROZEN_SERIES_IMAGE_ALT or '@BoringBattlecry' not in FROZEN_SERIES_IMAGE_ALT:
         sys.exit('self-test: preview alt omits a listed author')
     if preview_alt('Malfoid story reader', d['series']) != FROZEN_SERIES_IMAGE_ALT:
         sys.exit('self-test: home preview alt does not match the frozen series alt')
@@ -3773,6 +3963,8 @@ def self_test(d):
         sys.exit('self-test: CatholicComedy chapters changed')
     if json.dumps(flirt_saved.get('chapters'), sort_keys=True) != flirt_chapters_snap:
         sys.exit('self-test: Flirt chapters changed')
+    if json.dumps(battle_saved.get('chapters'), sort_keys=True) != battle_chapters_snap:
+        sys.exit('self-test: BoringBattlecry chapters changed')
 
     if flirt_saved.get('kind') != 'extracted' or flirt_saved.get('ingest') != 'year':
         sys.exit('self-test: Flirt is not an extracted year series')
@@ -4144,6 +4336,265 @@ def self_test(d):
         sys.exit('self-test: Aurondarklord chapters changed')
     if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
         sys.exit('self-test: CatholicComedy chapters changed')
+    if json.dumps(battle_saved.get('chapters'), sort_keys=True) != battle_chapters_snap:
+        sys.exit('self-test: BoringBattlecry chapters changed')
+
+    battle = battle_saved
+    if battle.get('ingest') != 'prefix' or battle.get('kind') != 'article':
+        sys.exit('self-test: BoringBattlecry series is not an article prefix series')
+    if str((battle.get('author') or {}).get('id')) != '1565617877180375042':
+        sys.exit('self-test: BoringBattlecry author id mismatch')
+    if (battle.get('author') or {}).get('username') != 'BoringBattlecry':
+        sys.exit('self-test: BoringBattlecry username mismatch')
+    if battle.get('source_query') != 'from:BoringBattlecry -is:retweet':
+        sys.exit('self-test: BoringBattlecry source_query mismatch')
+    if battle.get('include_in_preview_alt') is False:
+        sys.exit('self-test: BoringBattlecry is missing from the preview alt')
+    if battle.get('non_fic_article_titles') not in ([], None):
+        sys.exit('self-test: BoringBattlecry non_fic_article_titles is not empty')
+    if battle.get('newest_post_id') != '2128321373676154992':
+        sys.exit('self-test: BoringBattlecry newest_post_id is not the latest article')
+    battle_rows = battle.get('chapters') or []
+    if len(battle_rows) != 20:
+        sys.exit('self-test: expected 20 BoringBattlecry articles, got %d' % len(battle_rows))
+    battle_expect = [
+        ('Missed Opportunity', '2115502100440617297', '2115492698559741952', 'Missed Opportunity'),
+        ('Properly', '2116213114936971646', '2116211264095461376', 'Properly'),
+        ('Part 1.5 of "Properly"', '2119857310864494647', '2119856821686947840', 'Properly'),
+        ('I will be home by six', '2117473350230376565', '2117465677837582336', 'I will be home by six'),
+        ('Yearning is a two way street', '2119147300907819163', '2119146624408776704', 'Yearning is a two way street'),
+        ('Unfinished Story -- Before you go', '2121908440469504186', '2121907442120265728', 'Unfinished Story'),
+        ('Stay a while, part 1', '2122675249569247718', '2122672680893558784', 'Stay a while'),
+        ('Stay a while, part 2', '2122675490070671545', '2122673064181657600', 'Stay a while'),
+        ('The long way home', '2123151509945045032', '2123148194372546560', 'The long way home'),
+        ('Settling in, part 1', '2124385906031222895', '2124383382507331584', 'Settling in'),
+        ('Settling in, part 2', '2124386015397707789', '2124383624988426240', 'Settling in'),
+        ('Settling in, part 3', '2124386095810965624', '2124383827061514240', 'Settling in'),
+        ('An Average Sunday -- Part 1: Breakfast and the Burrow', '2126576964949483944', '2126574416553291776', 'An Average Sunday'),
+        ('An Average Sunday -- Part 2: The Great Conspiracy', '2126672315224097058', '2126671880237002752', 'An Average Sunday'),
+        ('An Average Sunday - Part 3: Lily and Her Three Gentlemen', '2126772572503093704', '2126772237017444353', 'An Average Sunday'),
+        ('An Average Sunday - Part 4: Seven Gowns and a Few Secrets', '2126963559171035466', '2126962705097441280', 'An Average Sunday'),
+        ('An Average Sunday - Part V: Recalculating', '2127069085049467032', '2127068370046492672', 'An Average Sunday'),
+        ('An Average Sunday - Part VI: Home at last', '2127333144386802099', '2127332678626107392', 'An Average Sunday'),
+        ('An Ordinary Sunday - Epilogue', '2127341490556780637', '2127340797745909760', 'An Average Sunday'),
+        ("In Merlin's Name", '2128321373676154992', '2128320085815144448', "In Merlin's Name"),
+    ]
+    arc_title = {a.get('id'): a.get('title') for a in battle.get('arcs') or []}
+    got_battle = [
+        (ch.get('title'), (ch.get('post_ids') or [None])[0], ch.get('article_id'),
+         arc_title.get(ch.get('arc')))
+        for ch in battle_rows]
+    if got_battle != battle_expect:
+        sys.exit('self-test: BoringBattlecry reading order or sections are wrong')
+    section_counts = []
+    for arc in battle.get('arcs') or []:
+        n = sum(1 for ch in battle_rows if ch.get('arc') == arc.get('id'))
+        if n:
+            section_counts.append((arc.get('title'), n))
+    expect_sections = [
+        ('Missed Opportunity', 1), ('Properly', 2), ('I will be home by six', 1),
+        ('Yearning is a two way street', 1), ('Unfinished Story', 1), ('Stay a while', 2),
+        ('The long way home', 1), ('Settling in', 3), ('An Average Sunday', 7),
+        ("In Merlin's Name", 1),
+    ]
+    if section_counts != expect_sections:
+        sys.exit('self-test: BoringBattlecry sections are %s' % (section_counts,))
+    if any(ch.get('needs_review') or ch.get('arc') == 'new' or ch.get('text') for ch in battle_rows):
+        sys.exit('self-test: a BoringBattlecry article was held for review or stored a body')
+    battle_blob = json.dumps(battle)
+    if 'plain_text' in battle_blob or 'preview_text' in battle_blob:
+        sys.exit('self-test: BoringBattlecry stored an article body field')
+    for ch in battle_rows:
+        if ch.get('kind') == 'embed' or not ch.get('article_url') or not ch.get('cover_url'):
+            sys.exit('self-test: a BoringBattlecry card is missing its article link or cover')
+        if ch.get('article_title') != ch.get('title'):
+            sys.exit('self-test: a BoringBattlecry display title is not the official title')
+    for rec in (battle.get('posts_cache') or {}).values():
+        if rec.get('text') or 'plain_text' in rec or 'preview_text' in rec:
+            sys.exit('self-test: BoringBattlecry cache stored a post body')
+    rendered_battle = series_arcs(battle)
+    if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_battle):
+        sys.exit('self-test: BoringBattlecry still has a holding arc')
+    _nav, battle_html, battle_shown = listing_html(battle)
+    if battle_shown != 20:
+        sys.exit('self-test: BoringBattlecry page did not render 20 articles')
+    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'not yet placed'):
+        if banned.lower() in battle_html.lower():
+            sys.exit('self-test: BoringBattlecry page contains %s' % banned)
+    if battle_html.count('Read the article on X') != 20 or battle_html.count('Announcement post') != 20:
+        sys.exit('self-test: BoringBattlecry cards are missing article or announcement links')
+    sunday_at = battle_html.find('An Average Sunday - Part VI: Home at last')
+    epilogue_at = battle_html.find('An Ordinary Sunday - Epilogue')
+    merlin_at = battle_html.find('In Merlin')
+    if sunday_at < 0 or epilogue_at < sunday_at or merlin_at < epilogue_at:
+        sys.exit('self-test: the epilogue is not in An Average Sunday before In Merlin\'s Name')
+    if 'id="boringbattlecrys-malfoid-stories-stay-a-while"' not in battle_html:
+        sys.exit('self-test: Stay a while is not its own section')
+    if 'id="boringbattlecrys-malfoid-stories-settling-in"' not in battle_html:
+        sys.exit('self-test: Settling in is not its own section')
+    if 'id="boringbattlecrys-malfoid-stories-unfinished-story"' not in battle_html:
+        sys.exit('self-test: Unfinished Story is not its own section')
+    if 'boringbattlecrys-malfoid-stories/' not in home_hash_script(d['series']):
+        sys.exit('self-test: home hash script lost BoringBattlecry')
+    for title, name in (
+        ('Missed Opportunity', 'Missed Opportunity'),
+        ('Part 1.5 of "Properly"', 'Properly'),
+        ('Unfinished Story -- Before you go', 'Unfinished Story'),
+        ('Stay a while, part 2', 'Stay a while'),
+        ('An Average Sunday - Part V: Recalculating', 'An Average Sunday'),
+        ('An Ordinary Sunday - Epilogue', 'An Average Sunday'),
+        ('An Ordinary Sunday — Part VII: Later', 'An Average Sunday'),
+        ('Part 2 of "Properly"', 'Properly'),
+        ("In Merlin's Name", "In Merlin's Name"),
+        ('A Brand New Tale', 'A Brand New Tale'),
+    ):
+        if prefix_story_name(title) != name:
+            sys.exit('self-test: story prefix of %r was %r' % (title, prefix_story_name(title)))
+
+    fresh_prefix = {
+        'id': 'boringbattlecry-trial',
+        'title': "BoringBattlecry's Malfoid Stories",
+        'kind': 'article',
+        'ingest': 'prefix',
+        'author': {'username': 'BoringBattlecry', 'id': '1565617877180375042', 'name': 'Boring Battlecry'},
+        'non_fic_article_titles': [],
+        'arcs': [],
+        'chapters': [],
+        'skipped': {},
+    }
+    secret_body = 'SECRET BODY MUST NOT BE STORED'
+    secret_preview = 'SECRET PREVIEW MUST NOT BE STORED'
+    announce = 'ANNOUNCEMENT_CAPTION_MUST_NOT_BE_STORED'
+
+    def prefix_row(pid, aid, title, created, article=True, repost=False):
+        post = {
+            'id': pid,
+            'author_id': '1565617877180375042',
+            'created_at': created,
+            'text': announce + ' ' + secret_body,
+        }
+        if repost:
+            post['referenced_tweets'] = [{'type': 'retweeted', 'id': '1'}]
+        if article and not repost:
+            post['article'] = {
+                'title': title,
+                'plain_text': secret_body,
+                'preview_text': secret_preview,
+                'cover_media': {'url': 'https://pbs.twimg.com/media/%s.jpg' % pid},
+            }
+            post['entities'] = {'urls': [{
+                'expanded_url': 'https://x.com/i/article/%s' % aid}]}
+        elif not article:
+            post['note_tweet'] = {'text': secret_body}
+        return (post, {})
+
+    scrambled = [
+        prefix_row('2128321373676154992', '2128320085815144448', "In Merlin's Name", '2026-12-03T02:52:12.000Z'),
+        prefix_row('2119857310864494647', '2119856821686947840', 'Part 1.5 of "Properly"', '2026-11-09T18:19:02.000Z'),
+        prefix_row('2127341490556780637', '2127340797745909760', 'An Ordinary Sunday - Epilogue', '2026-11-30T09:58:30.000Z'),
+        prefix_row('2115502100440617297', '2115492698559741952', 'Missed Opportunity', '2026-10-28T17:52:59.000Z'),
+        prefix_row('2122675490070671545', '2122673064181657600', 'Stay a while, part 2', '2026-11-17T12:57:28.000Z'),
+        prefix_row('2121908440469504186', '2121907442120265728', 'Unfinished Story -- Before you go', '2026-11-15T10:09:30.000Z'),
+        prefix_row('2116213114936971646', '2116211264095461376', 'Properly', '2026-10-30T16:58:18.000Z'),
+        prefix_row('2124386095810965624', '2124383827061514240', 'Settling in, part 3', '2026-11-22T06:14:49.000Z'),
+        prefix_row('2126576964949483944', '2126574416553291776', 'An Average Sunday -- Part 1: Breakfast and the Burrow', '2026-11-28T07:20:32.000Z'),
+        prefix_row('2127333144386802099', '2127332678626107392', 'An Average Sunday - Part VI: Home at last', '2026-11-30T09:25:20.000Z'),
+        prefix_row('2117473350230376565', '2117465677837582336', 'I will be home by six', '2026-11-03T04:26:02.000Z'),
+        prefix_row('2124385906031222895', '2124383382507331584', 'Settling in, part 1', '2026-11-22T06:14:03.000Z'),
+        prefix_row('2123151509945045032', '2123148194372546560', 'The long way home', '2026-11-18T20:29:00.000Z'),
+        prefix_row('2127069085049467032', '2127068370046492672', 'An Average Sunday - Part V: Recalculating', '2026-11-29T15:56:03.000Z'),
+        prefix_row('2119147300907819163', '2119146624408776704', 'Yearning is a two way street', '2026-11-07T19:17:43.000Z'),
+        prefix_row('2122675249569247718', '2122672680893558784', 'Stay a while, part 1', '2026-11-17T12:56:31.000Z'),
+        prefix_row('2126772572503093704', '2126772237017444353', 'An Average Sunday - Part 3: Lily and Her Three Gentlemen', '2026-11-28T20:17:49.000Z'),
+        prefix_row('2124386015397707789', '2124383624988426240', 'Settling in, part 2', '2026-11-22T06:14:29.000Z'),
+        prefix_row('2126963559171035466', '2126962705097441280', 'An Average Sunday - Part 4: Seven Gowns and a Few Secrets', '2026-11-29T08:56:44.000Z'),
+        prefix_row('2126672315224097058', '2126671880237002752', 'An Average Sunday -- Part 2: The Great Conspiracy', '2026-11-28T13:39:26.000Z'),
+        prefix_row('2115105982346915903', '0', 'Yearning is a two way street', '2026-10-27T15:38:57.000Z', article=False),
+        prefix_row('2123303028216234264', '0', '', '2026-11-19T06:31:05.000Z', article=False, repost=True),
+    ]
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_prefix(fresh_prefix, scrambled)
+    fresh_arc_title = {a.get('id'): a.get('title') for a in fresh_prefix.get('arcs') or []}
+    fresh_got = [
+        (ch.get('title'), (ch.get('post_ids') or [None])[0], ch.get('article_id'),
+         fresh_arc_title.get(ch.get('arc')))
+        for ch in fresh_prefix['chapters']]
+    if fresh_got != battle_expect:
+        sys.exit('self-test: a scrambled BoringBattlecry ingest did not rebuild the ten sections')
+    if chapter_by_post(fresh_prefix, '2115105982346915903') or chapter_by_post(fresh_prefix, '2123303028216234264'):
+        sys.exit('self-test: a non-article was ingested for BoringBattlecry')
+    if fresh_prefix.get('skipped', {}).get('2115105982346915903') != 'not an X Article':
+        sys.exit('self-test: a note_tweet was not skipped as not an X Article')
+    if fresh_prefix.get('skipped', {}).get('2123303028216234264') != 'repost':
+        sys.exit('self-test: a repost was not skipped')
+    fresh_blob = json.dumps(fresh_prefix)
+    if secret_body in fresh_blob or secret_preview in fresh_blob or announce in fresh_blob or 'plain_text' in fresh_blob:
+        sys.exit('self-test: an article body or announcement was stored for BoringBattlecry')
+    if any(ch.get('arc') == 'new' or ch.get('needs_review') for ch in fresh_prefix['chapters']):
+        sys.exit('self-test: a new BoringBattlecry article was segregated for review')
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_prefix(fresh_prefix, [
+            prefix_row('3001', '4001', 'Stay a while, part 3', '2026-12-04T00:00:00.000Z'),
+            prefix_row('3002', '4002', 'An Ordinary Sunday - Part VII: Later', '2026-12-04T01:00:00.000Z'),
+            prefix_row('3003', '4003', 'Part 2 of "Properly"', '2026-12-04T02:00:00.000Z'),
+            prefix_row('3004', '4004', 'Unfinished Story -- The next day', '2026-12-04T03:00:00.000Z'),
+            prefix_row('3005', '4005', 'Settling in, part 4', '2026-12-04T04:00:00.000Z'),
+            prefix_row('3006', '4006', 'A Brand New Tale', '2026-12-04T05:00:00.000Z'),
+            prefix_row('3007', '4007', '', '2026-12-04T06:00:00.000Z', article=False),
+        ])
+    def prefix_arc(pid):
+        ch = chapter_by_post(fresh_prefix, pid)
+        if not ch:
+            return None
+        return fresh_arc_title_of(ch.get('arc'))
+    def fresh_arc_title_of(arc_id):
+        for a in fresh_prefix.get('arcs') or []:
+            if a.get('id') == arc_id:
+                return a.get('title')
+        return None
+    if prefix_arc('3001') != 'Stay a while' or prefix_arc('3005') != 'Settling in':
+        sys.exit('self-test: a sequel part did not stay in its own section')
+    if prefix_arc('3002') != 'An Average Sunday':
+        sys.exit('self-test: a later Ordinary Sunday part left An Average Sunday')
+    if prefix_arc('3003') != 'Properly':
+        sys.exit('self-test: Part N of "Properly" did not join Properly')
+    if prefix_arc('3004') != 'Unfinished Story':
+        sys.exit('self-test: an Unfinished Story sequel was merged into Stay a while')
+    if prefix_arc('3006') != 'A Brand New Tale':
+        sys.exit('self-test: an unmatched title did not start its own section')
+    if fresh_prefix['arcs'][-1].get('title') != 'A Brand New Tale':
+        sys.exit('self-test: a new story section was not added at the end')
+    if chapter_by_post(fresh_prefix, '3007') is not None:
+        sys.exit('self-test: a later non-article was ingested')
+    if any(ch.get('arc') == 'new' or ch.get('needs_review') for ch in fresh_prefix['chapters']):
+        sys.exit('self-test: a future BoringBattlecry article was segregated for review')
+    stay = [ch.get('title') for ch in fresh_prefix['chapters'] if fresh_arc_title_of(ch.get('arc')) == 'Stay a while']
+    if stay != ['Stay a while, part 1', 'Stay a while, part 2', 'Stay a while, part 3']:
+        sys.exit('self-test: Stay a while did not keep its own parts in order')
+    sunday = [ch.get('title') for ch in fresh_prefix['chapters'] if fresh_arc_title_of(ch.get('arc')) == 'An Average Sunday']
+    if sunday[-1] != 'An Ordinary Sunday - Part VII: Later' or 'An Ordinary Sunday - Epilogue' not in sunday:
+        sys.exit('self-test: the epilogue was not kept with An Average Sunday')
+    if 'needs_review' in buf.getvalue() or 'arc "new"' in buf.getvalue():
+        sys.exit('self-test: prefix placement still reports a holding arc')
+    _nav, prefix_html, _shown = listing_html(fresh_prefix)
+    for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', secret_body):
+        if banned in prefix_html:
+            sys.exit('self-test: prefix listing embeds a post or copies a body')
+
+    if json.dumps(love.get('chapters'), sort_keys=True) != love_chapters:
+        sys.exit('self-test: Love at Second Sight chapters changed')
+    if json.dumps(letters.get('chapters'), sort_keys=True) != letters_chapters:
+        sys.exit('self-test: Letters to My Cousin chapters changed')
+    if json.dumps(auron_saved.get('chapters'), sort_keys=True) != auron_chapters:
+        sys.exit('self-test: Aurondarklord chapters changed')
+    if json.dumps(comedy_saved.get('chapters'), sort_keys=True) != comedy_chapters_snap:
+        sys.exit('self-test: CatholicComedy chapters changed')
+    if json.dumps(flirt_saved.get('chapters'), sort_keys=True) != flirt_chapters_snap:
+        sys.exit('self-test: Flirt chapters changed')
+    if json.dumps(battle_saved.get('chapters'), sort_keys=True) != battle_chapters_snap:
+        sys.exit('self-test: BoringBattlecry chapters changed')
 
     check_series_previews(d)
 
@@ -4252,6 +4703,20 @@ def main():
                 entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
             if c.get('cover_url'):
                 entry['cover_url'] = c['cover_url']
+        elif ingest_mode(series) == 'prefix':
+            if not a.summary:
+                entry.pop('summary', None)
+            if not entry.get('date'):
+                entry.pop('date', None)
+            entry['kind'] = 'article'
+            official = c.get('article_title') or entry['title']
+            entry['title'] = a.title or official
+            entry['article_title'] = a.title or official
+            if c.get('article_id'):
+                entry['article_id'] = c['article_id']
+                entry['article_url'] = c.get('article_url') or ('https://x.com/i/article/%s' % c['article_id'])
+            if c.get('cover_url'):
+                entry['cover_url'] = c['cover_url']
         elif ingest_mode(series) == 'year':
             entry.pop('text', None)
             caption = c.get('caption') or ''
@@ -4281,6 +4746,8 @@ def main():
             place_fic_chapter(series, entry)
         elif ingest_mode(series) == 'story' and not a.arc and not a.after:
             place_story_chapter(series, entry, entry.get('article_title') or entry.get('title'))
+        elif ingest_mode(series) == 'prefix' and not a.arc and not a.after:
+            place_prefix_chapter(series, entry)
         elif ingest_mode(series) == 'year' and not a.after:
             if not entry.get('arc'):
                 entry['arc'] = a.arc or default_arc(series, None)

@@ -3,9 +3,9 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and Flirt. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, and CatholicComedy's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, Flirt, and BoringBattlecry's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, CatholicComedy's Malfoid Stories, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
  },
- "updated": "2026-12-02",
+ "updated": "2026-12-03",
  "series": [
   {
    "id": "love-at-second-sight",
@@ -2453,6 +2453,450 @@
     "2117311142544781363": "earlier edit of year 4 chapter 16",
     "2120592406492192864": "earlier edit of year 4 chapter 22",
     "2126026497295053001": "earlier edit of year 4 chapter 30"
+   }
+  },
+  {
+   "id": "boringbattlecrys-malfoid-stories",
+   "title": "BoringBattlecry's Malfoid Stories",
+   "kind": "article",
+   "ingest": "prefix",
+   "include_in_preview_alt": true,
+   "blurb": "Story X Articles. Each story uses the official title and cover, and opens the article on X. The announcement post is linked and is not embedded. The article body is not copied.",
+   "page_credit": "Posted as X Articles.",
+   "author": {
+    "username": "BoringBattlecry",
+    "id": "1565617877180375042",
+    "name": "Boring Battlecry"
+   },
+   "source_query": "from:BoringBattlecry -is:retweet",
+   "updated": "2026-12-03",
+   "non_fic_article_titles": [],
+   "arcs": [
+    {
+     "id": "missed-opportunity",
+     "title": "Missed Opportunity"
+    },
+    {
+     "id": "properly",
+     "title": "Properly"
+    },
+    {
+     "id": "i-will-be-home-by-six",
+     "title": "I will be home by six"
+    },
+    {
+     "id": "yearning-is-a-two-way-street",
+     "title": "Yearning is a two way street"
+    },
+    {
+     "id": "unfinished-story",
+     "title": "Unfinished Story"
+    },
+    {
+     "id": "stay-a-while",
+     "title": "Stay a while"
+    },
+    {
+     "id": "the-long-way-home",
+     "title": "The long way home"
+    },
+    {
+     "id": "settling-in",
+     "title": "Settling in"
+    },
+    {
+     "id": "an-average-sunday",
+     "title": "An Average Sunday"
+    },
+    {
+     "id": "in-merlin-s-name",
+     "title": "In Merlin's Name"
+    }
+   ],
+   "chapters": [
+    {
+     "kind": "article",
+     "post_ids": [
+      "2115502100440617297"
+     ],
+     "date": "2026-10-28",
+     "title": "Missed Opportunity",
+     "article_title": "Missed Opportunity",
+     "article_id": "2115492698559741952",
+     "article_url": "https://x.com/i/article/2115492698559741952",
+     "cover_url": "https://pbs.twimg.com/media/HVu9e0SX0AArdON.jpg",
+     "arc": "missed-opportunity"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2116213114936971646"
+     ],
+     "date": "2026-10-30",
+     "title": "Properly",
+     "article_title": "Properly",
+     "article_id": "2116211264095461376",
+     "article_url": "https://x.com/i/article/2116211264095461376",
+     "cover_url": "https://pbs.twimg.com/media/HV5LK72X0AAI4jg.jpg",
+     "arc": "properly"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2119857310864494647"
+     ],
+     "date": "2026-11-09",
+     "title": "Part 1.5 of \"Properly\"",
+     "article_title": "Part 1.5 of \"Properly\"",
+     "article_id": "2119856821686947840",
+     "article_url": "https://x.com/i/article/2119856821686947840",
+     "cover_url": "https://pbs.twimg.com/media/HWs-uF-WUAEIYdt.jpg",
+     "arc": "properly"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2117473350230376565"
+     ],
+     "date": "2026-11-03",
+     "title": "I will be home by six",
+     "article_title": "I will be home by six",
+     "article_id": "2117465677837582336",
+     "article_url": "https://x.com/i/article/2117465677837582336",
+     "cover_url": "https://pbs.twimg.com/media/HWLGXLvXkAA5SdU.jpg",
+     "arc": "i-will-be-home-by-six"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2119147300907819163"
+     ],
+     "date": "2026-11-07",
+     "title": "Yearning is a two way street",
+     "article_title": "Yearning is a two way street",
+     "article_id": "2119146624408776704",
+     "article_url": "https://x.com/i/article/2119146624408776704",
+     "cover_url": "https://pbs.twimg.com/media/HWi5BzFXoAAJ9Um.jpg",
+     "arc": "yearning-is-a-two-way-street"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2121908440469504186"
+     ],
+     "date": "2026-11-15",
+     "title": "Unfinished Story -- Before you go",
+     "article_title": "Unfinished Story -- Before you go",
+     "article_id": "2121907442120265728",
+     "article_url": "https://x.com/i/article/2121907442120265728",
+     "cover_url": "https://pbs.twimg.com/media/HXKH0KeXgAAPupw.jpg",
+     "arc": "unfinished-story"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2122675249569247718"
+     ],
+     "date": "2026-11-17",
+     "title": "Stay a while, part 1",
+     "article_title": "Stay a while, part 1",
+     "article_id": "2122672680893558784",
+     "article_url": "https://x.com/i/article/2122672680893558784",
+     "cover_url": "https://pbs.twimg.com/media/HXVBh3jWAAAZINZ.jpg",
+     "arc": "stay-a-while"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2122675490070671545"
+     ],
+     "date": "2026-11-17",
+     "title": "Stay a while, part 2",
+     "article_title": "Stay a while, part 2",
+     "article_id": "2122673064181657600",
+     "article_url": "https://x.com/i/article/2122673064181657600",
+     "cover_url": "https://pbs.twimg.com/media/HXVAsoCXwAA6nxh.jpg",
+     "arc": "stay-a-while"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2123151509945045032"
+     ],
+     "date": "2026-11-18",
+     "title": "The long way home",
+     "article_title": "The long way home",
+     "article_id": "2123148194372546560",
+     "article_url": "https://x.com/i/article/2123148194372546560",
+     "cover_url": "https://pbs.twimg.com/media/HXby0luXYAAC66s.jpg",
+     "arc": "the-long-way-home"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2124385906031222895"
+     ],
+     "date": "2026-11-22",
+     "title": "Settling in, part 1",
+     "article_title": "Settling in, part 1",
+     "article_id": "2124383382507331584",
+     "article_url": "https://x.com/i/article/2124383382507331584",
+     "cover_url": "https://pbs.twimg.com/media/HXtUpgZWQAAxzm2.jpg",
+     "arc": "settling-in"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2124386015397707789"
+     ],
+     "date": "2026-11-22",
+     "title": "Settling in, part 2",
+     "article_title": "Settling in, part 2",
+     "article_id": "2124383624988426240",
+     "article_url": "https://x.com/i/article/2124383624988426240",
+     "cover_url": "https://pbs.twimg.com/media/HXtVQATXMAAOOIu.jpg",
+     "arc": "settling-in"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2124386095810965624"
+     ],
+     "date": "2026-11-22",
+     "title": "Settling in, part 3",
+     "article_title": "Settling in, part 3",
+     "article_id": "2124383827061514240",
+     "article_url": "https://x.com/i/article/2124383827061514240",
+     "cover_url": "https://pbs.twimg.com/media/HXtVeCAXIAA1Zgm.jpg",
+     "arc": "settling-in"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2126576964949483944"
+     ],
+     "date": "2026-11-28",
+     "title": "An Average Sunday -- Part 1: Breakfast and the Burrow",
+     "article_title": "An Average Sunday -- Part 1: Breakfast and the Burrow",
+     "article_id": "2126574416553291776",
+     "article_url": "https://x.com/i/article/2126574416553291776",
+     "cover_url": "https://pbs.twimg.com/media/HYMeV_TWcAAY523.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2126672315224097058"
+     ],
+     "date": "2026-11-28",
+     "title": "An Average Sunday -- Part 2: The Great Conspiracy",
+     "article_title": "An Average Sunday -- Part 2: The Great Conspiracy",
+     "article_id": "2126671880237002752",
+     "article_url": "https://x.com/i/article/2126671880237002752",
+     "cover_url": "https://pbs.twimg.com/media/HYN036MXkAASE9D.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2126772572503093704"
+     ],
+     "date": "2026-11-28",
+     "title": "An Average Sunday - Part 3: Lily and Her Three Gentlemen",
+     "article_title": "An Average Sunday - Part 3: Lily and Her Three Gentlemen",
+     "article_id": "2126772237017444353",
+     "article_url": "https://x.com/i/article/2126772237017444353",
+     "cover_url": "https://pbs.twimg.com/media/HYPQIQqW0AAa8qS.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2126963559171035466"
+     ],
+     "date": "2026-11-29",
+     "title": "An Average Sunday - Part 4: Seven Gowns and a Few Secrets",
+     "article_title": "An Average Sunday - Part 4: Seven Gowns and a Few Secrets",
+     "article_id": "2126962705097441280",
+     "article_url": "https://x.com/i/article/2126962705097441280",
+     "cover_url": "https://pbs.twimg.com/media/HYR97oXWAAAsqKZ.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2127069085049467032"
+     ],
+     "date": "2026-11-29",
+     "title": "An Average Sunday - Part V: Recalculating",
+     "article_title": "An Average Sunday - Part V: Recalculating",
+     "article_id": "2127068370046492672",
+     "article_url": "https://x.com/i/article/2127068370046492672",
+     "cover_url": "https://pbs.twimg.com/media/HYTd9BRXAAAhpG6.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2127333144386802099"
+     ],
+     "date": "2026-11-30",
+     "title": "An Average Sunday - Part VI: Home at last",
+     "article_title": "An Average Sunday - Part VI: Home at last",
+     "article_id": "2127332678626107392",
+     "article_url": "https://x.com/i/article/2127332678626107392",
+     "cover_url": "https://pbs.twimg.com/media/HYXN2GlXsAAPSa2.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2127341490556780637"
+     ],
+     "date": "2026-11-30",
+     "title": "An Ordinary Sunday - Epilogue",
+     "article_title": "An Ordinary Sunday - Epilogue",
+     "article_id": "2127340797745909760",
+     "article_url": "https://x.com/i/article/2127340797745909760",
+     "cover_url": "https://pbs.twimg.com/media/HYXVutDWYAAb45W.jpg",
+     "arc": "an-average-sunday"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2128321373676154992"
+     ],
+     "date": "2026-12-03",
+     "title": "In Merlin's Name",
+     "article_title": "In Merlin's Name",
+     "article_id": "2128320085815144448",
+     "article_url": "https://x.com/i/article/2128320085815144448",
+     "cover_url": "https://pbs.twimg.com/media/HYlQfzGWMAA6bLQ.jpg",
+     "arc": "in-merlin-s-name"
+    }
+   ],
+   "newest_post_id": "2128321373676154992",
+   "posts_cache": {
+    "2115502100440617297": {
+     "created_at": "2026-10-28T17:52:59.000Z",
+     "article_title": "Missed Opportunity",
+     "article_id": "2115492698559741952",
+     "cover_url": "https://pbs.twimg.com/media/HVu9e0SX0AArdON.jpg"
+    },
+    "2116213114936971646": {
+     "created_at": "2026-10-30T16:58:18.000Z",
+     "article_title": "Properly",
+     "article_id": "2116211264095461376",
+     "cover_url": "https://pbs.twimg.com/media/HV5LK72X0AAI4jg.jpg"
+    },
+    "2117473350230376565": {
+     "created_at": "2026-11-03T04:26:02.000Z",
+     "article_title": "I will be home by six",
+     "article_id": "2117465677837582336",
+     "cover_url": "https://pbs.twimg.com/media/HWLGXLvXkAA5SdU.jpg"
+    },
+    "2119147300907819163": {
+     "created_at": "2026-11-07T19:17:43.000Z",
+     "article_title": "Yearning is a two way street",
+     "article_id": "2119146624408776704",
+     "cover_url": "https://pbs.twimg.com/media/HWi5BzFXoAAJ9Um.jpg"
+    },
+    "2119857310864494647": {
+     "created_at": "2026-11-09T18:19:02.000Z",
+     "article_title": "Part 1.5 of \"Properly\"",
+     "article_id": "2119856821686947840",
+     "cover_url": "https://pbs.twimg.com/media/HWs-uF-WUAEIYdt.jpg"
+    },
+    "2121908440469504186": {
+     "created_at": "2026-11-15T10:09:30.000Z",
+     "article_title": "Unfinished Story -- Before you go",
+     "article_id": "2121907442120265728",
+     "cover_url": "https://pbs.twimg.com/media/HXKH0KeXgAAPupw.jpg"
+    },
+    "2122675249569247718": {
+     "created_at": "2026-11-17T12:56:31.000Z",
+     "article_title": "Stay a while, part 1",
+     "article_id": "2122672680893558784",
+     "cover_url": "https://pbs.twimg.com/media/HXVBh3jWAAAZINZ.jpg"
+    },
+    "2122675490070671545": {
+     "created_at": "2026-11-17T12:57:28.000Z",
+     "article_title": "Stay a while, part 2",
+     "article_id": "2122673064181657600",
+     "cover_url": "https://pbs.twimg.com/media/HXVAsoCXwAA6nxh.jpg"
+    },
+    "2123151509945045032": {
+     "created_at": "2026-11-18T20:29:00.000Z",
+     "article_title": "The long way home",
+     "article_id": "2123148194372546560",
+     "cover_url": "https://pbs.twimg.com/media/HXby0luXYAAC66s.jpg"
+    },
+    "2124385906031222895": {
+     "created_at": "2026-11-22T06:14:03.000Z",
+     "article_title": "Settling in, part 1",
+     "article_id": "2124383382507331584",
+     "cover_url": "https://pbs.twimg.com/media/HXtUpgZWQAAxzm2.jpg"
+    },
+    "2124386015397707789": {
+     "created_at": "2026-11-22T06:14:29.000Z",
+     "article_title": "Settling in, part 2",
+     "article_id": "2124383624988426240",
+     "cover_url": "https://pbs.twimg.com/media/HXtVQATXMAAOOIu.jpg"
+    },
+    "2124386095810965624": {
+     "created_at": "2026-11-22T06:14:49.000Z",
+     "article_title": "Settling in, part 3",
+     "article_id": "2124383827061514240",
+     "cover_url": "https://pbs.twimg.com/media/HXtVeCAXIAA1Zgm.jpg"
+    },
+    "2126576964949483944": {
+     "created_at": "2026-11-28T07:20:32.000Z",
+     "article_title": "An Average Sunday -- Part 1: Breakfast and the Burrow",
+     "article_id": "2126574416553291776",
+     "cover_url": "https://pbs.twimg.com/media/HYMeV_TWcAAY523.jpg"
+    },
+    "2126672315224097058": {
+     "created_at": "2026-11-28T13:39:26.000Z",
+     "article_title": "An Average Sunday -- Part 2: The Great Conspiracy",
+     "article_id": "2126671880237002752",
+     "cover_url": "https://pbs.twimg.com/media/HYN036MXkAASE9D.jpg"
+    },
+    "2126772572503093704": {
+     "created_at": "2026-11-28T20:17:49.000Z",
+     "article_title": "An Average Sunday - Part 3: Lily and Her Three Gentlemen",
+     "article_id": "2126772237017444353",
+     "cover_url": "https://pbs.twimg.com/media/HYPQIQqW0AAa8qS.jpg"
+    },
+    "2126963559171035466": {
+     "created_at": "2026-11-29T08:56:44.000Z",
+     "article_title": "An Average Sunday - Part 4: Seven Gowns and a Few Secrets",
+     "article_id": "2126962705097441280",
+     "cover_url": "https://pbs.twimg.com/media/HYR97oXWAAAsqKZ.jpg"
+    },
+    "2127069085049467032": {
+     "created_at": "2026-11-29T15:56:03.000Z",
+     "article_title": "An Average Sunday - Part V: Recalculating",
+     "article_id": "2127068370046492672",
+     "cover_url": "https://pbs.twimg.com/media/HYTd9BRXAAAhpG6.jpg"
+    },
+    "2127333144386802099": {
+     "created_at": "2026-11-30T09:25:20.000Z",
+     "article_title": "An Average Sunday - Part VI: Home at last",
+     "article_id": "2127332678626107392",
+     "cover_url": "https://pbs.twimg.com/media/HYXN2GlXsAAPSa2.jpg"
+    },
+    "2127341490556780637": {
+     "created_at": "2026-11-30T09:58:30.000Z",
+     "article_title": "An Ordinary Sunday - Epilogue",
+     "article_id": "2127340797745909760",
+     "cover_url": "https://pbs.twimg.com/media/HYXVutDWYAAb45W.jpg"
+    },
+    "2128321373676154992": {
+     "created_at": "2026-12-03T02:52:12.000Z",
+     "article_title": "In Merlin's Name",
+     "article_id": "2128320085815144448",
+     "cover_url": "https://pbs.twimg.com/media/HYlQfzGWMAA6bLQ.jpg"
+    }
    }
   }
  ]

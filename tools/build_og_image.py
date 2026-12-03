@@ -59,23 +59,25 @@ def fit(kind, text, start, minimum):
 series_lines = [
     "Love at Second Sight  ·  Letters to My Cousin",
     "Aurondarklord's Malfoid Fics  ·  CatholicComedy's Malfoid Stories",
+    "BoringBattlecry's Malfoid Stories",
 ]
-author_line = '@Veydrick  ·  @jardiniernormie  ·  @Aurondarklord  ·  @catholic_comedy  ·  @DodgerWing'
+author_line = '@Veydrick  ·  @jardiniernormie  ·  @Aurondarklord  ·  @catholic_comedy  ·  @DodgerWing  ·  @BoringBattlecry'
 kicker = font('sans', 26)
 title = fit('italic', 'Malfoid story reader', 84, 56)
-sub = fit('italic', series_lines[1], 32, 20)
-by = fit('sans', author_line, 26, 18)
+sub = fit('italic', series_lines[1], 30, 18)
+by = fit('sans', author_line, 24, 16)
 small = font('sans', 22)
 
-center('A N   U N O F F I C I A L   R E A D E R', 108, kicker, GOLD)
-center('Malfoid story reader', 168, title, ROSE)
-cy = 310
+center('A N   U N O F F I C I A L   R E A D E R', 96, kicker, GOLD)
+center('Malfoid story reader', 148, title, ROSE)
+cy = 286
 d.line((W / 2 - 180, cy, W / 2 - 22, cy), fill=GOLD, width=2)
 d.line((W / 2 + 22, cy, W / 2 + 180, cy), fill=GOLD, width=2)
 d.polygon([(W / 2, cy - 8), (W / 2 + 8, cy), (W / 2, cy + 8), (W / 2 - 8, cy)], fill=GOLD)
-center(series_lines[0], 348, sub, CREAM)
-center(series_lines[1], 396, sub, CREAM)
-center(author_line, 456, by, CREAM)
+center(series_lines[0], 318, sub, CREAM)
+center(series_lines[1], 362, sub, CREAM)
+center(series_lines[2], 406, sub, CREAM)
+center(author_line, 462, by, CREAM)
 center('rguillimanxiii.github.io/malfoid-reader', 524, small, MUTED)
 
 out = os.path.join(ROOT, 'assets', 'og-image.png')

@@ -71,6 +71,12 @@ PRESETS = {
         'muted': (214, 176, 184), 'veil': (22, 8, 16), 'glow': (92, 28, 48),
         'photo_dark': 0.0, 'mark': 'circle',
     },
+    'boringbattlecrys-malfoid-stories': {
+        'layout': 'left', 'title': (214, 228, 216), 'accent': (168, 196, 176), 'ink': CREAM,
+        'muted': (176, 196, 184), 'veil': (8, 18, 16), 'photo_dark': 0.46, 'mark': 'bar',
+        # Keep the upper part of a cover that prints its own caption.
+        'keep_top': 0.72,
+    },
 }
 
 ITALIC_CANDIDATES = [
