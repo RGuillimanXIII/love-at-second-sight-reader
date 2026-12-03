@@ -59,10 +59,14 @@ Usage:
       @catholic_comedy posts are story X Articles only. A title matching
       "Sanctuarium, Chapter N" or the typo "Santuarium, Chapter N" is placed
       in the Sanctuarium arc, in chapter order, including a display title
-      that adds a colon subtitle. That match does not use the colon-prefix
-      rule. The index article title in non_fic_article_titles is skipped.
-      Any other new story article is placed in the section for its own story
-      name, or a new section named for that story, never a holding section.
+      that adds a colon subtitle. "Malfoid, Book One (Sanctuarium): Chapter
+      Fifteen: …" is the same chapter: the chapter may be a digit or an
+      English word, and Santuarium in the parentheses is the same typo.
+      The display title is "Sanctuarium, Chapter N: subtitle". That match
+      does not use the colon-prefix rule. The index article title in
+      non_fic_article_titles is skipped. Any other new story article is
+      placed in the section for its own story name, or a new section named
+      for that story, never a holding section.
       Non-articles are skipped and are not embedded. Article plain text and
       preview text are dropped before a chapter is stored.
       @BoringBattlecry posts are story X Articles only. The story name is
@@ -111,9 +115,22 @@ ARTICLE_URL_RE = re.compile(r'https?://(?:www\.)?(?:x|twitter)\.com/i/article/(\
 # CatholicComedy's novel. The official titles have a comma and no colon.
 # Chapters 9 and 13 were published as "Santuarium". Both spellings are one arc.
 # A display title may add ": subtitle"; that colon must not split the arc.
+# Chapter 15's article title is "Malfoid, Book One (Sanctuarium): Chapter
+# Fifteen: …". That is the same arc. The chapter token may be a digit or a word.
 SANCTUARIUM_ARC_TITLE = 'Sanctuarium: the Novel'
 SANCTUARIUM_CHAPTER_RE = re.compile(
     r'(?:sanctuarium|santuarium),\s*chapter\s+(\d+)\b', re.I)
+BOOK_ONE_CHAPTER_RE = re.compile(
+    r'book\s+one\s*\(\s*(?:sanctuarium|santuarium)\s*\)\s*:\s*chapter\s+'
+    r'(\d+|[a-z]+)\b(?:\s*:\s*(.+))?$',
+    re.I)
+CHAPTER_WORDS = {
+    'one': 1, 'two': 2, 'three': 3, 'four': 4, 'five': 5,
+    'six': 6, 'seven': 7, 'eight': 8, 'nine': 9, 'ten': 10,
+    'eleven': 11, 'twelve': 12, 'thirteen': 13, 'fourteen': 14,
+    'fifteen': 15, 'sixteen': 16, 'seventeen': 17, 'eighteen': 18,
+    'nineteen': 19, 'twenty': 20,
+}
 # "Name, Chapter N" or "Name, Chapter N: subtitle" — the story is Name.
 STORY_CHAPTER_RE = re.compile(r'^(.*?),\s*chapter\s+\d+\b', re.I)
 # BoringBattlecry titles name the story, then a part. "Part 1.5" and "Part V"
@@ -1635,9 +1652,41 @@ def redact_article_body(p):
     p.pop('preview_text', None)
 
 
+def chapter_token_number(token):
+    token = (token or '').strip().lower()
+    if token.isdigit():
+        return int(token)
+    return CHAPTER_WORDS.get(token)
+
+
 def sanctuarium_chapter_number(title):
-    m = SANCTUARIUM_CHAPTER_RE.search(title or '')
-    return int(m.group(1)) if m else None
+    """Chapter number for a Sanctuarium title, including the Book One form.
+
+    "Sanctuarium, Chapter 14" and "Santuarium, Chapter 9" use a digit.
+    "Malfoid, Book One (Sanctuarium): Chapter Fifteen: Lord Malfoy" uses a
+    word. Both belong to the one Sanctuarium arc.
+    """
+    title = (title or '').strip()
+    m = SANCTUARIUM_CHAPTER_RE.search(title)
+    if m:
+        return int(m.group(1))
+    m = BOOK_ONE_CHAPTER_RE.search(title)
+    if m:
+        return chapter_token_number(m.group(1))
+    return None
+
+
+def sanctuarium_title_subtitle(official):
+    """Subtitle already published on the article, without a trailing date."""
+    found = re.search(
+        r'(?:sanctuarium|santuarium),\s*chapter\s+\d+\s*:\s*(.+)$',
+        official or '', re.I)
+    if found:
+        return INDEX_DATE_RE.sub('', found.group(1)).strip()
+    book = BOOK_ONE_CHAPTER_RE.search((official or '').strip())
+    if book and book.group(2):
+        return INDEX_DATE_RE.sub('', book.group(2)).strip()
+    return ''
 
 
 def index_subtitle(series, n):
@@ -1666,11 +1715,7 @@ def sanctuarium_display_title(series, official):
     sub = index_subtitle(series, n)
     if not sub:
         # Keep a subtitle already published on the article, and still fix Santuarium.
-        found = re.search(
-            r'(?:sanctuarium|santuarium),\s*chapter\s+\d+\s*:\s*(.+)$',
-            official or '', re.I)
-        if found:
-            sub = INDEX_DATE_RE.sub('', found.group(1)).strip()
+        sub = sanctuarium_title_subtitle(official)
     if sub:
         return '%s: %s' % (base, sub)
     return base
@@ -3487,7 +3532,7 @@ def self_test(d):
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', '<div class="letter">', 'Dear Mr Dursley'):
         if banned in letters_html:
             sys.exit('self-test: Letters contents page contains %s' % banned)
-    if 'href="part-4-5/"' not in letters_html or 'href="part-14/"' not in letters_html or 'href="part-16/"' not in letters_html or 'href="part-17/"' not in letters_html:
+    if 'href="part-4-5/"' not in letters_html or 'href="part-14/"' not in letters_html or 'href="part-16/"' not in letters_html or 'href="part-18/"' not in letters_html:
         sys.exit('self-test: Letters contents links are missing')
     if 'letters-to-my-cousin-c-4-5' not in letters_html or 'letters-to-my-cousin-c-14' not in letters_html:
         sys.exit('self-test: missing part anchors')
@@ -3497,8 +3542,8 @@ def self_test(d):
     if '"letters-to-my-cousin-c-14": "part-14/"' not in letters_script:
         sys.exit('self-test: part 14 anchor does not redirect')
     letters_ordered = ordered_entries(letters)
-    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-17':
-        sys.exit('self-test: Letters entry slugs are not part-1 through part-17')
+    if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-18':
+        sys.exit('self-test: Letters entry slugs are not part-1 through part-18')
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
     letters_page_path = os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')
@@ -3818,13 +3863,15 @@ def self_test(d):
     if index_title not in (comedy.get('non_fic_article_titles') or []):
         sys.exit('self-test: the Malfoid Story Index title is not excluded')
     comedy_chapters = comedy.get('chapters') or []
-    if len(comedy_chapters) != 14:
-        sys.exit('self-test: expected 14 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if len(comedy_chapters) != 15:
+        sys.exit('self-test: expected 15 Sanctuarium chapters, got %d' % len(comedy_chapters))
+    if [a.get('id') for a in comedy.get('arcs') or []] != ['sanctuarium']:
+        sys.exit('self-test: CatholicComedy has a section other than Sanctuarium')
     if any(ch.get('arc') != 'sanctuarium' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter is outside the one arc')
     if any(ch.get('needs_review') or ch.get('arc') == 'new' for ch in comedy_chapters):
         sys.exit('self-test: a Sanctuarium chapter was left for review')
-    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 15)):
+    if [ch.get('chapter') for ch in comedy_chapters] != list(range(1, 16)):
         sys.exit('self-test: Sanctuarium chapters are not in chapter order')
     for ch in comedy_chapters:
         blob = json.dumps(ch)
@@ -3840,19 +3887,35 @@ def self_test(d):
         sys.exit('self-test: chapter 9 typo was not corrected with its subtitle')
     if comedy_chapters[12].get('title') != 'Sanctuarium, Chapter 13: The Ruin':
         sys.exit('self-test: chapter 13 typo was not corrected with its subtitle')
+    ch15 = next(ch for ch in comedy_chapters if ch.get('chapter') == 15)
+    if ch15.get('title') != 'Sanctuarium, Chapter 15: Lord Malfoy' or ch15.get('article_title') != ch15.get('title'):
+        sys.exit('self-test: chapter 15 display title was not normalized')
+    if ch15.get('arc') != 'sanctuarium' or ch15.get('post_ids') != ['2128508874801967245']:
+        sys.exit('self-test: chapter 15 is not the Lord Malfoy announcement in Sanctuarium')
+    if ch15.get('article_id') != '2128173200517259264' or not ch15.get('cover_url'):
+        sys.exit('self-test: chapter 15 is missing its article card')
+    cache15 = (comedy.get('posts_cache') or {}).get('2128508874801967245') or {}
+    if cache15.get('article_title') != 'Sanctuarium, Chapter 15: Lord Malfoy' or cache15.get('text'):
+        sys.exit('self-test: chapter 15 cache kept the raw title or an announcement')
     rendered_comedy = series_arcs(comedy)
     if any(a.get('id') == 'new' or 'not yet placed' in (a.get('title') or '').lower() for a in rendered_comedy):
         sys.exit('self-test: CatholicComedy still has a holding arc')
     _nav, comedy_html, comedy_shown = listing_html(comedy)
-    if comedy_shown != 14:
-        sys.exit('self-test: CatholicComedy page did not render 14 chapters')
+    if comedy_shown != 15:
+        sys.exit('self-test: CatholicComedy page did not render 15 chapters')
     for banned in ('blockquote', 'widgets.js', 'twitter-tweet', 'tw-pending', 'Santuarium', 'not yet placed'):
         if banned.lower() in comedy_html.lower() and banned != 'Santuarium':
             sys.exit('self-test: CatholicComedy page contains %s' % banned)
         if banned == 'Santuarium' and banned in comedy_html:
             sys.exit('self-test: CatholicComedy page still shows the Santuarium typo')
-    if comedy_html.count('Read the article on X') != 14 or comedy_html.count('Announcement post') != 14:
+    if comedy_html.count('Read the article on X') != 15 or comedy_html.count('Announcement post') != 15:
         sys.exit('self-test: CatholicComedy cards are missing article or announcement links')
+    if 'Sanctuarium, Chapter 15: Lord Malfoy' not in comedy_html:
+        sys.exit('self-test: CatholicComedy page is missing chapter 15')
+    if 'catholiccomedys-malfoid-stories-c-15' not in comedy_html:
+        sys.exit('self-test: chapter 15 anchor is missing')
+    if 'Chapter Fifteen' in comedy_html or 'Book One (Sanctuarium)' in comedy_html:
+        sys.exit('self-test: the Book One title was not normalized on the page')
     if 'catholiccomedys-malfoid-stories/' not in home_hash_script(d['series']):
         sys.exit('self-test: home hash script lost CatholicComedy')
 
@@ -3906,6 +3969,12 @@ def self_test(d):
             story_row('8901', '8801', '', '2026-11-01T00:00:00.000Z', article=False),
             story_row('9101', '8101', 'Another Novel, Chapter 1', '2026-12-03T00:00:00.000Z'),
             story_row('9102', '8102', 'A Colon Tale: Opening', '2026-12-04T00:00:00.000Z'),
+            story_row('9015', '8015',
+                      'Malfoid, Book One (Sanctuarium): Chapter Fifteen: Lord Malfoy',
+                      '2026-12-03T15:17:16.000Z'),
+            story_row('9016', '8016',
+                      'Malfoid, Book One (Santuarium): Chapter 16: After Easter (Dec 4)',
+                      '2026-12-04T15:17:16.000Z'),
         ])
     if chapter_by_post(fresh, '2128218628822552600') is not None:
         sys.exit('self-test: the index article was ingested')
@@ -3915,7 +3984,7 @@ def self_test(d):
         sys.exit('self-test: the index article was not skipped')
     got = [(ch.get('chapter'), ch.get('title'), ch.get('arc')) for ch in fresh['chapters']
            if ch.get('arc') == 'sanctuarium']
-    if [row[0] for row in got] != [1, 4, 9, 13]:
+    if [row[0] for row in got] != [1, 4, 9, 13, 15, 16]:
         sys.exit('self-test: typo titles were not grouped in chapter order (%s)' % (got,))
     titles = {row[0]: row[1] for row in got}
     if titles[1] != 'Sanctuarium, Chapter 1: Unless Someone Else':
@@ -3926,6 +3995,16 @@ def self_test(d):
         sys.exit('self-test: Santuarium Chapter 13 was not corrected (%s)' % titles[13])
     if titles[4] != 'Sanctuarium, Chapter 4: You Owe Me, Malfoy':
         sys.exit('self-test: a subtitled Sanctuarium title was split on the colon (%s)' % titles[4])
+    if titles[15] != 'Sanctuarium, Chapter 15: Lord Malfoy':
+        sys.exit('self-test: Book One Chapter Fifteen was not normalized (%s)' % titles.get(15))
+    if titles[16] != 'Sanctuarium, Chapter 16: After Easter':
+        sys.exit('self-test: Book One Chapter 16 kept a date or the Santuarium typo (%s)' % titles.get(16))
+    official15 = 'Malfoid, Book One (Sanctuarium): Chapter Fifteen: Lord Malfoy'
+    if any(norm_title(a.get('title') or '') == norm_title(official15) for a in fresh.get('arcs') or []):
+        sys.exit('self-test: the Book One title started its own section')
+    book = chapter_by_post(fresh, '9015')
+    if not book or book.get('arc') != 'sanctuarium' or book.get('needs_review'):
+        sys.exit('self-test: Book One chapter 15 was not placed in Sanctuarium')
     if any(ch.get('arc') == 'new' or ch.get('needs_review') for ch in fresh['chapters']):
         sys.exit('self-test: a new story article was segregated for review')
     other = chapter_by_post(fresh, '9101')

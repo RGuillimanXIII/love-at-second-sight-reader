@@ -1521,7 +1521,7 @@
     "name": "CatholicComedy"
    },
    "source_query": "from:catholic_comedy -is:retweet",
-   "updated": "2026-12-02",
+   "updated": "2026-12-03",
    "non_fic_article_titles": [
     "The Malfoid Story Index: every story, in one place"
    ],
@@ -1539,7 +1539,8 @@
     "11": "Future Husband",
     "12": "Every. Single. Day.",
     "13": "The Ruin",
-    "14": "Until Easter?"
+    "14": "Until Easter?",
+    "15": "Lord Malfoy"
    },
    "arcs": [
     {
@@ -1744,6 +1745,20 @@
      "cover_url": "https://pbs.twimg.com/media/HYi_I_BaIAAtHtx.jpg",
      "chapter": 14,
      "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2128508874801967245"
+     ],
+     "date": "2026-12-03",
+     "title": "Sanctuarium, Chapter 15: Lord Malfoy",
+     "article_title": "Sanctuarium, Chapter 15: Lord Malfoy",
+     "article_id": "2128173200517259264",
+     "article_url": "https://x.com/i/article/2128173200517259264",
+     "cover_url": "https://pbs.twimg.com/media/HYjJupHXcAIYLK6.jpg",
+     "chapter": 15,
+     "arc": "sanctuarium"
     }
    ],
    "excluded": {
@@ -1910,9 +1925,26 @@
     "2128112950028423304": "not an X Article",
     "2128149633285415203": "not an X Article",
     "2128169945775349935": "not an X Article",
-    "2128190915726504116": "not an X Article"
+    "2128190915726504116": "not an X Article",
+    "2128196557300490454": "not an X Article",
+    "2128196734547312660": "not an X Article",
+    "2128204612847235115": "not an X Article",
+    "2128204670212432174": "not an X Article",
+    "2128214886203478277": "not an X Article",
+    "2128215055179395289": "not an X Article",
+    "2128218844279820660": "not an X Article",
+    "2128223368012763140": "not an X Article",
+    "2128226525166068157": "not an X Article",
+    "2128254082649366665": "not an X Article",
+    "2128275619511513530": "not an X Article",
+    "2128317263707058640": "not an X Article",
+    "2128475021597090067": "not an X Article",
+    "2128489701065502930": "not an X Article",
+    "2128490065756107228": "not an X Article",
+    "2128494549693497453": "not an X Article",
+    "2128505332112445526": "not an X Article"
    },
-   "newest_post_id": "2128190915726504116",
+   "newest_post_id": "2128508874801967245",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -1997,6 +2029,12 @@
      "article_title": "Sanctuarium, Chapter 14: Until Easter?",
      "article_id": "2128160294446768128",
      "cover_url": "https://pbs.twimg.com/media/HYi_I_BaIAAtHtx.jpg"
+    },
+    "2128508874801967245": {
+     "created_at": "2026-12-03T15:17:16.000Z",
+     "article_title": "Sanctuarium, Chapter 15: Lord Malfoy",
+     "article_id": "2128173200517259264",
+     "cover_url": "https://pbs.twimg.com/media/HYjJupHXcAIYLK6.jpg"
     }
    }
   },
