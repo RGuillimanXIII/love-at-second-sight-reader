@@ -847,7 +847,7 @@
    },
    "source_query": "from:Aurondarklord -is:retweet",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2128130941113483746",
+   "newest_post_id": "2128584771764679017",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1277,6 +1277,19 @@
      "article_id": "2127986984643670016",
      "article_url": "https://x.com/i/article/2127986984643670016",
      "cover_url": "https://pbs.twimg.com/media/HYg6TrCXwAAXVWC.jpg"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2128582385507676567"
+     ],
+     "date": "2026-12-03",
+     "title": "The Battle of Hogwarts: Defense Against the Dark Arts",
+     "article_title": "The Battle of Hogwarts: Defense Against the Dark Arts",
+     "article_id": "2128283621534347264",
+     "article_url": "https://x.com/i/article/2128283621534347264",
+     "cover_url": "https://pbs.twimg.com/media/HYk4ml7WQAA8g4m.jpg",
+     "arc": "battle-of-hogwarts"
     }
    ],
    "excluded": {
@@ -1393,7 +1406,74 @@
     "2128120598412902521": "reply",
     "2128123881881800935": "reply",
     "2128124331393761616": "reply",
-    "2128129516379984293": "reply"
+    "2128129516379984293": "reply",
+    "2128133781781430672": "reply",
+    "2128142897442591042": "reply",
+    "2128151925472547059": "quote-only chronology label",
+    "2128159172378177724": "not an X Article",
+    "2128159560812699963": "not an X Article",
+    "2128160831389261906": "reply",
+    "2128163377243460003": "quote-only chronology label",
+    "2128164506388119797": "reply",
+    "2128167912062304686": "quote-only chronology label",
+    "2128168788600537128": "reply",
+    "2128171238610686079": "not an X Article",
+    "2128172818827190722": "quote-only chronology label",
+    "2128173182976962756": "reply",
+    "2128175690952671341": "quote-only chronology label",
+    "2128178542722548130": "quote-only chronology label",
+    "2128180268020232429": "not an X Article",
+    "2128191786749501903": "reply",
+    "2128191892005527870": "quote-only chronology label",
+    "2128192726189383886": "reply",
+    "2128194042156741023": "quote-only chronology label",
+    "2128196210150256754": "quote-only chronology label",
+    "2128196786514735255": "reply",
+    "2128199602704875532": "quote-only chronology label",
+    "2128199850080522311": "reply",
+    "2128200923260272956": "not an X Article",
+    "2128214311130775557": "quote-only chronology label",
+    "2128215551738564952": "quote-only chronology label",
+    "2128222089362756062": "reply",
+    "2128223052894777513": "not a long-form story",
+    "2128224132752159157": "quote-only chronology label",
+    "2128227658571911492": "reply",
+    "2128228748218572862": "reply",
+    "2128232341210337433": "reply",
+    "2128235125850677756": "reply",
+    "2128237479874687151": "reply",
+    "2128261416477929565": "reply",
+    "2128263535071199258": "quote-only chronology label",
+    "2128268934147113125": "reply",
+    "2128269093551710304": "reply",
+    "2128270848515506426": "not an X Article",
+    "2128273468349448341": "reply",
+    "2128273820670673064": "quote-only chronology label",
+    "2128285714920141054": "reply",
+    "2128296973379719625": "reply",
+    "2128313358831194570": "not an X Article",
+    "2128313700935496069": "reply",
+    "2128314253861945601": "not a long-form story",
+    "2128322816625823745": "not an X Article",
+    "2128332341512679659": "not an X Article",
+    "2128332581015871742": "reply",
+    "2128469768210661541": "reply",
+    "2128471061830217761": "reply",
+    "2128471505516572809": "reply",
+    "2128471711855120767": "reply",
+    "2128471919619932556": "reply",
+    "2128473096118321334": "reply",
+    "2128477254804177282": "quote-only chronology label",
+    "2128496220029239767": "reply",
+    "2128497756910346687": "quote-only chronology label",
+    "2128498217386181025": "quote-only chronology label",
+    "2128502196308508927": "reply",
+    "2128506585488281697": "quote-only chronology label",
+    "2128506701251063892": "reply",
+    "2128511527028482225": "quote-only chronology label",
+    "2128583358380945422": "quote-only chronology label",
+    "2128584160000590064": "quote-only chronology label",
+    "2128584771764679017": "quote-only chronology label"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -1632,6 +1712,279 @@
      "article_title": "The Battle of Hogwarts: The King, the Maiden, and the Monster",
      "article_id": "2127986984643670016",
      "cover_url": "https://pbs.twimg.com/media/HYg6TrCXwAAXVWC.jpg"
+    },
+    "2128133781781430672": {
+     "created_at": "2026-12-02T14:26:47.000Z",
+     "title": "@Smith1984Jo No, it doesn't.  This is DOA, it's supposed to "
+    },
+    "2128142897442591042": {
+     "created_at": "2026-12-02T15:03:00.000Z",
+     "title": "@RDiavolos Luna is so fun to write in them because she's so "
+    },
+    "2128151925472547059": {
+     "created_at": "2026-12-02T15:38:52.000Z",
+     "title": "The Battle of Hogwarts: part 16"
+    },
+    "2128159172378177724": {
+     "created_at": "2026-12-02T16:07:40.000Z",
+     "title": "@Yer_Auntie_JuJu No, that's complete BS."
+    },
+    "2128159560812699963": {
+     "created_at": "2026-12-02T16:09:13.000Z",
+     "title": "@RDiavolos I actually don't think she would be good at TRADI"
+    },
+    "2128160831389261906": {
+     "created_at": "2026-12-02T16:14:16.000Z",
+     "title": "@RDiavolos It technically is, but it's not the norm.  It's a"
+    },
+    "2128163377243460003": {
+     "created_at": "2026-12-02T16:24:23.000Z",
+     "title": "I like it better with kaiju and nukes."
+    },
+    "2128164506388119797": {
+     "created_at": "2026-12-02T16:28:52.000Z",
+     "title": "@IstaPhobos Well, my Malfoid fics have kaiju and nukes.  And"
+    },
+    "2128167912062304686": {
+     "created_at": "2026-12-02T16:42:24.000Z",
+     "title": "Bully McGuire was real all along!"
+    },
+    "2128168788600537128": {
+     "created_at": "2026-12-02T16:45:53.000Z",
+     "title": "@ForestFrost9 I write Malfoid fics daily, I’m on the back ha"
+    },
+    "2128171238610686079": {
+     "created_at": "2026-12-02T16:55:37.000Z",
+     "title": "@Yer_Auntie_JuJu This is for the most part not monetized con"
+    },
+    "2128172818827190722": {
+     "created_at": "2026-12-02T17:01:54.000Z",
+     "title": "IMO nuclear weapons are a legitimate exception to 2A because"
+    },
+    "2128173182976962756": {
+     "created_at": "2026-12-02T17:03:21.000Z",
+     "title": "@ThePyromancer @RDiavolos Yeah, she did that.  She Winter La"
+    },
+    "2128175690952671341": {
+     "created_at": "2026-12-02T17:13:18.000Z",
+     "title": "@ThePyromancer Yes, she has a Lovecraft stare.  Credit for t"
+    },
+    "2128178542722548130": {
+     "created_at": "2026-12-02T17:24:38.000Z",
+     "title": "Getting GPT to do the outfit actually wasn't hard.  It was g"
+    },
+    "2128180268020232429": {
+     "created_at": "2026-12-02T17:31:30.000Z",
+     "title": "@xlDutchieDad Thank you for making it, it was a great prompt"
+    },
+    "2128191786749501903": {
+     "created_at": "2026-12-02T18:17:16.000Z",
+     "title": "@Heraclius21 That is amazing, but Pansy's should be green."
+    },
+    "2128191892005527870": {
+     "created_at": "2026-12-02T18:17:41.000Z",
+     "title": "Malfoid brought some lightsabers home after visiting Anakin "
+    },
+    "2128192726189383886": {
+     "created_at": "2026-12-02T18:21:00.000Z",
+     "title": "@Heraclius21 Possibly with Hermione punching her.  Again."
+    },
+    "2128194042156741023": {
+     "created_at": "2026-12-02T18:26:14.000Z"
+    },
+    "2128196210150256754": {
+     "created_at": "2026-12-02T18:34:51.000Z",
+     "title": "Nothing will change, they'll get another woke lunatic."
+    },
+    "2128196786514735255": {
+     "created_at": "2026-12-02T18:37:08.000Z",
+     "title": "@_zaka01 I don't think that's how Penta wants to do it."
+    },
+    "2128199602704875532": {
+     "created_at": "2026-12-02T18:48:19.000Z",
+     "title": "The trad/spiritually boomer right is ultimately just as anti"
+    },
+    "2128199850080522311": {
+     "created_at": "2026-12-02T18:49:18.000Z",
+     "title": "@Sheepfarmer373 The only legitimate use of nukes is to deter"
+    },
+    "2128200923260272956": {
+     "created_at": "2026-12-02T18:53:34.000Z",
+     "title": "@jester1147 I perfectly well believe a private interest shou"
+    },
+    "2128214311130775557": {
+     "created_at": "2026-12-02T19:46:46.000Z",
+     "title": "Why would I want to play a GTA game that punishes me for pla"
+    },
+    "2128215551738564952": {
+     "created_at": "2026-12-02T19:51:42.000Z",
+     "title": "I just want to hear from someone who simultaneously thinks c"
+    },
+    "2128222089362756062": {
+     "created_at": "2026-12-02T20:17:41.000Z",
+     "title": "@Libertybibbledy"
+    },
+    "2128223052894777513": {
+     "created_at": "2026-12-02T20:21:30.000Z",
+     "title": "This is what Luna actually believes."
+    },
+    "2128224132752159157": {
+     "created_at": "2026-12-02T20:25:48.000Z",
+     "title": "Okay, on the one hand, I basically agree with protecting peo"
+    },
+    "2128227658571911492": {
+     "created_at": "2026-12-02T20:39:49.000Z",
+     "title": "@Wanderer071189 But if you use nukes in your revolution agai"
+    },
+    "2128228748218572862": {
+     "created_at": "2026-12-02T20:44:08.000Z",
+     "title": "@rickhfox It is definitely Luna's fantasy.  I think Neville "
+    },
+    "2128232341210337433": {
+     "created_at": "2026-12-02T20:58:25.000Z",
+     "title": "@GaigousAlt For all their complaining about Israel it should"
+    },
+    "2128235125850677756": {
+     "created_at": "2026-12-02T21:09:29.000Z",
+     "title": "@AndrewCFollett Lol, I'm afraid this is the normal kind.  Lu"
+    },
+    "2128237479874687151": {
+     "created_at": "2026-12-02T21:18:50.000Z",
+     "title": "@AndrewCFollett It actually wasn't.  I've a few times now ha"
+    },
+    "2128261416477929565": {
+     "created_at": "2026-12-02T22:53:57.000Z",
+     "title": "@beft_ @PurgeTheXeno no idea."
+    },
+    "2128263535071199258": {
+     "created_at": "2026-12-02T23:02:22.000Z",
+     "title": "Yes, Neville and Luna.  Correct pairing."
+    },
+    "2128268934147113125": {
+     "created_at": "2026-12-02T23:23:49.000Z",
+     "title": "@gnawbone_ It gives you a horrible ending."
+    },
+    "2128269093551710304": {
+     "created_at": "2026-12-02T23:24:27.000Z",
+     "title": "@JamesHojnoien @Yer_Auntie_JuJu They don't, because they thi"
+    },
+    "2128270848515506426": {
+     "created_at": "2026-12-02T23:31:26.000Z",
+     "title": "@voltairepop @IronHeart817876 In my fic, they've been an ite"
+    },
+    "2128273468349448341": {
+     "created_at": "2026-12-02T23:41:50.000Z",
+     "title": "@ForestFrost9 Yes I do."
+    },
+    "2128273820670673064": {
+     "created_at": "2026-12-02T23:43:14.000Z",
+     "title": "@voltairepop @IronHeart817876 All of my Malfoid fiction is i"
+    },
+    "2128285714920141054": {
+     "created_at": "2026-12-03T00:30:30.000Z",
+     "title": "@vijeomasher2 Crabbe, her boyfriend."
+    },
+    "2128296973379719625": {
+     "created_at": "2026-12-03T01:15:14.000Z",
+     "title": "@gnawbone_ Yes.  This is GTA.  Yes that should be fine."
+    },
+    "2128313358831194570": {
+     "created_at": "2026-12-03T02:20:21.000Z",
+     "title": "@GaigousAlt But no, these retards are so buttmad that Israel"
+    },
+    "2128313700935496069": {
+     "created_at": "2026-12-03T02:21:43.000Z",
+     "title": "@genebaker511 The Lion-O of Gryffindor."
+    },
+    "2128314253861945601": {
+     "created_at": "2026-12-03T02:23:54.000Z",
+     "title": "So Corban Yaxley proved an impossible character to generate."
+    },
+    "2128322816625823745": {
+     "created_at": "2026-12-03T02:57:56.000Z",
+     "title": "@GaigousAlt Frankly, they have some legitimate grievances.  "
+    },
+    "2128332341512679659": {
+     "created_at": "2026-12-03T03:35:47.000Z",
+     "title": "@GaigousAlt They also think absurd things like that all Jews"
+    },
+    "2128332581015871742": {
+     "created_at": "2026-12-03T03:36:44.000Z",
+     "title": "@zinguvok15341 @PurgeTheXeno quality mode, paid account, yea"
+    },
+    "2128469768210661541": {
+     "created_at": "2026-12-03T12:41:52.000Z",
+     "title": "@Wow_canyou_not but is it good enough to understand the kind"
+    },
+    "2128471061830217761": {
+     "created_at": "2026-12-03T12:47:00.000Z",
+     "title": "@GaigousAlt Which still comes back to the same issue.  If th"
+    },
+    "2128471505516572809": {
+     "created_at": "2026-12-03T12:48:46.000Z",
+     "title": "@ysetiadji No, lol, not intentionally, but I kinda see the r"
+    },
+    "2128471711855120767": {
+     "created_at": "2026-12-03T12:49:35.000Z",
+     "title": "@ysetiadji @genebaker511 Yes but he's got the Sword of Omens"
+    },
+    "2128471919619932556": {
+     "created_at": "2026-12-03T12:50:25.000Z",
+     "title": "@zinguvok15341 @PurgeTheXeno No.  GPT produces good pictures"
+    },
+    "2128473096118321334": {
+     "created_at": "2026-12-03T12:55:05.000Z",
+     "title": "@Yer_Auntie_JuJu No, because it IS about sex.  I have watche"
+    },
+    "2128477254804177282": {
+     "created_at": "2026-12-03T13:11:37.000Z",
+     "title": "I just read this trend and I thought to myself \"he's gonna b"
+    },
+    "2128496220029239767": {
+     "created_at": "2026-12-03T14:26:59.000Z",
+     "title": "@DeaceOnline You argue just like feminists.  No actual logic"
+    },
+    "2128497756910346687": {
+     "created_at": "2026-12-03T14:33:05.000Z",
+     "title": "Weird, bro knows Matrix analogies, which means he watches sc"
+    },
+    "2128498217386181025": {
+     "created_at": "2026-12-03T14:34:55.000Z",
+     "title": "\"How dare you expect the politicians who want your vote to a"
+    },
+    "2128502196308508927": {
+     "created_at": "2026-12-03T14:50:43.000Z",
+     "title": "@Bobbythirdway You're not going to explain anything to Mr. p"
+    },
+    "2128506585488281697": {
+     "created_at": "2026-12-03T15:08:10.000Z",
+     "title": "All it thinks about is spite.  The moment it gets its way, i"
+    },
+    "2128506701251063892": {
+     "created_at": "2026-12-03T15:08:37.000Z",
+     "title": "@Marakath DAMN ISOBEL!"
+    },
+    "2128511527028482225": {
+     "created_at": "2026-12-03T15:27:48.000Z",
+     "title": "One of the coolest things about learning to use this tech is"
+    },
+    "2128582385507676567": {
+     "created_at": "2026-12-03T20:09:22.000Z",
+     "article_title": "The Battle of Hogwarts: Defense Against the Dark Arts",
+     "article_id": "2128283621534347264",
+     "cover_url": "https://pbs.twimg.com/media/HYk4ml7WQAA8g4m.jpg"
+    },
+    "2128583358380945422": {
+     "created_at": "2026-12-03T20:13:14.000Z",
+     "title": "The Battle of Hogwarts, part 17:"
+    },
+    "2128584160000590064": {
+     "created_at": "2026-12-03T20:16:25.000Z",
+     "title": "I don't like to criticize the recently deceased, but this at"
+    },
+    "2128584771764679017": {
+     "created_at": "2026-12-03T20:18:51.000Z",
+     "title": "This needs to go all the way to SCOTUS.  Because it is absol"
     }
    }
   },
