@@ -2059,7 +2059,7 @@
     "name": "CatholicComedy"
    },
    "source_query": "from:catholic_comedy -is:retweet",
-   "updated": "2026-12-03",
+   "updated": "2026-12-04",
    "non_fic_article_titles": [
     "The Malfoid Story Index: every story, in one place"
    ],
@@ -2297,6 +2297,20 @@
      "cover_url": "https://pbs.twimg.com/media/HYjJupHXcAIYLK6.jpg",
      "chapter": 15,
      "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2128862867638157333"
+     ],
+     "date": "2026-12-04",
+     "title": "Sanctuarium, Chapter 16: Hush-Hush",
+     "article_title": "Sanctuarium, Chapter 16: Hush-Hush",
+     "article_id": "2128490481973706752",
+     "article_url": "https://x.com/i/article/2128490481973706752",
+     "cover_url": "https://pbs.twimg.com/media/HYnqg8UXwAA6SGW.jpg",
+     "chapter": 16,
+     "arc": "sanctuarium"
     }
    ],
    "excluded": {
@@ -2480,9 +2494,26 @@
     "2128489701065502930": "not an X Article",
     "2128490065756107228": "not an X Article",
     "2128494549693497453": "not an X Article",
-    "2128505332112445526": "not an X Article"
+    "2128505332112445526": "not an X Article",
+    "2128534934415372469": "not an X Article",
+    "2128543204647551152": "not an X Article",
+    "2128544455900692577": "not an X Article",
+    "2128565675169910829": "not an X Article",
+    "2128572689048899954": "not an X Article",
+    "2128575295888261483": "not an X Article",
+    "2128612952572145956": "not an X Article",
+    "2128656478072340946": "not an X Article",
+    "2128657905176224103": "not an X Article",
+    "2128659728519864561": "not an X Article",
+    "2128663962740768819": "not an X Article",
+    "2128690417864442264": "not an X Article",
+    "2128695203905110262": "not an X Article",
+    "2128695448479170651": "not an X Article",
+    "2128703917923909719": "not an X Article",
+    "2128837652510015670": "not an X Article",
+    "2128852600028094873": "not an X Article"
    },
-   "newest_post_id": "2128508874801967245",
+   "newest_post_id": "2128862867638157333",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -2573,6 +2604,12 @@
      "article_title": "Sanctuarium, Chapter 15: Lord Malfoy",
      "article_id": "2128173200517259264",
      "cover_url": "https://pbs.twimg.com/media/HYjJupHXcAIYLK6.jpg"
+    },
+    "2128862867638157333": {
+     "created_at": "2026-12-04T14:43:54.000Z",
+     "article_title": "Sanctuarium, Chapter 16: Hush-Hush",
+     "article_id": "2128490481973706752",
+     "cover_url": "https://pbs.twimg.com/media/HYnqg8UXwAA6SGW.jpg"
     }
    }
   },
