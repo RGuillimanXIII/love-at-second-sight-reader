@@ -2,8 +2,8 @@
 """Malfoid story reader: maintain chapters.json and regenerate index.html.
 
 chapters.json holds one entry per series. Love at Second Sight chapters are
-X Article cards. Letters to My Cousin and Flirt are the extracted series.
-Letter text and media live in letters-to-my-cousin/letters.json. Flirt chapter
+X Article cards. Silver and Mud and Flirt are the extracted series.
+Letter text and media live in silver-and-mud/letters.json. Flirt chapter
 text and any pictures live in flirt/letters.json. Each entry has its own page
 (part-N, or year-N/chapter-M) with the text, pictures, and a link to the
 original post. The series page is the table of contents. Article bodies are
@@ -27,7 +27,7 @@ Usage:
       Download missing media for the extracted series into its media directory,
       record bytes and sha256, then rebuild. This is the only network step.
   python3 scripts/update.py --self-test
-      Check the no-body safeguard and the Letters and Flirt rendering. Writes nothing.
+      Check the no-body safeguard and the Silver and Mud and Flirt rendering. Writes nothing.
   python3 scripts/update.py RESP.json [RESP2.json ...]
       Ingest raw X API v2 responses (search results; the MCP wrapper text
       around the JSON is fine). Posts are routed by author id.
@@ -36,7 +36,7 @@ Usage:
       are added in chapter order. needs_review is not set.
       @jardiniernormie posts whose text starts with "Letters to my cousin - Part N"
       (any case, hyphen or en/em dash or colon, flexible spacing, decimals
-      such as 4.5) are added in part order without needs_review, using the
+      such as 4.5) are added to Silver and Mud in part order without needs_review, using the
       latest edit id. A bare "Part N" is not a part. Quote posts are kept.
       A later edit replaces that part and does not set needs_review.
       For the extracted series, the letter text and media are written to the
@@ -205,7 +205,7 @@ PROTECTED_SERIES = (
 # The only series that copy a post body. The body lives in the sidecar.
 # The chapter row stays a caption.
 EXTRACTED_BODY_SERIES = (
-    'letters-to-my-cousin',
+    'silver-and-mud',
     'flirt',
 )
 
@@ -230,7 +230,7 @@ FROZEN_SERIES_IMAGE_ALT = (
     '@Aurondarklord, @catholic_comedy, @DodgerWing, and @BoringBattlecry.'
 )
 # sha256 of assets/og-image.png. The home page keeps this file.
-SITE_OG_SHA256 = 'a528792e820710e73ff6ac243f9ddce59255c06a38e255e2a5d27fc22643010e'
+SITE_OG_SHA256 = '015c61f2efaad9c52402a1259e1a5e36b73ba5cd43f72ecc56794f175ccc8551'
 
 
 def removed_series_reason(series):
@@ -310,7 +310,7 @@ def assert_series_bodies(d):
 def assert_no_body(series):
     """Refuse a copied post body.
 
-    Letters to My Cousin and Flirt (kind "extracted") may keep the post in
+    Silver and Mud and Flirt (kind "extracted") may keep the post in
     the sidecar only. The chapter row stays a caption. Every other series is
     caption-sized, and an embed series cannot carry a text field at all.
     """
@@ -2621,7 +2621,7 @@ def entry_redirect_script(series):
     """Send an old in-page chapter hash on the series page to that entry page.
 
     Arc hashes stay on the contents page. The map keys are the existing
-    anchor ids, such as letters-to-my-cousin-c-4-5 and flirt-c-4-32.
+    anchor ids, such as silver-and-mud-c-4-5 and flirt-c-4-32.
     """
     mapping = {}
     for ch, label, slug in ordered_entries(series):
@@ -2872,6 +2872,35 @@ def alias_redirect(series, old_id, root):
        json.dumps(old_id), json.dumps(new_id), target, esc(target), esc(series['title']))
 
 
+def alias_entry_redirect(series, old_id, slug, root):
+    """A tiny page at a previous entry path. The hash is kept and the part moves with the series."""
+    if not re.match(r'^[a-z0-9-]+$', old_id):
+        sys.exit('former path is not a safe page path: %s' % old_id)
+    assert_entry_slug(slug)
+    new_id = series_dir(series)
+    target = ('../' * (entry_depth(slug) + 1)) + '%s/%s/' % (new_id, slug)
+    return '''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<link rel="canonical" href="%s%s/%s/">
+<meta http-equiv="refresh" content="0; url=%s">
+<script>
+(function () {
+  location.replace(%s + (location.hash || ''));
+}());
+</script>
+</head>
+<body>
+<p><a href="%s">%s</a></p>
+</body>
+</html>
+''' % (esc(series['title']), esc(root), esc(new_id), esc(slug), esc(target),
+       json.dumps(target), esc(target), esc(series['title']))
+
+
 def render_page(css, title, desc, canonical, image, image_alt, kicker, heading, intro, nav, body, footer, script, meta):
     return TEMPLATE.format(
         title=esc(title), desc=esc(desc), canonical=esc(canonical), image=esc(image),
@@ -3067,6 +3096,16 @@ def build(d):
                 sys.exit('former path collides with a series page: %s' % old_id)
             write_html(os.path.join(ROOT, old_id, 'index.html'), alias_redirect(series, old_id, root))
             print('Built %s/index.html redirect to %s/' % (old_id, series_dir(series)))
+            if extracted:
+                old_root = os.path.realpath(os.path.join(ROOT, old_id))
+                n_alias = 0
+                for _ch, _label, slug in ordered_entries(series):
+                    dest = os.path.join(ROOT, old_id, slug, 'index.html')
+                    if not os.path.realpath(os.path.dirname(dest)).startswith(old_root + os.sep):
+                        sys.exit('unsafe former entry path: %s/%s' % (old_id, slug))
+                    write_html(dest, alias_entry_redirect(series, old_id, slug, root))
+                    n_alias += 1
+                print('Built %d entry redirect(s) under %s/' % (n_alias, old_id))
     home_desc = 'Unofficial Malfoid story reader. ' + ' '.join(
         '%s by @%s, %s.' % (s['title'], s['author']['username'], count_label(s)) for s in d['series'])
     home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
@@ -3168,6 +3207,9 @@ TEMPLATE = u'''<!doctype html>
 
 # On the home page, old in-page hashes move to the series page that still has those anchors.
 # Runs from the head, and stays ES5 for iOS Safari.
+# Love at Second Sight stays in this string because #book1, #book2, and #cN
+# are rewritten before the series id. A renamed series, including Silver and
+# Mud (former path letters-to-my-cousin), is appended from former_paths.
 HOME_SCRIPT = r'''<script>
 (function () {
   var h = location.hash;
@@ -3178,8 +3220,6 @@ HOME_SCRIPT = r'''<script>
     else if (h === '#book2') h = '#love-at-second-sight-book2';
     else if (m) h = '#love-at-second-sight-c-' + m[1];
     location.replace('love-at-second-sight/' + h);
-  } else if (h === '#letters-to-my-cousin' || h.indexOf('#letters-to-my-cousin-') === 0) {
-    location.replace('letters-to-my-cousin/' + h);
   }
 }());
 </script>
@@ -3190,12 +3230,11 @@ HOME_SCRIPT = r'''<script>
 # Karla's ids are not routed. Those URLs are deleted and must not be targets.
 HOME_HASH_HANDLED = {
     'love-at-second-sight',
-    'letters-to-my-cousin',
 }
 
 
 def home_hash_script(series_list):
-    """Home-page hash router. The legacy branches stay byte-for-byte."""
+    """Home-page hash router. The Love at Second Sight branch stays byte-for-byte."""
     extra = []
     for s in series_list:
         new_id = series_dir(s)
@@ -3219,10 +3258,10 @@ def home_hash_script(series_list):
                 % (new_id, new_id, new_id))
     if not extra:
         return HOME_SCRIPT
-    needle = "    location.replace('letters-to-my-cousin/' + h);\n  }\n}());"
+    needle = "    location.replace('love-at-second-sight/' + h);\n  }\n}());"
     if needle not in HOME_SCRIPT:
         sys.exit('home hash script anchor missing')
-    insert = "    location.replace('letters-to-my-cousin/' + h);\n" + '\n'.join(extra) + "\n  }\n}());"
+    insert = "    location.replace('love-at-second-sight/' + h);\n" + '\n'.join(extra) + "\n  }\n}());"
     return HOME_SCRIPT.replace(needle, insert, 1)
 
 
@@ -3468,9 +3507,13 @@ def check_series_previews(d):
 def self_test(d):
     import copy
     assert_series_bodies(d)
-    letters = next(s for s in d['series'] if s['id'] == 'letters-to-my-cousin')
+    letters = next(s for s in d['series'] if s['id'] == 'silver-and-mud')
     if letters.get('kind') != 'extracted':
-        sys.exit('self-test: Letters to My Cousin is not extracted')
+        sys.exit('self-test: Silver and Mud is not extracted')
+    if letters.get('title') != 'Silver and Mud':
+        sys.exit('self-test: Silver and Mud display title is wrong')
+    if letters.get('former_paths') != ['letters-to-my-cousin']:
+        sys.exit('self-test: old Silver and Mud path is missing from former_paths')
     love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
     love_chapters = json.dumps(love.get('chapters'), sort_keys=True)
     letters_chapters = json.dumps(letters.get('chapters'), sort_keys=True)
@@ -3530,27 +3573,35 @@ def self_test(d):
             sys.exit('self-test: Letters contents page contains %s' % banned)
     if 'href="part-4-5/"' not in letters_html or 'href="part-14/"' not in letters_html or 'href="part-16/"' not in letters_html or 'href="part-18/"' not in letters_html or 'href="part-19/"' not in letters_html or 'href="part-20/"' not in letters_html or 'href="part-21/"' not in letters_html:
         sys.exit('self-test: Letters contents links are missing')
-    if 'letters-to-my-cousin-c-4-5' not in letters_html or 'letters-to-my-cousin-c-14' not in letters_html:
+    if 'silver-and-mud-c-4-5' not in letters_html or 'silver-and-mud-c-14' not in letters_html:
         sys.exit('self-test: missing part anchors')
+    if 'letters-to-my-cousin' in letters_html:
+        sys.exit('self-test: Silver and Mud listing still uses the old series id')
     letters_script = entry_redirect_script(letters)
-    if '"letters-to-my-cousin-c-4-5": "part-4-5/"' not in letters_script:
+    if '"silver-and-mud-c-4-5": "part-4-5/"' not in letters_script:
         sys.exit('self-test: part 4.5 anchor does not redirect')
-    if '"letters-to-my-cousin-c-14": "part-14/"' not in letters_script:
+    if '"silver-and-mud-c-14": "part-14/"' not in letters_script:
         sys.exit('self-test: part 14 anchor does not redirect')
     letters_ordered = ordered_entries(letters)
     if len(letters_ordered) != shown or letters_ordered[0][2] != 'part-1' or letters_ordered[-1][2] != 'part-21':
         sys.exit('self-test: Letters entry slugs are not part-1 through part-21')
     if 'part-4-5' not in [slug for _ch, _label, slug in letters_ordered]:
         sys.exit('self-test: Part 4.5 slug is missing')
-    letters_page_path = os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')
+    letters_page_path = os.path.join(ROOT, 'silver-and-mud', 'index.html')
     if not os.path.isfile(letters_page_path):
         sys.exit('self-test: letters index is missing; run --build')
     letters_page = open(letters_page_path, encoding='utf-8').read()
     if letters_html not in letters_page or letters_script not in letters_page:
         sys.exit('self-test: letters index is stale; run --build')
+    if '<h1>Silver and Mud</h1>' not in letters_page:
+        sys.exit('self-test: Silver and Mud page heading is missing')
+    if 'og/silver-and-mud.png' not in letters_page:
+        sys.exit('self-test: Silver and Mud page does not use its og image')
+    if 'letters-to-my-cousin' in letters_page:
+        sys.exit('self-test: Silver and Mud page still uses the old series id')
     dear = 0
     for _ch, _label, slug in letters_ordered:
-        part_path = os.path.join(ROOT, 'letters-to-my-cousin', slug, 'index.html')
+        part_path = os.path.join(ROOT, 'silver-and-mud', slug, 'index.html')
         if not os.path.isfile(part_path):
             sys.exit('self-test: missing Letters entry page %s' % slug)
         part_page = open(part_path, encoding='utf-8').read()
@@ -3563,8 +3614,12 @@ def self_test(d):
             sys.exit('self-test: a line separator was not turned into a newline')
         if '<div class="letter">Letters to my cousin' in part_page:
             sys.exit('self-test: the heading line was left in a letter body')
-        if 'href="../">Letters to My Cousin</a>' not in part_page:
+        if 'href="../">Silver and Mud</a>' not in part_page:
             sys.exit('self-test: Letters entry %s does not link back to the series' % slug)
+        if 'Silver and Mud · Part ' not in part_page:
+            sys.exit('self-test: Letters entry %s title does not use the series name' % slug)
+        if 'og/silver-and-mud.png' not in part_page:
+            sys.exit('self-test: Letters entry %s does not use the series og image' % slug)
         if 'Dear Mr Dursley' in part_page:
             dear += 1
         if slug == 'part-5':
@@ -3578,6 +3633,52 @@ def self_test(d):
         sys.exit('self-test: letter text was not on exactly one entry page')
     if 'Dear Mr Dursley' in letters_page:
         sys.exit('self-test: letter text leaked onto the contents page')
+    pages_root = site_root(d.get('site') or {})
+    home_script = home_hash_script(d['series'])
+    if "h === '#letters-to-my-cousin'" not in home_script:
+        sys.exit('self-test: home hash script dropped the old Silver and Mud path')
+    if "h = '#silver-and-mud-' + h.substring(22);" not in home_script:
+        sys.exit('self-test: home hash script does not map old part anchors')
+    if "location.replace('silver-and-mud/' + h);" not in home_script:
+        sys.exit('self-test: home hash script lost Silver and Mud')
+    series_redirect = alias_redirect(letters, 'letters-to-my-cousin', pages_root)
+    for needle in (
+        'rel="canonical" href="https://rguillimanxiii.github.io/malfoid-reader/silver-and-mud/"',
+        'http-equiv="refresh" content="0; url=../silver-and-mud/"',
+        'var oldId = "letters-to-my-cousin";',
+        'var newId = "silver-and-mud";',
+        "h = '#' + newId + '-' + h.substring(oldId.length + 2);",
+        "location.replace('../silver-and-mud/' + h);",
+        '<title>Silver and Mud</title>',
+    ):
+        if needle not in series_redirect:
+            sys.exit('self-test: Silver and Mud redirect generator is missing %s' % needle)
+    old_index = os.path.join(ROOT, 'letters-to-my-cousin', 'index.html')
+    if not os.path.isfile(old_index):
+        sys.exit('self-test: old Silver and Mud path has no redirect; run --build')
+    if open(old_index, encoding='utf-8').read() != series_redirect:
+        sys.exit('self-test: old Silver and Mud path redirect is stale; run --build')
+    for slug in ('part-1', 'part-4-5', 'part-21'):
+        entry_redirect = alias_entry_redirect(letters, 'letters-to-my-cousin', slug, pages_root)
+        entry_old = os.path.join(ROOT, 'letters-to-my-cousin', slug, 'index.html')
+        if not os.path.isfile(entry_old):
+            sys.exit('self-test: old part page %s has no redirect; run --build' % slug)
+        if open(entry_old, encoding='utf-8').read() != entry_redirect:
+            sys.exit('self-test: old part page %s redirect is stale; run --build' % slug)
+        for needle in (
+            'rel="canonical" href="https://rguillimanxiii.github.io/malfoid-reader/silver-and-mud/%s/"' % slug,
+            'location.replace("../../silver-and-mud/%s/" + (location.hash || \'\'));' % slug,
+            '<title>Silver and Mud</title>',
+        ):
+            if needle not in entry_redirect:
+                sys.exit('self-test: part redirect %s is missing %s' % (slug, needle))
+        if '<div class="letter">' in entry_redirect:
+            sys.exit('self-test: old part page %s still carries the extract' % slug)
+    home_html = open(INDEX, encoding='utf-8').read()
+    if 'Letters to My Cousin' in home_html:
+        sys.exit('self-test: home page still uses the old display title')
+    if 'href="silver-and-mud/"' not in home_html:
+        sys.exit('self-test: home page does not link to Silver and Mud')
     auron = next(s for s in d['series'] if s['id'] == 'aurondarklords-malfoid-fics')
     exact = 'Unforgivable Curses: What it means to "mean it".'
     if exact not in (auron.get('non_fic_article_titles') or []):

@@ -12,10 +12,10 @@ redraws them all. Pillow is imported only when an image is actually drawn.
 
 An article series uses Chapter 1's cover_url when that chapter has one,
 otherwise the first chapter cover, darkened. A failed download falls back
-to a generated gradient. Letters to My Cousin uses a photo already in
-letters-to-my-cousin/media/. Flirt, and any other series without a cover,
-uses a generated design. A new series gets an image the next time one is
-missing.
+to a generated gradient. Silver and Mud uses a generated silver-and-earth
+parchment card, not a story photo. Flirt, and any other series without a
+cover, uses a generated design. A new series gets an image the next time
+one is missing.
 """
 import argparse
 import hashlib
@@ -34,9 +34,9 @@ SAFE_ID = re.compile(r'^[a-z0-9-]+$')
 REMOVED_IDS = frozenset(('karlas-malfoid-shorts', 'malfoid-shorts'))
 REMOVED_USERNAMES = frozenset(('karlaboban97',))
 
-# A vendored photo, not a letter page. part-9 has no story text on the page.
+# A vendored photo, not a letter page. Silver and Mud does not use one:
+# its card is drawn, so a story photo is not the series image.
 LOCAL_PHOTO = {
-    'letters-to-my-cousin': 'letters-to-my-cousin/media/part-9-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -62,9 +62,11 @@ PRESETS = {
         # upper part of that image so the card does not repeat it.
         'keep_top': 0.68,
     },
-    'letters-to-my-cousin': {
-        'layout': 'letter', 'title': CREAM, 'accent': (214, 186, 140), 'ink': CREAM,
-        'muted': (210, 196, 176), 'veil': (32, 22, 14), 'photo_dark': 0.52, 'mark': 'diamond',
+    'silver-and-mud': {
+        'layout': 'letter', 'title': (244, 246, 248), 'accent': (198, 206, 214), 'ink': (236, 232, 224),
+        'muted': (196, 178, 154), 'veil': (28, 18, 12), 'photo_dark': 0.12, 'mark': 'diamond',
+        # A light pool behind the title. The parchment at the edges stays visible.
+        'scrim_floor': 24, 'scrim_ceil': 150, 'scrim_falloff': 150,
     },
     'flirt': {
         'layout': 'glow', 'title': (243, 214, 218), 'accent': (232, 176, 186), 'ink': CREAM,
@@ -189,6 +191,80 @@ def _download(url, Image):
         return None
 
 
+def _silver_and_mud_plate(Image, ImageDraw, ImageFilter):
+    """Original card art: dark earth, a parchment letter, and a plain silver seal.
+
+    No story text and no borrowed mark. The series title is drawn later.
+    """
+    from PIL import ImageChops
+    img = Image.new('RGB', (W, H))
+    px = img.load()
+    for y in range(H):
+        t = y / float(H - 1)
+        # Night earth at the top, wetter mud toward the bottom.
+        r = int(16 + 48 * (t ** 1.2))
+        g = int(10 + 26 * t)
+        b = int(7 + 11 * t)
+        for x in range(W):
+            n = ((x * 13 + y * 29) * 17 + (x ^ (y * 3))) & 255
+            grain = (n - 128) // 22
+            clod = -12 if n < 16 else 0
+            px[x, y] = (
+                max(0, min(255, r + grain + clod)),
+                max(0, min(255, g + (grain // 2) + (clod // 2))),
+                max(0, min(255, b + (grain // 3))),
+            )
+    mist = Image.new('RGB', (W, H), (0, 0, 0))
+    md = ImageDraw.Draw(mist)
+    md.ellipse((-140, -200, 680, 360), fill=(78, 84, 92))
+    md.ellipse((640, 340, 1400, 900), fill=(62, 36, 18))
+    mist = mist.filter(ImageFilter.GaussianBlur(78))
+    img = ImageChops.add(img, mist, scale=1.7, offset=0)
+
+    # A second sheet, offset, so the stack reads as more than one letter.
+    draw = ImageDraw.Draw(img)
+    draw.polygon([
+        (132, 108), (1004, 92), (1030, 150), (990, 534), (168, 546),
+    ], fill=(78, 58, 38))
+
+    # The top-right corner is cut so the dog-ear has a place to sit.
+    paper = [
+        (168, 86), (930, 78), (1012, 172), (1034, 188),
+        (1022, 516), (984, 556), (198, 548), (154, 492), (148, 146),
+    ]
+    shadow = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(shadow)
+    sd.polygon([(x + 12, y + 16) for x, y in paper], fill=(0, 0, 0, 150))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(14))
+    img = Image.alpha_composite(img.convert('RGBA'), shadow)
+
+    sheet = Image.new('RGBA', (W, H), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(sheet)
+    pd.polygon(paper, fill=(214, 196, 158, 255))
+    for i, y0 in enumerate(range(110, 530, 8)):
+        tone = 206 + ((i * 11) % 16)
+        pd.line((170, y0, 1000, y0 + 1), fill=(tone, tone - 16, tone - 40, 28), width=1)
+    for y0 in range(188, 490, 28):
+        pd.line((220, y0, 940, y0), fill=(132, 104, 70, 80), width=1)
+    inset = [
+        (198, 118), (900, 108), (978, 196),
+        (990, 486), (956, 518), (226, 512), (186, 468), (180, 164),
+    ]
+    pd.line(inset + [inset[0]], fill=(214, 220, 226, 210), width=2)
+    # Folded corner. The reverse of the sheet is a cool silver-gray, not a mark.
+    pd.polygon([(930, 78), (1036, 70), (1012, 172)], fill=(228, 230, 232, 245))
+    pd.line([(930, 78), (1012, 172)], fill=(168, 176, 186, 255), width=2)
+    pd.line([(930, 78), (1036, 70), (1012, 172)], fill=(120, 108, 84, 180), width=1)
+    # Plain silver seal: a ring and a highlight, with no device inside it.
+    cx, cy, rad = 860, 446, 34
+    pd.ellipse((cx - rad - 3, cy - rad + 2, cx + rad + 1, cy + rad + 6), fill=(90, 74, 52, 90))
+    pd.ellipse((cx - rad, cy - rad, cx + rad, cy + rad), fill=(214, 220, 228, 255))
+    pd.ellipse((cx - rad + 7, cy - rad + 7, cx + rad - 7, cy + rad - 7), fill=(156, 164, 176, 255))
+    pd.ellipse((cx - 16, cy - 18, cx + 4, cy - 2), fill=(248, 250, 252, 230))
+    img = Image.alpha_composite(img, sheet).convert('RGB')
+    return img
+
+
 def choose_background(series, Image):
     """Return (image or None, basis label). Never reads a chapter body."""
     sid = series.get('id')
@@ -306,7 +382,7 @@ def _left_scrim(im, color, Image, width_frac=0.50):
     return Image.composite(dark, im, mask)
 
 
-def _radial_scrim(im, color, Image):
+def _radial_scrim(im, color, Image, floor=110, ceil=242, falloff=105):
     sw, sh = 160, 84
     small = Image.new('L', (sw, sh))
     px = small.load()
@@ -319,7 +395,7 @@ def _radial_scrim(im, color, Image):
             # which usually sits along the bottom, drops out.
             dy = (y - cy * 0.92) / cy
             r = (dx * dx * 0.78 + dy * dy) ** 0.5
-            alpha = int(max(110, min(242, 255 - r * 105)))
+            alpha = int(max(floor, min(ceil, 255 - r * falloff)))
             px[x, y] = alpha
     mask = small.resize((W, H), Image.Resampling.LANCZOS)
     dark = Image.new('RGB', (W, H), color)
@@ -443,7 +519,11 @@ def _compose(series, site_title, photo, Image, ImageDraw, ImageFilter, ImageFont
     elif layout == 'left':
         base = _left_scrim(base, preset['veil'], Image, width_frac=0.50)
     elif layout in ('center', 'letter'):
-        base = _radial_scrim(base, preset['veil'], Image)
+        base = _radial_scrim(
+            base, preset['veil'], Image,
+            floor=preset.get('scrim_floor', 110),
+            ceil=preset.get('scrim_ceil', 242),
+            falloff=preset.get('scrim_falloff', 105))
         if layout == 'center':
             # Hide a title already printed on the cover, under our own lockup.
             base = _vertical_scrim(base, preset['veil'], Image, start=0.58, end_alpha=230)
@@ -512,7 +592,11 @@ def _compose(series, site_title, photo, Image, ImageDraw, ImageFilter, ImageFont
 
 def render_series(series, site_title):
     Image, ImageDraw, ImageFilter, ImageFont = _pil()
-    photo, basis = choose_background(series, Image)
+    if series.get('id') == 'silver-and-mud':
+        photo = _silver_and_mud_plate(Image, ImageDraw, ImageFilter)
+        basis = 'silver and mud'
+    else:
+        photo, basis = choose_background(series, Image)
     image = _compose(series, site_title, photo, Image, ImageDraw, ImageFilter, ImageFont)
     return image, basis
 

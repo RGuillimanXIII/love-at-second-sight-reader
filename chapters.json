@@ -3,7 +3,7 @@
   "title": "Malfoid story reader",
   "pages_url": "https://rguillimanxiii.github.io/malfoid-reader/",
   "repo": "https://github.com/RGuillimanXIII/malfoid-reader",
-  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Letters to My Cousin, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Letters to My Cousin is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
+  "intro": "An unofficial reading list of Malfoid stories on X: Love at Second Sight, Silver and Mud, Aurondarklord's Malfoid Fics, Sanctuarium, Flirt, and BoringBattlecry's Malfoid Stories. Each series has its own page, and each author is credited there. Love at Second Sight, Aurondarklord's Malfoid Fics, Sanctuarium, and BoringBattlecry's Malfoid Stories are read on X and are not copied here. Silver and Mud is shown here with the author's permission, and Flirt is shown here, each with a link to the original post."
  },
  "updated": "2026-12-03",
  "series": [
@@ -340,12 +340,15 @@
    "newest_post_id": "2128323538717212893"
   },
   {
-   "id": "letters-to-my-cousin",
-   "title": "Letters to My Cousin",
+   "id": "silver-and-mud",
+   "former_paths": [
+    "letters-to-my-cousin"
+   ],
+   "title": "Silver and Mud",
    "kind": "extracted",
    "ingest": "letter",
    "blurb": "The letters as posted on X, with the author's permission: each part's text and pictures are shown here, with a link to the original post. Part 4.5 sits between Part 4 and Part 5.",
-   "media_dir": "letters-to-my-cousin/media",
+   "media_dir": "silver-and-mud/media",
    "permission_url": "https://x.com/jardiniernormie/status/2127773107641557318",
    "author": {
     "username": "jardiniernormie",

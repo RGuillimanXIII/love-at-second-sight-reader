@@ -57,7 +57,7 @@ def fit(kind, text, start, minimum):
 
 
 series_lines = [
-    "Love at Second Sight  ·  Letters to My Cousin",
+    "Love at Second Sight  ·  Silver and Mud",
     "Aurondarklord's Malfoid Fics  ·  Sanctuarium",
     "BoringBattlecry's Malfoid Stories",
 ]
