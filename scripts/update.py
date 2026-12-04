@@ -31,12 +31,14 @@ Usage:
   python3 scripts/update.py RESP.json [RESP2.json ...]
       Ingest raw X API v2 responses (search results; the MCP wrapper text
       around the JSON is fine). Posts are routed by author id.
+      Newly ingested entries are never marked needs_review.
       @Veydrick posts whose X Article title is "Love at Second Sight Chapter N"
-      are added in chapter order with needs_review=true.
+      are added in chapter order. needs_review is not set.
       @jardiniernormie posts whose text starts with "Letters to my cousin - Part N"
       (any case, hyphen or en/em dash or colon, flexible spacing, decimals
-      such as 4.5) are added in part order with needs_review=true, using the
+      such as 4.5) are added in part order without needs_review, using the
       latest edit id. A bare "Part N" is not a part. Quote posts are kept.
+      A later edit replaces that part and does not set needs_review.
       For the extracted series, the letter text and media are written to the
       sidecar (note_tweet when present, otherwise text). A later edit replaces
       that part's text and media. The quoted post is not stored as a letter.
@@ -1131,8 +1133,8 @@ def remember_skipped(series, seen, pid, why):
 
 def looks_like_short(p, known_ids):
     """A Malfoid short is an original post (not a reply, not a quote) that
-    mentions Malfoid and has an image. A long reply to a known short is flagged
-    as a possible thread continuation and still added for review."""
+    mentions Malfoid and has an image. A long reply to a known short is kept
+    as a possible thread continuation. It is not marked needs_review."""
     refs = ref_map(p)
     if 'retweeted' in refs:
         return False, 'repost'
@@ -1481,8 +1483,7 @@ def ingest_articles(series, rows):
                 'date': (p.get('created_at') or '')[:10],
                 'title': 'Chapter %d' % n,
                 'summary': t.replace('\n', ' ')[:140],
-                'text': t, 'article_title': article_title(p),
-                'needs_review': True}
+                'text': t, 'article_title': article_title(p)}
             if aid:
                 entry['article_id'] = aid
                 entry['article_url'] = 'https://x.com/i/article/%s' % aid
@@ -1497,12 +1498,12 @@ def ingest_articles(series, rows):
                 'arc': 'new', 'post_ids': [pid],
                 'date': (p.get('created_at') or '')[:10],
                 'title': t.split('\n')[0][:60], 'summary': t.replace('\n', ' ')[:140],
-                'text': t, 'needs_review': True})
+                'text': t})
             added.append((pid, why, t[:90].replace('\n', ' ')))
         else:
             series.setdefault('skipped', {})[pid] = why
             skipped.append((pid, why, clean(full_text(p))[:90].replace('\n', ' ')))
-    print('[%s] Added %d new chapter(s) (needs_review):' % (series['id'], len(added)))
+    print('[%s] Added %d new chapter(s):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
@@ -1535,14 +1536,13 @@ def ingest_shorts(series, rows):
                 'arc': 'new', 'post_ids': [pid],
                 'date': (p.get('created_at') or '')[:10],
                 'title': (raw.split('\n')[0][:60] if raw else 'Untitled'),
-                'summary': preview[:140],
-                'needs_review': True})
+                'summary': preview[:140]})
             known.add(pid)
             added.append((pid, why or 'short', preview[:90]))
         else:
             series.setdefault('skipped', {})[pid] = why
             skipped.append((pid, why, preview[:90]))
-    print('[%s] Added %d new short(s) to arc "new" (needs_review):' % (series['id'], len(added)))
+    print('[%s] Added %d new short(s) to arc "new":' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
@@ -1857,7 +1857,6 @@ def ingest_fics(series, rows):
                 old = str(ch['post_ids'][0])
                 if latest not in seen and old.isdigit() and int(latest) > int(old):
                     ch['post_ids'][0] = latest
-                    ch['needs_review'] = True
                     series.setdefault('skipped', {})[old] = 'earlier edit'
                     seen.add(latest)
                     added.append((latest, 'latest edit', ch.get('title') or ''))
@@ -2260,7 +2259,6 @@ def ingest_years(series, rows):
                 if date:
                     existing['date'] = date
                     existing['summary'] = posted_summary(date, None)
-                existing['needs_review'] = True
                 series.setdefault('skipped', {})[old] = (
                     'superseded edit of year %s chapter %s' % (year, chapter))
                 seen.add(old)
@@ -2360,7 +2358,6 @@ def ingest_letters(series, rows):
                 existing['post_ids'][0] = latest
                 if date:
                     existing['date'] = date
-                existing['needs_review'] = True
                 series.setdefault('skipped', {})[old] = 'superseded edit of part %s' % part
                 seen.add(old)
                 if extracted:
@@ -2378,8 +2375,7 @@ def ingest_letters(series, rows):
             'part': part,
             'post_ids': [latest],
             'date': date,
-            'title': 'Part %s' % part,
-            'needs_review': True}
+            'title': 'Part %s' % part}
         if extracted:
             rec = build_letter_record(series, p, media, part=part)
             side[latest] = rec
@@ -2390,7 +2386,7 @@ def ingest_letters(series, rows):
         added.append((latest, 'Part %s' % part, caption))
     if extracted and json.dumps(side, sort_keys=True) != side_before:
         save_sidecar(series, side)
-    print('[%s] Added %d new part(s) (needs_review):' % (series['id'], len(added)))
+    print('[%s] Added %d new part(s):' % (series['id'], len(added)))
     for a in added:
         print('  + %s %s | %s' % a)
     print('[%s] Skipped %d post(s):' % (series['id'], len(skipped)))
@@ -3837,8 +3833,13 @@ def self_test(d):
     prev_title = auron['chapters'][king_i - 1].get('title') or ''
     if king_i == 0 or 'The Boy Who Lived, Come To Die' not in prev_title:
         sys.exit('self-test: article 28 is not after The Boy Who Lived, Come To Die')
-    if king_i + 1 != len(auron['chapters']):
-        sys.exit('self-test: article 28 is not the last Battle of Hogwarts article')
+    nxt = auron['chapters'][king_i + 1] if king_i + 1 < len(auron['chapters']) else None
+    if (not nxt or nxt.get('arc') != 'battle-of-hogwarts'
+            or nxt.get('title') != 'The Battle of Hogwarts: Defense Against the Dark Arts'
+            or nxt.get('needs_review')):
+        sys.exit('self-test: Defense Against the Dark Arts is not the Battle of Hogwarts article after article 28')
+    if king_i + 2 != len(auron['chapters']):
+        sys.exit('self-test: Defense Against the Dark Arts is not the last Aurondarklord chapter')
     if any(ch.get('arc') == 'new' for ch in auron['chapters']):
         sys.exit('self-test: an Auron chapter is still not yet placed')
     rendered_arcs = series_arcs(auron)
@@ -4726,6 +4727,140 @@ def self_test(d):
         sys.exit('self-test: Flirt chapters changed')
     if json.dumps(battle_saved.get('chapters'), sort_keys=True) != battle_chapters_snap:
         sys.exit('self-test: BoringBattlecry chapters changed')
+
+    love_fresh = {
+        'id': 'love-review-trial',
+        'kind': 'article',
+        'ingest': 'article',
+        'arcs': [{'id': 'book1', 'title': 'Book 1'}, {'id': 'book2', 'title': 'Book 2'}],
+        'chapters': [{
+            'arc': 'book1', 'chapter': 1, 'post_ids': ['1'],
+            'title': 'Chapter 1', 'summary': 'old', 'text': 'old',
+        }],
+        'skipped': {},
+    }
+    long_reply = 'This reply continues the chapter. ' * 12
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_articles(love_fresh, [
+            ({
+                'id': '8001',
+                'created_at': '2026-12-04T00:00:00.000Z',
+                'text': 'Chapter 16 is up.',
+                'article': {'rest_id': '8101', 'title': 'Love at Second Sight Chapter 16'},
+            }, {}),
+            ({
+                'id': '8002',
+                'created_at': '2026-12-04T01:00:00.000Z',
+                'text': long_reply,
+                'referenced_tweets': [{'type': 'replied_to', 'id': '1'}],
+            }, {}),
+        ])
+    if any(ch.get('needs_review') for ch in love_fresh['chapters']) or 'needs_review' in buf.getvalue():
+        sys.exit('self-test: a new Love at Second Sight chapter was marked needs_review')
+    if chapter_by_post(love_fresh, '8001') is None or chapter_by_post(love_fresh, '8002') is None:
+        sys.exit('self-test: a new Love at Second Sight chapter was not inserted')
+
+    short_fresh = {
+        'id': 'short-review-trial',
+        'kind': 'embed',
+        'ingest': 'short',
+        'arcs': [{'id': 'new', 'title': 'New'}],
+        'chapters': [],
+        'skipped': {},
+    }
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_shorts(short_fresh, [({
+            'id': '8003',
+            'created_at': '2026-12-04T00:00:00.000Z',
+            'text': 'A Malfoid short.',
+            'attachments': {'media_keys': ['m']},
+        }, {})])
+    if not short_fresh['chapters'] or short_fresh['chapters'][0].get('needs_review') or 'needs_review' in buf.getvalue():
+        sys.exit('self-test: a new short was marked needs_review')
+
+    letter_fresh = {
+        'id': 'letter-review-trial',
+        'kind': 'embed',
+        'ingest': 'letter',
+        'arcs': [{'id': 'parts', 'title': 'Parts'}],
+        'chapters': [{
+            'arc': 'parts', 'part': '1', 'post_ids': ['7001'],
+            'date': '2026-12-01', 'title': 'Part 1', 'summary': 'Posted 2026-12-01.',
+        }],
+        'skipped': {},
+    }
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_letters(letter_fresh, [
+            ({
+                'id': '8004',
+                'created_at': '2026-12-04T00:00:00.000Z',
+                'text': 'Letters to my cousin - Part 2\n\nDear cousin',
+                'edit_history_post_ids': ['8004'],
+            }, {}),
+            ({
+                'id': '8005',
+                'created_at': '2026-12-04T01:00:00.000Z',
+                'text': 'Letters to my cousin - Part 1\n\nDear cousin, edited',
+                'edit_history_post_ids': ['7001', '8005'],
+            }, {}),
+        ])
+    if any(ch.get('needs_review') for ch in letter_fresh['chapters']) or 'needs_review' in buf.getvalue():
+        sys.exit('self-test: a new or edited Letters part was marked needs_review')
+    if chapter_by_post(letter_fresh, '8004') is None or chapter_by_post(letter_fresh, '8005') is None:
+        sys.exit('self-test: a new Letters part was not inserted, or a later edit did not replace the post id')
+
+    year_fresh = {
+        'id': 'year-review-trial',
+        'kind': 'embed',
+        'ingest': 'year',
+        'arcs': [{'id': 'year-4', 'title': 'Year 4'}],
+        'chapters': [{
+            'arc': 'year-4', 'chapter': 1, 'post_ids': ['7101'],
+            'date': '2026-12-01', 'title': 'Year 4, Chapter 1', 'summary': 'Posted 2026-12-01.',
+        }],
+        'skipped': {},
+    }
+    buf = io.StringIO()
+    with redirect_stdout(buf):
+        ingest_years(year_fresh, [
+            year_post('7102', '2026-12-04T00:00:00.000Z',
+                      '#Malfoid\n\nYear 4\n\nChapter 1\n\n---\n\n' + sentinel,
+                      edits=['7101', '7102']),
+            year_post('7103', '2026-12-04T01:00:00.000Z',
+                      '#Malfoid\n\nYear 4\n\nChapter 3\n\n---\n\n' + sentinel),
+        ])
+    if any(ch.get('needs_review') for ch in year_fresh['chapters']) or 'needs_review' in buf.getvalue():
+        sys.exit('self-test: a new or edited Year chapter was marked needs_review')
+    if chapter_by_post(year_fresh, '7102') is None or chapter_by_post(year_fresh, '7103') is None:
+        sys.exit('self-test: a Year chapter edit or insert was dropped')
+
+    fic_edit = {
+        'id': 'fic-review-trial',
+        'kind': 'mixed',
+        'ingest': 'fic',
+        'arcs': [{'id': 'tale', 'title': 'A Tale'}],
+        'chapters': [{
+            'arc': 'tale', 'kind': 'article', 'post_ids': ['7201'],
+            'title': 'A Tale: Part 1', 'article_title': 'A Tale: Part 1',
+        }],
+        'skipped': {},
+        'non_fic_article_titles': [],
+    }
+    fic_post, fic_media = fic_row('7202', '7302', 'A Tale: Part 1')
+    fic_post['edit_history_post_ids'] = ['7201', '7202']
+    fic_edit['chapters'] = [{
+        'arc': 'tale', 'kind': 'article', 'post_ids': ['7201'],
+        'title': 'A Tale: Part 1', 'article_title': 'A Tale: Part 1',
+    }]
+    fic_edit['skipped'] = {}
+    with redirect_stdout(io.StringIO()):
+        ingest_fics(fic_edit, [(fic_post, fic_media)])
+    edited = chapter_by_post(fic_edit, '7202')
+    if edited is None or edited.get('needs_review') or edited.get('post_ids') != ['7202']:
+        sys.exit('self-test: a later fic edit was marked needs_review or did not replace the post id')
 
     check_series_previews(d)
 
