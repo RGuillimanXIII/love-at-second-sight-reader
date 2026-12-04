@@ -900,8 +900,9 @@
     "name": "Aurondarklord yearns for Malfoid"
    },
    "source_query": "from:Aurondarklord -is:retweet",
+   "updated": "2026-12-04",
    "master_list_url": "https://x.com/Aurondarklord/status/2123628061832646948",
-   "newest_post_id": "2128584771764679017",
+   "newest_post_id": "2128902111668937054",
    "non_fic_article_titles": [
     "How Sacrificial Protection Works (and doesn't)",
     "Girlbosses, Powerscaling, and the Elder Wand",
@@ -1344,6 +1345,19 @@
      "article_url": "https://x.com/i/article/2128283621534347264",
      "cover_url": "https://pbs.twimg.com/media/HYk4ml7WQAA8g4m.jpg",
      "arc": "battle-of-hogwarts"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2128899796744511844"
+     ],
+     "date": "2026-12-04",
+     "title": "The Battle of Hogwarts: Offense Against the Dark Arts",
+     "article_title": "The Battle of Hogwarts: Offense Against the Dark Arts",
+     "article_id": "2128685936678776832",
+     "article_url": "https://x.com/i/article/2128685936678776832",
+     "cover_url": "https://pbs.twimg.com/media/HYqyu7pWYAAKrEj.jpg",
+     "arc": "battle-of-hogwarts"
     }
    ],
    "excluded": {
@@ -1527,7 +1541,61 @@
     "2128511527028482225": "quote-only chronology label",
     "2128583358380945422": "quote-only chronology label",
     "2128584160000590064": "quote-only chronology label",
-    "2128584771764679017": "quote-only chronology label"
+    "2128584771764679017": "quote-only chronology label",
+    "2128587975294382185": "reply",
+    "2128593773869633933": "reply",
+    "2128602589113581944": "reply",
+    "2128603344553832820": "not an X Article",
+    "2128620668459577698": "quote-only chronology label",
+    "2128629872725459396": "reply",
+    "2128631288991306061": "quote-only chronology label",
+    "2128632164845756864": "reply",
+    "2128632903429177811": "reply",
+    "2128634392289452344": "quote-only chronology label",
+    "2128637446737064316": "reply",
+    "2128642213303460004": "reply",
+    "2128642797188313440": "reply",
+    "2128647115450589456": "reply",
+    "2128648188529717759": "reply",
+    "2128649983658438808": "quote-only chronology label",
+    "2128650933492220200": "not an X Article",
+    "2128651349516845281": "quote-only chronology label",
+    "2128653692911895032": "quote-only chronology label",
+    "2128654464173093042": "quote-only chronology label",
+    "2128656700294971449": "reply",
+    "2128657802344210633": "not an X Article",
+    "2128658251940278502": "reply",
+    "2128658800580207072": "reply",
+    "2128660722359910760": "not an X Article",
+    "2128661769757380991": "reply",
+    "2128663003746746394": "not an X Article",
+    "2128663806096052525": "reply",
+    "2128665229965848976": "reply",
+    "2128667570714951866": "reply",
+    "2128669741107810473": "reply",
+    "2128683247005528446": "quote-only chronology label",
+    "2128687848652231034": "reply",
+    "2128694308689641610": "quote-only chronology label",
+    "2128695315809157309": "quote-only chronology label",
+    "2128695944422080536": "reply",
+    "2128708577363697991": "reply",
+    "2128718390399520895": "reply",
+    "2128738834825490622": "reply",
+    "2128738993609076882": "reply",
+    "2128739459705552929": "reply",
+    "2128744232538263570": "quote-only chronology label",
+    "2128745565358100903": "quote-only chronology label",
+    "2128746071052734582": "quote-only chronology label",
+    "2128748665602977800": "quote-only chronology label",
+    "2128750032694251817": "quote-only chronology label",
+    "2128750740730462312": "reply",
+    "2128752754600333570": "quote-only chronology label",
+    "2128753116569047232": "quote-only chronology label",
+    "2128754268760936757": "quote-only chronology label",
+    "2128759225077682612": "quote-only chronology label",
+    "2128797265988907349": "quote-only chronology label",
+    "2128898993996361868": "quote-only chronology label",
+    "2128902111668937054": "quote-only chronology label"
    },
    "posts_cache": {
     "2127855210164900141": {
@@ -2039,6 +2107,228 @@
     "2128584771764679017": {
      "created_at": "2026-12-03T20:18:51.000Z",
      "title": "This needs to go all the way to SCOTUS.  Because it is absol"
+    },
+    "2128587975294382185": {
+     "created_at": "2026-12-03T20:31:35.000Z",
+     "title": "@PotatoCrusaderV @fantasy_images @schmede_AI NGL gym thot He"
+    },
+    "2128593773869633933": {
+     "created_at": "2026-12-03T20:54:37.000Z",
+     "title": "@Sheepfarmer373 Both are true.  A parent should be open-hand"
+    },
+    "2128602589113581944": {
+     "created_at": "2026-12-03T21:29:39.000Z",
+     "title": "@JeanGen09181213 That’s probably the most reasonable thing."
+    },
+    "2128603344553832820": {
+     "created_at": "2026-12-03T21:32:39.000Z",
+     "title": "@Marakath There were a few others that weren’t as good, woul"
+    },
+    "2128620668459577698": {
+     "created_at": "2026-12-03T22:41:29.000Z",
+     "title": "Just being silly now."
+    },
+    "2128629872725459396": {
+     "created_at": "2026-12-03T23:18:04.000Z",
+     "title": "@JoshuaMyth Your wife is wise."
+    },
+    "2128631288991306061": {
+     "created_at": "2026-12-03T23:23:42.000Z",
+     "title": "Look at the intellectual dishonesty of this guy.  Literally "
+    },
+    "2128632164845756864": {
+     "created_at": "2026-12-03T23:27:10.000Z",
+     "title": "@Dewulfman @PlankReturns @romanhelmetguy fuck, you got here "
+    },
+    "2128632903429177811": {
+     "created_at": "2026-12-03T23:30:06.000Z",
+     "title": "@Pirat_Nation Okay, how about \"the rules need to apply the s"
+    },
+    "2128634392289452344": {
+     "created_at": "2026-12-03T23:36:01.000Z",
+     "title": "What gets me about this is that LOGICALLY, if you wanted to "
+    },
+    "2128637446737064316": {
+     "created_at": "2026-12-03T23:48:10.000Z",
+     "title": "@RDiavolos I'm trying to give everybody the final battle we "
+    },
+    "2128642213303460004": {
+     "created_at": "2026-12-04T00:07:06.000Z",
+     "title": "@RDiavolos You have no idea how much of a compliment that is"
+    },
+    "2128642797188313440": {
+     "created_at": "2026-12-04T00:09:25.000Z",
+     "title": "@RGuillimanXIII Are you sure?  I hear you're having some pro"
+    },
+    "2128647115450589456": {
+     "created_at": "2026-12-04T00:26:35.000Z",
+     "title": "@ThePyromancer Peak Minister of Magic Hermione will be able "
+    },
+    "2128648188529717759": {
+     "created_at": "2026-12-04T00:30:51.000Z",
+     "title": "@ThePyromancer Yaxley: Why, Mr. Weasley?  Why?  Why do you p"
+    },
+    "2128649983658438808": {
+     "created_at": "2026-12-04T00:37:59.000Z",
+     "title": "Your ancestors existing is racism now."
+    },
+    "2128650933492220200": {
+     "created_at": "2026-12-04T00:41:45.000Z",
+     "title": "@ShamashAran Unfortunately, unlike with race, there really A"
+    },
+    "2128651349516845281": {
+     "created_at": "2026-12-04T00:43:24.000Z",
+     "title": "What is even the point?  They'll never forgive you for takin"
+    },
+    "2128653692911895032": {
+     "created_at": "2026-12-04T00:52:43.000Z",
+     "title": "Persistent spells and buffs seem underpowered in HP due to F"
+    },
+    "2128654464173093042": {
+     "created_at": "2026-12-04T00:55:47.000Z",
+     "title": "Complete with the Vitiligo.  I don't think I've ever met som"
+    },
+    "2128656700294971449": {
+     "created_at": "2026-12-04T01:04:40.000Z",
+     "title": "@rickhfox To a point, but one thing I try to do is express w"
+    },
+    "2128657802344210633": {
+     "created_at": "2026-12-04T01:09:03.000Z",
+     "title": "@RDiavolos It is!  Or at least the structure for it to be is"
+    },
+    "2128658251940278502": {
+     "created_at": "2026-12-04T01:10:50.000Z",
+     "title": "@rickhfox I'm sort of doing that with the chaff approach.  A"
+    },
+    "2128658800580207072": {
+     "created_at": "2026-12-04T01:13:01.000Z",
+     "title": "@RDiavolos No I haven't, but I can KINDA see it.  Which is f"
+    },
+    "2128660722359910760": {
+     "created_at": "2026-12-04T01:20:39.000Z",
+     "title": "@rickhfox Yeah, wandless is extremely mentally taxing relati"
+    },
+    "2128661769757380991": {
+     "created_at": "2026-12-04T01:24:49.000Z",
+     "title": "@rickhfox I'm sure there's been more than one historical cas"
+    },
+    "2128663003746746394": {
+     "created_at": "2026-12-04T01:29:43.000Z",
+     "title": "@rickhfox \"Bellatrix kissed a dementor and it suffered a fat"
+    },
+    "2128663806096052525": {
+     "created_at": "2026-12-04T01:32:54.000Z",
+     "title": "@rickhfox For sure.  No way there haven't been tons of dark "
+    },
+    "2128665229965848976": {
+     "created_at": "2026-12-04T01:38:34.000Z",
+     "title": "@MasterLogician_ I think you're giving them too much credit."
+    },
+    "2128667570714951866": {
+     "created_at": "2026-12-04T01:47:52.000Z",
+     "title": "@CaravanDLM That guy is a retard.  Good to see him getting r"
+    },
+    "2128669741107810473": {
+     "created_at": "2026-12-04T01:56:29.000Z",
+     "title": "@YankDixieDandy Oh, I know it exists.  But it's WAY rarer in"
+    },
+    "2128683247005528446": {
+     "created_at": "2026-12-04T02:50:09.000Z",
+     "title": "And that's why the women in it look like this.  Always remem"
+    },
+    "2128687848652231034": {
+     "created_at": "2026-12-04T03:08:26.000Z",
+     "title": "@donnyjtrumpeter People are incredibly vulnerable to expecta"
+    },
+    "2128694308689641610": {
+     "created_at": "2026-12-04T03:34:07.000Z",
+     "title": "Damn this sucks.  It's like there's this giant lip-shaped ho"
+    },
+    "2128695315809157309": {
+     "created_at": "2026-12-04T03:38:07.000Z",
+     "title": "I think this very much depends on genre and audience.  Remem"
+    },
+    "2128695944422080536": {
+     "created_at": "2026-12-04T03:40:37.000Z",
+     "title": "@Lord_Laeton five feet before they silently re-cast.  But no"
+    },
+    "2128708577363697991": {
+     "created_at": "2026-12-04T04:30:48.000Z",
+     "title": "@khuryaggoth I was getting into wrestling around this time. "
+    },
+    "2128718390399520895": {
+     "created_at": "2026-12-04T05:09:48.000Z",
+     "title": "@Azuromesser858 And I haven't even gotten to the final fight"
+    },
+    "2128738834825490622": {
+     "created_at": "2026-12-04T06:31:02.000Z",
+     "title": "@soraisquirky2 Yes."
+    },
+    "2128738993609076882": {
+     "created_at": "2026-12-04T06:31:40.000Z",
+     "title": "@gamer_aspie This is you \"people\".  If you don't want me to "
+    },
+    "2128739459705552929": {
+     "created_at": "2026-12-04T06:33:31.000Z",
+     "title": "@YankDixieDandy It's obviously not the fault of any real per"
+    },
+    "2128744232538263570": {
+     "created_at": "2026-12-04T06:52:29.000Z",
+     "title": "We managed to gatekeep both factions of nutjobs, and that’s "
+    },
+    "2128745565358100903": {
+     "created_at": "2026-12-04T06:57:47.000Z",
+     "title": "Our Latina is hotter than their Latina!"
+    },
+    "2128746071052734582": {
+     "created_at": "2026-12-04T06:59:48.000Z",
+     "title": "It’s gotten less stupid about fanservice.  Not NOT stupid, b"
+    },
+    "2128748665602977800": {
+     "created_at": "2026-12-04T07:10:06.000Z",
+     "title": "Are you kidding?  We’re gonna be debating if ChatGPT is a be"
+    },
+    "2128750032694251817": {
+     "created_at": "2026-12-04T07:15:32.000Z",
+     "title": "I’m worried about 2028, but people thinking a midterm would "
+    },
+    "2128750740730462312": {
+     "created_at": "2026-12-04T07:18:21.000Z",
+     "title": "@Marakath @ChibiReviews"
+    },
+    "2128752754600333570": {
+     "created_at": "2026-12-04T07:26:21.000Z",
+     "title": "This tweet could be better phrased."
+    },
+    "2128753116569047232": {
+     "created_at": "2026-12-04T07:27:47.000Z",
+     "title": "It all worked out because Malfoid called wizard ICE on the P"
+    },
+    "2128754268760936757": {
+     "created_at": "2026-12-04T07:32:22.000Z",
+     "title": "They claimed there was only no sex and nudity in Dispatch be"
+    },
+    "2128759225077682612": {
+     "created_at": "2026-12-04T07:52:04.000Z",
+     "title": "This is not the first time someone has slapped Nick Fuentes'"
+    },
+    "2128797265988907349": {
+     "created_at": "2026-12-04T10:23:14.000Z",
+     "title": "This would be like Millicent's favorite thing EVER."
+    },
+    "2128898993996361868": {
+     "created_at": "2026-12-04T17:07:27.000Z",
+     "title": "Because we know it will affect the work they do."
+    },
+    "2128899796744511844": {
+     "created_at": "2026-12-04T17:10:39.000Z",
+     "article_title": "The Battle of Hogwarts: Offense Against the Dark Arts",
+     "article_id": "2128685936678776832",
+     "cover_url": "https://pbs.twimg.com/media/HYqyu7pWYAAKrEj.jpg"
+    },
+    "2128902111668937054": {
+     "created_at": "2026-12-04T17:19:51.000Z",
+     "title": "The battle of Hogwarts: Part 18"
     }
    }
   },
