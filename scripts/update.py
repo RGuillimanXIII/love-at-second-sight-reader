@@ -3376,10 +3376,10 @@ def build(d):
         cards.append(
             '<li><h2><a href="%s">%s</a></h2>'
             '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
-            '<p class="sum">%s. %s</p>'
+            '<p class="sum">%s</p>'
             '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
             % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
-               esc(label), esc(blurb_count), esc(href)))
+               esc(blurb_count), esc(href)))
         bits = []
         # The on-page line is the story blurb, the same sentence as the cards
         # and the link preview. page_credit is only a fallback.
@@ -3389,7 +3389,7 @@ def build(d):
         if series.get('master_list_url'):
             bits.append('<p class="sub"><a href="%s" target="_blank" rel="noopener">Master chapter list on X</a></p>'
                         % esc(series['master_list_url']))
-        page_desc = '%s by @%s. %s. %s' % (series['title'], handle, label, blurb_count)
+        page_desc = '%s by @%s. %s' % (series['title'], handle, blurb_count)
         page_footer = reader_footer(series, prof, handle, takedown, 0)
         series_image, series_alt = series_preview(site, series)
         # The contents page has no extract, so it keeps the CSS the article
@@ -3487,7 +3487,7 @@ def build(d):
                     n_alias += 1
                 print('Built %d entry redirect(s) under %s/' % (n_alias, old_id))
     home_desc = 'Unofficial Malfoid story reader. ' + ' '.join(
-        '%s by @%s, %s.' % (s['title'], s['author']['username'], count_label(s)) for s in d['series'])
+        '%s by @%s.' % (s['title'], s['author']['username']) for s in d['series'])
     home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
         '<a href="%s/">%s</a> by <a href="https://x.com/%s" target="_blank" rel="noopener">@%s</a>.'
         % (esc(series_dir(s)), esc(s['title']), esc(s['author']['username']), esc(s['author']['username']))
