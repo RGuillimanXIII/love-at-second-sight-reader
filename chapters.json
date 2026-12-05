@@ -3916,7 +3916,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2129065269783908490",
+   "newest_post_id": "2129171435646034415",
    "updated": "2026-12-05",
    "arcs": [
     {
@@ -4183,6 +4183,16 @@
      "chapter": 6,
      "title": "I was curious as to why Lily's protective charm would expire",
      "summary": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald."
+    },
+    {
+     "post_ids": [
+      "2129171435646034415"
+     ],
+     "date": "2026-12-05",
+     "arc": "year-7",
+     "chapter": 7,
+     "title": "All shall bow to the yearn.",
+     "summary": "All shall bow to the yearn. Naturally."
     }
    ],
    "excluded": {},
@@ -4279,6 +4289,10 @@
     "2129065269783908490": {
      "created_at": "2026-12-05T04:08:11.000Z",
      "caption": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald."
+    },
+    "2129171435646034415": {
+     "created_at": "2026-12-05T11:10:03.000Z",
+     "caption": "All shall bow to the yearn. Naturally."
     }
    }
   }
