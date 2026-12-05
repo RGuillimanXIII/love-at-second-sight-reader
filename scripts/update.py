@@ -3486,15 +3486,11 @@ def build(d):
                     write_html(dest, alias_entry_redirect(series, old_id, slug, root))
                     n_alias += 1
                 print('Built %d entry redirect(s) under %s/' % (n_alias, old_id))
-    home_desc = 'Unofficial Malfoid story reader. ' + ' '.join(
-        '%s by @%s.' % (s['title'], s['author']['username']) for s in d['series'])
+    home_desc = 'Unofficial Malfoid story reader.'
     home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
         '<a href="%s/">%s</a> by <a href="https://x.com/%s" target="_blank" rel="noopener">@%s</a>.'
         % (esc(series_dir(s)), esc(s['title']), esc(s['author']['username']), esc(s['author']['username']))
         for s in d['series']) + ' The words and images belong to their authors. Please read, like, and repost them on X. ' + takedown)
-    intro = site.get('intro') or (
-        'An unofficial reading list of Malfoid stories on X. Each series has its own page, and each author is credited there. '
-        'The stories are read on X. This page does not copy them.')
     section_names = {'stories': 'Stories', 'comics': 'Comics'}
     grouped = []
     buckets = {}
@@ -3512,7 +3508,7 @@ def build(d):
             % (esc(key), esc(title), '\n'.join(buckets[key])))
     home = render_page(
         css=css_base, title=site_title, desc=home_desc, canonical=root, image=image, image_alt=home_image_alt,
-        kicker='Unofficial reader', heading=site_title, intro='<p class="credit">%s</p>' % esc(intro),
+        kicker='Unofficial reader', heading=site_title, intro='',
         nav='', body='\n'.join(home_sections),
         footer=home_footer, script='',
         meta='Each series is in story order. Last checked %s.' % esc(updated))
