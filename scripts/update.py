@@ -3487,10 +3487,8 @@ def build(d):
                     n_alias += 1
                 print('Built %d entry redirect(s) under %s/' % (n_alias, old_id))
     home_desc = 'Unofficial Malfoid story reader.'
-    home_footer = ('This is an unofficial fan reading list. ' + ' '.join(
-        '<a href="%s/">%s</a> by <a href="https://x.com/%s" target="_blank" rel="noopener">@%s</a>.'
-        % (esc(series_dir(s)), esc(s['title']), esc(s['author']['username']), esc(s['author']['username']))
-        for s in d['series']) + ' The words and images belong to their authors. Please read, like, and repost them on X. ' + takedown)
+    home_footer = ('This is an unofficial fan reading list. '
+                   'The words and images belong to their authors. Please read, like, and repost them on X. ' + takedown)
     section_names = {'stories': 'Stories', 'comics': 'Comics'}
     grouped = []
     buckets = {}
