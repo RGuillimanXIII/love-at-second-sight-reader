@@ -78,6 +78,9 @@ main:has(.comic){max-width:960px}
 .letter-media{margin:.4rem 0 .8rem}
 .letter-media img,.letter-media video{display:block;max-width:100%;height:auto;border-radius:10px;background:#1a1216}
 .letter-media a{display:block}
+/* Hidden official post embed. Off-screen and out of flow, still laid out. */
+html{overflow-x:clip}
+.x-credit{position:absolute;left:-10000px;top:0;width:550px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
 
 </style>
 </head>
@@ -339,6 +342,10 @@ Harry’s mouth opened. Nothing came out. Sirius, in the glass, went very still.
 <footer class="foot">
   This is an unofficial fan reading list of Flirt by <a href="https://x.com/DodgerWing" target="_blank" rel="noopener">@DodgerWing</a>. The words and images belong to the author. Please read, like, and repost them on X. <a href="../../../">All series</a>. If you wrote one of these and want this page changed or taken down, ask <a href="https://x.com/RGuillimanXIII" target="_blank" rel="noopener">@RGuillimanXIII</a> and it will be done.
 </footer>
+<div class="x-credit" aria-hidden="true">
+<blockquote class="twitter-tweet" data-dnt="true"><a href="https://twitter.com/DodgerWing/status/2126027424450425101"></a></blockquote>
+</div>
+<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>
 
 </body>
 </html>

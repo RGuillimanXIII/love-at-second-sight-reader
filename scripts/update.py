@@ -6,11 +6,15 @@ X Article cards. Silver and Mud and Flirt are the extracted series.
 Letter text and media live in silver-and-mud/letters.json. Flirt chapter
 text and any pictures live in flirt/letters.json. Each entry has its own page
 (part-N, or year-N/chapter-M) with the text, pictures, and a link to the
-original post. The series page is the table of contents. Article bodies are
+original post. Each of those pages also includes a hidden official embed of
+every source post on the page, so the view is credited to the author. The
+series page is the table of contents and does not embed. Article bodies are
 never stored.
 HarryDraconia's Malfoid Comics (kind "comic") is a table of contents plus one
 page per year part or chapter. Those pages show the author's panels in order
 and the short caption that labels the page. They do not copy post prose.
+Each comic page includes the same hidden embed for every post whose panels
+it shows. The series page does not.
 The panels live under the series media_dir. The sidecar holds captions and
 media records, not a story body.
 No other series may store a post body.
@@ -23,7 +27,10 @@ Usage:
   python3 scripts/update.py --build
       Regenerate index.html, each series page, and each extracted entry page
       from chapters.json. Entry pages are part-N/ or year-N/chapter-M/ under
-      the series. The series page lists them. A missing og/<series-id>.png is
+      the series. Comic pages are year-N/part-M/ or year-N/chapter-M/. A page
+      that shows a post's text or panels includes a hidden official embed of
+      each of that page's post ids. The series page lists entries and does
+      not embed them. A missing og/<series-id>.png is
       drawn with Pillow (scripts/og.py). That draw can download a chapter
       cover. An image already on disk is left alone, so a rebuild stays offline.
   python3 scripts/update.py --og
@@ -96,7 +103,8 @@ Usage:
       #Malfoid posts, and scheduling or apology posts are skipped. A bare
       #Malfoid hashtag is not a chapter. The full note_tweet is stored in
       flirt/letters.json. The page drops the heading at body_offset and strips
-      hashtags and author notes. It does not embed the post.
+      hashtags and author notes. The entry page includes a hidden embed of
+      the source post. The contents page does not.
       Anything else new is listed in that series' "skipped".
   python3 scripts/update.py --move ID --after OTHER_ID [--arc ARC]
       Put the entry with post ID right after OTHER_ID (use --after START to put it first in ARC).
@@ -3445,17 +3453,21 @@ def build(d):
                          % (esc(prof), esc(name), esc(handle)))
                 if ch.get('summary'):
                     intro += '<p class="sum">%s</p>' % esc(ch['summary'])
+                # Every post id whose text or panels this page shows. A later
+                # part, chapter, or comic page picked up by ingest goes through
+                # here, so the embed is not a one-time edit of the HTML.
+                credit = credit_embed_html(series, ch.get('post_ids') or [])
                 entry = render_page(
                     css=css_all,
                     title=entry_title, desc=entry_desc,
                     canonical=root + href + slug + '/', image=series_image, image_alt=series_alt,
                     kicker='<a href="%s">%s</a>' % (esc(up), esc(series['title'])),
                     heading=ch['title'], intro=intro, nav='', body=entry_body,
-                    footer=entry_footer, script='',
+                    footer=entry_footer, script=credit,
                     meta='Last checked %s.' % esc(series.get('updated') or updated))
-                if ('platform.twitter.com/widgets.js' in entry or '<blockquote' in entry
-                        or 'tw-pending' in entry):
-                    sys.exit('entry page must not embed an X post')
+                assert_credit_embed(
+                    entry, series, ch.get('post_ids') or [],
+                    '%s/%s' % (series_dir(series), slug))
                 if comic:
                     if '<div class="letter">' in entry:
                         sys.exit('comic page must not copy a post body')
@@ -3540,6 +3552,77 @@ def article_card_html(ch, label):
     card.append('<span class="atitle">%s</span>' % esc(atitle))
     card.append('<span class="read">Read the article on X</span></a>')
     return ''.join(card)
+
+
+CREDIT_WIDGET_SCRIPT = (
+    '<script async src="https://platform.twitter.com/widgets.js" charset="utf-8"></script>'
+)
+CREDIT_TWEET_RE = re.compile(
+    r'<blockquote class="twitter-tweet" data-dnt="true">'
+    r'<a href="https://twitter.com/([^"/]+)/status/(\d+)"></a></blockquote>')
+CREDIT_BLOCK_RE = re.compile(
+    r'<div class="x-credit" aria-hidden="true">\n(.*?)\n</div>\n' + re.escape(CREDIT_WIDGET_SCRIPT),
+    re.S)
+
+
+def credit_embed_html(series, post_ids):
+    """Invisible official embeds for every post this page reproduces.
+
+    One blockquote per id, in that order, and widgets.js once. The box is
+    off-screen. It is not display:none, visibility:hidden, or loading=lazy,
+    because widgets.js skips those. A contents page does not call this.
+    """
+    handle = (series.get('author') or {}).get('username') or ''
+    if not re.match(r'^[A-Za-z0-9_]{1,15}$', handle):
+        sys.exit('credit embed handle is not a username: %s' % handle)
+    ids = []
+    for pid in post_ids or []:
+        pid = str(pid)
+        if not pid.isdigit():
+            sys.exit('credit embed post id is not numeric: %s' % pid)
+        ids.append(pid)
+    if not ids:
+        sys.exit('credit embed has no post id')
+    quotes = []
+    for pid in ids:
+        url = 'https://twitter.com/%s/status/%s' % (handle, pid)
+        quotes.append(
+            '<blockquote class="twitter-tweet" data-dnt="true"><a href="%s"></a></blockquote>'
+            % esc(url))
+    return (
+        '<div class="x-credit" aria-hidden="true">\n%s\n</div>\n%s\n'
+        % ('\n'.join(quotes), CREDIT_WIDGET_SCRIPT))
+
+
+def assert_credit_embed(page, series, post_ids, where):
+    """The page credits exactly these status ids, hidden, with widgets.js once."""
+    handle = series['author']['username']
+    want = [str(pid) for pid in (post_ids or [])]
+    block = CREDIT_BLOCK_RE.search(page or '')
+    if not block:
+        sys.exit('%s is missing the hidden credit embed; run --build' % where)
+    if page.count(CREDIT_WIDGET_SCRIPT) != 1 or page.count('platform.twitter.com/widgets.js') != 1:
+        sys.exit('%s must load widgets.js once' % where)
+    inner = block.group(1)
+    if 'display:none' in inner or 'visibility:hidden' in inner or 'loading=' in inner or 'tw-pending' in inner:
+        sys.exit('%s credit embed would be skipped by widgets.js' % where)
+    found = CREDIT_TWEET_RE.findall(inner)
+    got = [(h, pid) for h, pid in found]
+    if [pid for _h, pid in got] != want or any(h != handle for h, _pid in got):
+        sys.exit('%s credit embed is %s, expected %s from @%s' % (where, got, want, handle))
+    if page.count('class="twitter-tweet"') != len(want):
+        sys.exit('%s has the wrong number of tweet embeds' % where)
+    rule = re.search(r'\.x-credit\{([^}]*)\}', page)
+    if not rule:
+        sys.exit('%s is missing the credit embed style' % where)
+    css = rule.group(1).replace(' ', '')
+    for bit in (
+            'position:absolute', 'left:-10000px', 'top:0', 'width:550px', 'height:1px',
+            'overflow:hidden', 'opacity:0', 'pointer-events:none'):
+        if bit not in css:
+            sys.exit('%s credit style is missing %s' % (where, bit))
+    if 'display:none' in css or 'visibility:hidden' in css:
+        sys.exit('%s credit style hides the widget' % where)
 
 
 def embed_html(series, ch, pid=None):
@@ -4069,9 +4152,9 @@ def self_test(d):
         part_page = open(part_path, encoding='utf-8').read()
         if part_page.count('<div class="letter">') != 1 or part_page.count('Original post on X') != 1:
             sys.exit('self-test: Letters entry %s is not one extract with one original-post link' % slug)
-        for banned in ('<blockquote', 'platform.twitter.com/widgets.js', 'tw-pending'):
-            if banned in part_page:
-                sys.exit('self-test: Letters entry %s contains %s' % (slug, banned))
+        assert_credit_embed(part_page, letters, _ch.get('post_ids') or [], 'silver-and-mud/%s' % slug)
+        if 'tw-pending' in part_page:
+            sys.exit('self-test: Letters entry %s lazy-loads the credit embed' % slug)
         if '\u2028' in part_page or '\u2029' in part_page:
             sys.exit('self-test: a line separator was not turned into a newline')
         if '<div class="letter">Letters to my cousin' in part_page:
@@ -4134,7 +4217,7 @@ def self_test(d):
         ):
             if needle not in entry_redirect:
                 sys.exit('self-test: part redirect %s is missing %s' % (slug, needle))
-        if '<div class="letter">' in entry_redirect:
+        if '<div class="letter">' in entry_redirect or 'widgets.js' in entry_redirect or 'twitter-tweet' in entry_redirect:
             sys.exit('self-test: old part page %s still carries the extract' % slug)
     home_html = open(INDEX, encoding='utf-8').read()
     if 'Letters to My Cousin' in home_html:
@@ -4789,9 +4872,9 @@ def self_test(d):
         entry_page = open(entry_path, encoding='utf-8').read()
         if entry_page.count('<div class="letter">') != 1 or entry_page.count('Original post on X') != 1:
             sys.exit('self-test: Flirt entry %s is not one extract with one original-post link' % slug)
-        for banned in ('platform.twitter.com/widgets.js', '<blockquote', 'tw-pending'):
-            if banned in entry_page:
-                sys.exit('self-test: Flirt entry %s still embeds' % slug)
+        assert_credit_embed(entry_page, flirt_saved, ch.get('post_ids') or [], 'flirt/%s' % slug)
+        if 'tw-pending' in entry_page:
+            sys.exit('self-test: Flirt entry %s lazy-loads the credit embed' % slug)
         if 'white-space:pre-wrap' not in entry_page:
             sys.exit('self-test: Flirt extract is not pre-wrap')
         if 'href="../../">Flirt</a>' not in entry_page:
@@ -5509,8 +5592,13 @@ def self_test(d):
         sys.exit('self-test: Year 1 does not link to the original post')
     if 'Art by Draconia Malfoid (@HarryDraconia)' not in year1:
         sys.exit('self-test: Year 1 panels are not credited')
-    if '<div class="letter">' in year1 or 'widgets.js' in year1:
-        sys.exit('self-test: Year 1 copies prose or embeds the post')
+    if '<div class="letter">' in year1:
+        sys.exit('self-test: Year 1 copies prose')
+    for ch, _label, slug in comic_ordered:
+        page = comic_page(slug)
+        assert_credit_embed(page, comic, ch.get('post_ids') or [], 'harrydraconias-malfoid-comics/%s' % slug)
+        if 'tw-pending' in page:
+            sys.exit('self-test: comic page %s lazy-loads the credit embed' % slug)
     year4 = comic_page('year-4/part-1')
     if year4.count('<img ') != 20:
         sys.exit('self-test: Year 4 part 1 does not show 20 panels')
@@ -5575,6 +5663,16 @@ def self_test(d):
     if len(added_chapter) != 1 or added_chapter[0].get('arc') != 'year-7' or added_chapter[0].get('chapter') != 2:
         sys.exit('self-test: a new captioned comic was not the next chapter of the latest year')
     expect_refuse(comic, lambda s: s['chapters'][0].__setitem__('text', 'Once upon a time'), 'comic body')
+    multi_series = {'author': {'username': 'Ada'}}
+    multi_html = (
+        '<style>.x-credit{position:absolute;left:-10000px;top:0;width:550px;height:1px;'
+        'overflow:hidden;opacity:0;pointer-events:none}</style>\n'
+        + credit_embed_html(multi_series, ['111', '222']))
+    assert_credit_embed(multi_html, multi_series, ['111', '222'], 'two source posts')
+    if multi_html.count('<script') != 1:
+        sys.exit('self-test: a page with two posts loaded widgets.js twice')
+    if 'display:none' in multi_html or 'visibility:hidden' in multi_html or 'loading=' in multi_html:
+        sys.exit('self-test: the credit embed is hidden in a way widgets.js skips')
 
     check_series_previews(d)
 

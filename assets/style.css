@@ -53,3 +53,6 @@ main:has(.comic){max-width:960px}
 .letter-media{margin:.4rem 0 .8rem}
 .letter-media img,.letter-media video{display:block;max-width:100%;height:auto;border-radius:10px;background:#1a1216}
 .letter-media a{display:block}
+/* Hidden official post embed. Off-screen and out of flow, still laid out. */
+html{overflow-x:clip}
+.x-credit{position:absolute;left:-10000px;top:0;width:550px;height:1px;overflow:hidden;opacity:0;pointer-events:none}
