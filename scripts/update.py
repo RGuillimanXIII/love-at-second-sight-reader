@@ -2844,31 +2844,16 @@ def entry_label(series, ch, pos):
 
 
 def format_note(series):
-    if series.get('kind') == 'comic':
-        return ("Comics posted on X. Each page is the author's panels, in order, "
-                "with a link to the original post.")
-    if series.get('kind') == 'extracted' and ingest_mode(series) == 'year':
-        return ('Chapters posted on X, each on its own page. Hashtags and author notes are left off. '
-                'Each chapter links to the original post.')
-    if series.get('kind') == 'extracted':
-        return ("Letters posted on X, shown here with the author's permission. "
-                "Each part has its own page and links to the original post.")
-    if ingest_mode(series) == 'fic':
-        if series_uses_embed(series):
-            return 'X Articles and long-form posts, in in-universe order. Articles open on X. Posts are read in the official embeds.'
-        return "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here."
-    if ingest_mode(series) == 'story':
-        return 'Story X Articles, in chapter order. Each chapter opens on X. The stories are not copied here.'
-    if ingest_mode(series) == 'prefix':
-        return 'Story X Articles, in story order. Each article opens on X. The stories are not copied here.'
-    if ingest_mode(series) == 'short':
-        return 'Short stories on X, in in-universe order, read in the official post embeds.'
-    if ingest_mode(series) == 'year':
-        return ('Long-form posts on X, in year and chapter order, read in the official post embeds. '
-                'The chapters are not copied here.')
-    if series.get('kind') == 'embed':
-        return 'Long-form posts on X, read in the official post embeds.'
-    return 'X Articles. Each chapter opens the official article on X.'
+    """Story description for cards, series pages, and link previews.
+
+    Premise, characters, and tone only. The series blurb is that sentence.
+    A series with no blurb gets a plain fallback, so a new series or a later
+    update does not grow a note about format, ingest, or where the text was found.
+    """
+    text = (series.get('blurb') or '').strip()
+    if text:
+        return text
+    return 'A Malfoid story.'
 
 
 def series_arcs(series):
@@ -3396,9 +3381,9 @@ def build(d):
             % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
                esc(label), esc(blurb_count), esc(href)))
         bits = []
-        # page_credit keeps a shortened on-page line (Love at Second Sight)
-        # while blurb stays the longer description in chapters.json.
-        credit = series.get('page_credit') or series.get('blurb')
+        # The on-page line is the story blurb, the same sentence as the cards
+        # and the link preview. page_credit is only a fallback.
+        credit = (series.get('blurb') or '').strip() or series.get('page_credit')
         if credit:
             bits.append('<p class="credit">%s</p>' % esc(credit))
         if series.get('master_list_url'):

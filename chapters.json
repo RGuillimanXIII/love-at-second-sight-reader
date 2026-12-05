@@ -11,8 +11,8 @@
    "id": "love-at-second-sight",
    "title": "Love at Second Sight",
    "kind": "article",
-   "blurb": "Posted as X Articles. Each chapter here uses the official title and cover, and opens the article on X. X does not offer an official Article embed, and the article pages cannot be framed.",
-   "page_credit": "Posted as X Articles.",
+   "blurb": "Two time travelers at Hogwarts do not recognize each other, and the fate of their children is still unanswered. Across first year and second, Harry begins to turn events his own way. Playful, and a little reckless.",
+   "page_credit": "Two time travelers at Hogwarts do not recognize each other, and the fate of their children is still unanswered. Across first year and second, Harry begins to turn events his own way. Playful, and a little reckless.",
    "author": {
     "username": "Veydrick",
     "id": "2110169099573559296",
@@ -348,7 +348,7 @@
    "title": "Silver and Mud",
    "kind": "extracted",
    "ingest": "letter",
-   "blurb": "The letters as posted on X, with the author's permission: each part's text and pictures are shown here, with a link to the original post. Part 4.5 sits between Part 4 and Part 5.",
+   "blurb": "After the war, Harry writes to Dudley about the life he is building with Draceana Malfoy. The correspondence becomes a cousin's friendship, a wedding, and two worlds learning to share a table. Warm, plain-spoken, and funny.",
    "media_dir": "silver-and-mud/media",
    "permission_url": "https://x.com/jardiniernormie/status/2127773107641557318",
    "author": {
@@ -895,7 +895,7 @@
    "kind": "mixed",
    "ingest": "fic",
    "include_in_preview_alt": true,
-   "blurb": "One chronology of X Articles, in the author's in-universe order. Articles open on X. The stories are not copied here.",
+   "blurb": "Malfoid stories from the school years through the Battle of Hogwarts: snowball fights, Malfoy Manor, a serpents' rebellion, and a war that grows vast and merciless. Dark, loud, and operatic.",
    "author": {
     "username": "Aurondarklord",
     "id": "1349059326346932224",
@@ -2343,8 +2343,8 @@
    "kind": "article",
    "ingest": "story",
    "include_in_preview_alt": true,
-   "blurb": "Story X Articles. Each chapter uses the title and cover, and opens the article on X. The announcement post is linked and is not embedded. The article body is not copied.",
-   "page_credit": "Posted as X Articles.",
+   "blurb": "A Hogwarts romance of old debts, quiet loyalty, and a hidden place called Sanctuarium. A Malfoy, a Weasley, and a future that has to stay unspoken. Earnest and intimate.",
+   "page_credit": "A Hogwarts romance of old debts, quiet loyalty, and a hidden place called Sanctuarium. A Malfoy, a Weasley, and a future that has to stay unspoken. Earnest and intimate.",
    "author": {
     "username": "catholic_comedy",
     "id": "1392155728375259143",
@@ -2911,8 +2911,8 @@
    "kind": "extracted",
    "ingest": "year",
    "include_in_preview_alt": true,
-   "blurb": "Long-form posts on X. Each chapter is shown here, with hashtags and author notes left off, and a link to the original post.",
-   "page_credit": "Long-form posts, shown here. Each chapter links to the original post.",
+   "blurb": "In fourth year, Harry answers Lyra Malfoy's insults by flirting with her, on Sirius's advice. The joke becomes a courtship, all the way to the Yule Ball. A bright Hogwarts romantic comedy.",
+   "page_credit": "In fourth year, Harry answers Lyra Malfoy's insults by flirting with her, on Sirius's advice. The joke becomes a courtship, all the way to the Yule Ball. A bright Hogwarts romantic comedy.",
    "media_dir": "flirt/media",
    "author": {
     "username": "DodgerWing",
@@ -3462,8 +3462,8 @@
    "kind": "article",
    "ingest": "prefix",
    "include_in_preview_alt": true,
-   "blurb": "Story X Articles. Each story uses the official title and cover, and opens the article on X. The announcement post is linked and is not embedded. The article body is not copied.",
-   "page_credit": "Posted as X Articles.",
+   "blurb": "Shorter Malfoid stories: a missed chance, the long way home, and an ordinary Sunday at the Burrow. Tender, domestic, and often funny.",
+   "page_credit": "Shorter Malfoid stories: a missed chance, the long way home, and an ordinary Sunday at the Burrow. Tender, domestic, and often funny.",
    "author": {
     "username": "BoringBattlecry",
     "id": "1565617877180375042",
@@ -3907,8 +3907,8 @@
    "ingest": "comic",
    "section": "comics",
    "include_in_preview_alt": false,
-   "blurb": "Comics posted on X, from Harry's perspective. Each year, part, and chapter is a page of the author's panels, in story order, with a link to the original post. The story is in the pictures.",
-   "page_credit": "Telling the story of Harry and Draconia from Harry's perspective. The panels are shown here in story order. Each page links to the original post.",
+   "blurb": "Harry and Draconia through their years at Hogwarts, from brief early memories to the last year, when Harry draws on Tom's power to keep her safe. Fond, uneasy, and told from Harry's side.",
+   "page_credit": "Harry and Draconia through their years at Hogwarts, from brief early memories to the last year, when Harry draws on Tom's power to keep her safe. Fond, uneasy, and told from Harry's side.",
    "media_dir": "harrydraconias-malfoid-comics/media",
    "author": {
     "username": "HarryDraconia",
@@ -3950,7 +3950,7 @@
     {
      "id": "year-7",
      "title": "Year 7",
-     "blurb": "Posted after the pinned Pensieve."
+     "blurb": "The last year, as Harry is living it."
     }
    ],
    "chapters": [
