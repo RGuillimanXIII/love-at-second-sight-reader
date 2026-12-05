@@ -37,6 +37,8 @@ REMOVED_USERNAMES = frozenset(('karlaboban97',))
 # A vendored photo, not a letter page. Silver and Mud does not use one:
 # its card is drawn, so a story photo is not the series image.
 LOCAL_PHOTO = {
+    # Year 1, panel 1. The author's own art, not a generated character.
+    'harrydraconias-malfoid-comics': 'harrydraconias-malfoid-comics/media/2125758455105372604-1.jpg',
 }
 
 GOLD = (212, 175, 119)
@@ -78,6 +80,10 @@ PRESETS = {
         'muted': (176, 196, 184), 'veil': (8, 18, 16), 'photo_dark': 0.46, 'mark': 'bar',
         # Keep the upper part of a cover that prints its own caption.
         'keep_top': 0.72,
+    },
+    'harrydraconias-malfoid-comics': {
+        'layout': 'bottom', 'title': (232, 236, 226), 'accent': (176, 196, 154), 'ink': CREAM,
+        'muted': (196, 206, 186), 'veil': (8, 20, 14), 'photo_dark': 0.36, 'mark': 'diamond',
     },
 }
 
