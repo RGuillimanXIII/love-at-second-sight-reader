@@ -3916,7 +3916,7 @@
     "name": "Draconia Malfoid"
    },
    "source_query": "from:HarryDraconia -is:retweet",
-   "newest_post_id": "2128702275472306529",
+   "newest_post_id": "2129065269783908490",
    "updated": "2026-12-05",
    "arcs": [
     {
@@ -4173,6 +4173,16 @@
      "date": "2026-12-04",
      "title": "Professor Slughorn",
      "summary": "\"Professor Slughorn, it seemed, had insight of some worth, after all. It warranted further investigation.\""
+    },
+    {
+     "post_ids": [
+      "2129065269783908490"
+     ],
+     "date": "2026-12-05",
+     "arc": "year-7",
+     "chapter": 6,
+     "title": "I was curious as to why Lily's protective charm would expire",
+     "summary": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald."
     }
    ],
    "excluded": {},
@@ -4265,6 +4275,10 @@
     "2128702275472306529": {
      "created_at": "2026-12-04T04:05:46.000Z",
      "caption": "\"Professor Slughorn, it seemed, had insight of some worth, after all. It warranted further investigation.\""
+    },
+    "2129065269783908490": {
+     "created_at": "2026-12-05T04:08:11.000Z",
+     "caption": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald."
     }
    }
   }

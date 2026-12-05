@@ -3618,6 +3618,58 @@
   "year": 7,
   "chapter": 5
  },
+ "2129065269783908490": {
+  "caption": "I was curious as to why Lily's protective charm would expire upon Potter's 18th birthday. So, I'd inquired with Professor Slughorn as to the nature of the charm. It likewise gave me certainty to question him about Grindelwald.",
+  "edit_history_post_ids": [
+   "2129065269783908490"
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2129065269783908490_1",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYv1kJgW0AAlBD1?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HYv1kJgW0AAlBD1?format=jpg&name=orig",
+    "file": "media/2129065269783908490-1.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2129065269783908490-1.jpg",
+    "bytes": 396692,
+    "sha256": "cb4ed189e77e04fdb2d87009f9aaa3a1a7a7bfb194dbe6b5e626888afb604271"
+   },
+   {
+    "n": 2,
+    "type": "photo",
+    "media_key": "3_2129065269783908490_2",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYv1kafX0AAltyk?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HYv1kafX0AAltyk?format=jpg&name=orig",
+    "file": "media/2129065269783908490-2.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2129065269783908490-2.jpg",
+    "bytes": 405128,
+    "sha256": "f9e76dfe83809b5d0e49a903d50efd2fc4b76793a68462ea986f3b259ad947a1"
+   },
+   {
+    "n": 3,
+    "type": "photo",
+    "media_key": "3_2129065269783908490_3",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYv1kx4WMAAb08l?format=jpg&name=orig",
+    "downloaded_from": "https://pbs.twimg.com/media/HYv1kx4WMAAb08l?format=jpg&name=orig",
+    "file": "media/2129065269783908490-3.jpg",
+    "repo_path": "harrydraconias-malfoid-comics/media/2129065269783908490-3.jpg",
+    "bytes": 414858,
+    "sha256": "5609e3d23ab73cd2a40c0c5091f1aadfe85c90962bd837bffa388d749a8cb96e"
+   }
+  ],
+  "year": 7,
+  "chapter": 6
+ },
  "2127205789857120383": {
   "caption": "Year 6, part 8:",
   "edit_history_post_ids": [
