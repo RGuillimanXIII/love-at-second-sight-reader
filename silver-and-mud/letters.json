@@ -1024,6 +1024,19 @@
    }
   ]
  },
+ "2129207337806184940": {
+  "part": "22",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 22",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 22\n\n14.3.99\n \nHi Harry,\n \nI got the wedding invitation, but I have a few questions. I know you’re probably still busy with the wedding so I’ll make this quick:\n1. The church is St. Jerome-at-Wiltshire, but no address. I don’t know where that is. I can’t find it on any map. Not even on the internet. So I’m guessing there’s some wizard stuff going on here, and you’ll need to help me get in and get out.\n2. The same question for Malfoy Manor? I’m guessing that Dracey’s parents? Anyway, will need help getting there too.\n3. Let me know if there’s anything special I need to know about wizard wedding customs. Remember I’m a Muggle! I don’t want to embarrass you.\n4. When are those robes coming? Are they a rental? If so, how do I get them back?\n\nCheers,\n \nD. Dursley",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2129207337806184940"
+  ],
+  "entities_urls": [],
+  "media": []
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -1383,6 +1396,72 @@
     "end": 34,
     "expanded_url": "https://twitter.com/jardiniernormie/status/2128608552608551143",
     "start": 11,
+    "url": "https://t.co/msfNvC5WaY"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/msfNvC5WaY",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128608552608551143",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2129197048637407267": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "@BlazinAceNelson looking for your readinf!",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2129197048637407267"
+  ],
+  "entities_urls": [],
+  "media": [],
+  "heading": null
+ },
+ "2129207462771433909": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued:",
+  "quoted_post_id": "2129207337806184940",
+  "edit_history_post_ids": [
+   "2129207462771433909"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 34,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2129207337806184940",
+    "start": 11,
+    "url": "https://t.co/BmvHVPEpKR"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/BmvHVPEpKR",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2129207337806184940",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2129207564046918072": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Previous letter:",
+  "quoted_post_id": "2128608552608551143",
+  "edit_history_post_ids": [
+   "2129207564046918072"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 40,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2128608552608551143",
+    "start": 17,
     "url": "https://t.co/msfNvC5WaY"
    }
   ],
