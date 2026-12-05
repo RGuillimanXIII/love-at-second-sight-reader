@@ -2538,7 +2538,7 @@
     "name": "CatholicComedy"
    },
    "source_query": "from:catholic_comedy -is:retweet",
-   "updated": "2026-12-04",
+   "updated": "2026-12-05",
    "non_fic_article_titles": [
     "The Malfoid Story Index: every story, in one place"
    ],
@@ -2790,6 +2790,20 @@
      "cover_url": "https://pbs.twimg.com/media/HYnqg8UXwAA6SGW.jpg",
      "chapter": 16,
      "arc": "sanctuarium"
+    },
+    {
+     "kind": "article",
+     "post_ids": [
+      "2129246852453163433"
+     ],
+     "date": "2026-12-05",
+     "title": "Sanctuarium, Chapter 17: Round Two",
+     "article_title": "Sanctuarium, Chapter 17: Round Two",
+     "article_id": "2128960499781865472",
+     "article_url": "https://x.com/i/article/2128960499781865472",
+     "cover_url": "https://pbs.twimg.com/media/HYuWGgzWAAABb18.jpg",
+     "chapter": 17,
+     "arc": "sanctuarium"
     }
    ],
    "excluded": {
@@ -2990,9 +3004,57 @@
     "2128695448479170651": "not an X Article",
     "2128703917923909719": "not an X Article",
     "2128837652510015670": "not an X Article",
-    "2128852600028094873": "not an X Article"
+    "2128852600028094873": "not an X Article",
+    "2128867863217725656": "not an X Article",
+    "2128869244314214520": "not an X Article",
+    "2128869688079687812": "not an X Article",
+    "2128875347722604714": "not an X Article",
+    "2128876645775794385": "not an X Article",
+    "2128877737414737934": "not an X Article",
+    "2128882733615075695": "not an X Article",
+    "2128883185450995978": "not an X Article",
+    "2128887092197691873": "not an X Article",
+    "2128889540014133737": "not an X Article",
+    "2128890798632796295": "not an X Article",
+    "2128893603804283359": "not an X Article",
+    "2128895537881509944": "not an X Article",
+    "2128896606955078032": "not an X Article",
+    "2128908267392766399": "not an X Article",
+    "2128908491251478624": "not an X Article",
+    "2128909278270394787": "not an X Article",
+    "2128910411906887872": "not an X Article",
+    "2128910578559181156": "not an X Article",
+    "2128911354367283440": "not an X Article",
+    "2128913370396901417": "not an X Article",
+    "2128913582746128671": "not an X Article",
+    "2128913871998013601": "not an X Article",
+    "2128914177511112848": "not an X Article",
+    "2128918247320002755": "not an X Article",
+    "2128920439267185055": "not an X Article",
+    "2128921093897367832": "not an X Article",
+    "2128928125220167695": "not an X Article",
+    "2128940371807797446": "not an X Article",
+    "2128946741596795076": "not an X Article",
+    "2128954835173326954": "not an X Article",
+    "2128960065432690942": "not an X Article",
+    "2128963148191244335": "not an X Article",
+    "2128970107552412127": "not an X Article",
+    "2128971144057508168": "not an X Article",
+    "2128988385163591701": "not an X Article",
+    "2129002733357146467": "not an X Article",
+    "2129009494512341089": "not an X Article",
+    "2129017224220594442": "not an X Article",
+    "2129017294097711301": "not an X Article",
+    "2129017341908525104": "not an X Article",
+    "2129018887933194516": "not an X Article",
+    "2129084335026319440": "not an X Article",
+    "2129086291148972301": "not an X Article",
+    "2129199488015237585": "not an X Article",
+    "2129214919073472602": "not an X Article",
+    "2129224027667611819": "not an X Article",
+    "2129234240642359574": "not an X Article"
    },
-   "newest_post_id": "2128862867638157333",
+   "newest_post_id": "2129246852453163433",
    "posts_cache": {
     "2123483384190021873": {
      "created_at": "2026-11-19T18:27:45.000Z",
@@ -3089,6 +3151,12 @@
      "article_title": "Sanctuarium, Chapter 16: Hush-Hush",
      "article_id": "2128490481973706752",
      "cover_url": "https://pbs.twimg.com/media/HYnqg8UXwAA6SGW.jpg"
+    },
+    "2129246852453163433": {
+     "created_at": "2026-12-05T16:09:43.000Z",
+     "article_title": "Sanctuarium, Chapter 17: Round Two",
+     "article_id": "2128960499781865472",
+     "cover_url": "https://pbs.twimg.com/media/HYuWGgzWAAABb18.jpg"
     }
    }
   },
