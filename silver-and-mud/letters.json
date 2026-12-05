@@ -1037,6 +1037,44 @@
   "entities_urls": [],
   "media": []
  },
+ "2129235656282865745": {
+  "part": "23",
+  "text_source": "note_tweet",
+  "heading": "Letters to my cousin - Part 23",
+  "body_offset": 30,
+  "text": "Letters to my cousin - Part 23 \n\n18.3.99\n \nDudley,\n \nYour robes just arrived, I'm sending them with this letter. Also sending a key in a bag. Do NOT open the bag or touch the key.\n \n1. The key is called a portkey. Special version, limited-use. I had the Portkey office make it up especially for you. The first time you touch it, it'll take you to St. Jerome's. The second time you touch it, it'll take you back to your flat.\nSt. Jerome's is a church for wizards. You guessed right on that. I don't really understand the history, but apparently wizards go to church too, and have their own churches. A lot of those ruins in England aren't actually ruins, you see. Anyway St. Jerome's is an ordinary Anglican church - aside from being only used by wizards.\n2. Malfoy Manor is where Dracey grew up. Big country house - her family is immensely old and rich. The reception is there. It's a short walk from the Church, but you'll need a wizard or witch to guide you there, otherwise the anti-Muggle wards won't get you in.\n3. Nothing special you need to do. Weddings are exactly the same. Book of Common Prayer and all that. Plus you won't be the only Muggle there- Hermione's parents are coming. Don't worry about embarrassing us!\n4. Keep the robes. As you can see, the tuxedo is a perfectly respectable tuxedo. The robe over it is a little old fashioned, but maybe you'll find a use for it. Would be good for fancy-dress parties I suppose.\n \nBe careful with that key! Show up at 9 am at the Church. Dracey and I will be there along with Ron and Hermione and (hopefully) Parkinson. We'll quickly go over the practise, and then you can wait there until 12 when the service starts.\nAt the end of the reception, just touch that key again and you'll be back in your flat (and you can keep the key as a memento).\n \nSee you there,\n \nHarry\n \nPS If Parkinson doesn't show up, all that changes is you won't be in the line up. If she DOES show up... well, don't let her walk over you. And don't be scared of her - she wouldn't dare do anything to you.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2129235656282865745"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "pic.x.com/fx6IztHM8P",
+    "end": 303,
+    "expanded_url": "https://x.com/jardiniernormie/status/2129235656282865745/photo/1",
+    "media_key": "3_2129235649123250176",
+    "start": 280,
+    "url": "https://t.co/fx6IztHM8P"
+   }
+  ],
+  "media": [
+   {
+    "n": 1,
+    "type": "photo",
+    "media_key": "3_2129235649123250176",
+    "alt_text": "",
+    "width": 1408,
+    "height": 1408,
+    "source_url": "https://pbs.twimg.com/media/HYyQiq0W8AAk_nO.jpg",
+    "downloaded_from": "https://pbs.twimg.com/media/HYyQiq0W8AAk_nO?format=jpg&name=orig",
+    "file": "media/part-23-1.jpg",
+    "repo_path": "silver-and-mud/media/part-23-1.jpg",
+    "x_media_permalink": "https://x.com/jardiniernormie/status/2129235656282865745/photo/1",
+    "bytes": 306035,
+    "sha256": "48309bff580bfdd5ecc7690c0533039e53dc946848d96f670ea27c7574c2f1c2"
+   }
+  ]
+ },
  "2127778045381517378": {
   "text_source": "text",
   "body_offset": 0,
@@ -1472,6 +1510,72 @@
     "why": "quote-of-previous-part link"
    }
   ],
+  "media": [],
+  "heading": null
+ },
+ "2129235813548396897": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Continued:",
+  "quoted_post_id": "2129235656282865745",
+  "edit_history_post_ids": [
+   "2129235813548396897"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 34,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2129235656282865745",
+    "start": 11,
+    "url": "https://t.co/Pg9K68CMaV"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/Pg9K68CMaV",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2129235656282865745",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2129235954141381025": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "Previous letter:",
+  "quoted_post_id": "2129207337806184940",
+  "edit_history_post_ids": [
+   "2129235954141381025"
+  ],
+  "entities_urls": [
+   {
+    "display_url": "x.com/jardiniernormi…",
+    "end": 40,
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2129207337806184940",
+    "start": 17,
+    "url": "https://t.co/BmvHVPDRVj"
+   }
+  ],
+  "stripped_trailing_links": [
+   {
+    "url": "https://t.co/BmvHVPDRVj",
+    "expanded_url": "https://twitter.com/jardiniernormie/status/2129207337806184940",
+    "why": "quote-of-previous-part link"
+   }
+  ],
+  "media": [],
+  "heading": null
+ },
+ "2129236257188519950": {
+  "text_source": "text",
+  "body_offset": 0,
+  "text": "THIS IS THE LAST LETTER.\n\nThe story will continue in an upcoming new series: \"The Muggle at the Wedding.\" \n\nI will link the first part when it is released.",
+  "quoted_post_id": null,
+  "edit_history_post_ids": [
+   "2129236257188519950"
+  ],
+  "entities_urls": [],
   "media": [],
   "heading": null
  }
