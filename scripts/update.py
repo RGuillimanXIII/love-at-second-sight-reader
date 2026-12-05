@@ -30,9 +30,11 @@ Usage:
       the series. Comic pages are year-N/part-M/ or year-N/chapter-M/. A page
       that shows a post's text or panels includes a hidden official embed of
       each of that page's post ids. The series page lists entries and does
-      not embed them. A missing og/<series-id>.png is
-      drawn with Pillow (scripts/og.py). That draw can download a chapter
-      cover. An image already on disk is left alone, so a rebuild stays offline.
+      not embed them. Each built page also gets the ordered chapter catalog
+      for reading progress (assets/progress.js?v=<file hash>). A missing
+      og/<series-id>.png is drawn with Pillow (scripts/og.py). That draw can
+      download a chapter cover. An image already on disk is left alone, so a
+      rebuild stays offline.
   python3 scripts/update.py --og
       Redraw every series link-preview image, then rebuild the pages.
   python3 scripts/update.py --fetch-media
@@ -3176,12 +3178,15 @@ def listing_html(series):
                     links.insert(-1, '<a href="#s%s">#s%s</a>' % (esc(label), esc(label)))
                 block.append('<p class="orig">%s</p>' % ' · '.join(links))
             else:
-                block.append(article_card_html(ch, label))
+                read_id = progress_key(series, ch)
+                block.append(article_card_html(ch, label, read_id))
                 links = []
                 article_url = ch.get('article_url') or (
                     ('https://x.com/i/article/%s' % ch['article_id']) if ch.get('article_id') else None)
+                read_attr = (' data-read="%s"' % esc(read_id)) if article_url else ''
                 if article_url:
-                    links.append('<a href="%s" target="_blank" rel="noopener">Open article on X</a>' % esc(article_url))
+                    links.append('<a href="%s" target="_blank" rel="noopener"%s>Open article on X</a>'
+                                 % (esc(article_url), read_attr))
                 links.append('<a href="https://x.com/%s/status/%s" target="_blank" rel="noopener">Announcement post</a>'
                              % (esc(handle), ch['post_ids'][0]))
                 links.append('<a href="#%s">#%s</a>' % (esc(aid), esc(label)))
@@ -3324,11 +3329,151 @@ def series_preview(site, series):
     return url, alt
 
 
+COOKIE_NAME = 'malfoid-read'
+COOKIE_MAX_AGE = 63072000  # two years
+
+
+def pages_path(site):
+    """Cookie path for the Pages site, with a trailing slash."""
+    root = site_root(site)
+    rest = root.split('://', 1)[-1]
+    slash = rest.find('/')
+    path = '/' if slash < 0 else rest[slash:]
+    if not path.endswith('/'):
+        path += '/'
+    if not path.startswith('/') or '//' in path or '\\' in path:
+        sys.exit('unsafe cookie path: %s' % path)
+    return path
+
+
+def progress_where(series, ch):
+    """How this chapter is read. page, anchor, and external use different cues."""
+    if series.get('kind') in ('extracted', 'comic'):
+        return 'page'
+    if chapter_kind(series, ch) == 'embed':
+        return 'anchor'
+    return 'external'
+
+
+def progress_key(series, ch):
+    """Stable within the series. Inserting a chapter does not renumber older ones."""
+    if ch.get('article_id'):
+        key = 'a' + str(ch['article_id'])
+    else:
+        mode = ingest_mode(series)
+        year = year_number_from_arc(ch.get('arc'))
+        if mode == 'comic':
+            y = year if year is not None else 0
+            if ch.get('chapter') is not None:
+                key = 'y%dc%s' % (y, ch['chapter'])
+            elif ch.get('part') is not None:
+                key = 'y%dp%s' % (y, ch['part'])
+            else:
+                key = ''
+        elif mode == 'year' and ch.get('chapter') is not None:
+            y = year if year is not None else 0
+            key = 'y%dc%s' % (y, ch['chapter'])
+        elif ch.get('part') is not None:
+            key = 'p' + str(ch['part'])
+        elif ch.get('chapter') is not None:
+            key = 'c' + str(ch['chapter'])
+        else:
+            pids = ch.get('post_ids') or []
+            key = ('t' + str(pids[0])) if pids else ''
+    if not re.match(r'^[A-Za-z0-9._~-]+$', key or ''):
+        sys.exit('unsafe progress id %r on %s' % (key, series.get('id')))
+    return key
+
+
+def progress_item(series, ch, label, root_path):
+    where = progress_where(series, ch)
+    anchor = anchor_id(series['id'], chapter_anchor_label(series, ch, label))
+    title = ch.get('title') or ('Chapter %s' % label)
+    if where == 'page':
+        slug = entry_slug(series, ch, label)
+        url = root_path + series_dir(series) + '/' + slug + '/'
+    elif where == 'anchor':
+        url = root_path + series_dir(series) + '/#' + anchor
+    else:
+        url = ch.get('article_url') or ''
+        if not url and ch.get('article_id'):
+            url = 'https://x.com/i/article/%s' % ch['article_id']
+        if not url:
+            pid = (ch.get('post_ids') or [''])[0]
+            handle = (series.get('author') or {}).get('username') or ''
+            url = ('https://x.com/%s/status/%s' % (handle, pid)) if pid else ('#' + anchor)
+    return {
+        'id': progress_key(series, ch),
+        'title': title,
+        'url': url,
+        'where': where,
+        'anchor': anchor,
+    }
+
+
+def progress_chapters(series, root_path):
+    """Story order. The same order the pages list, including a part such as 4.5."""
+    pos = story_positions(series)
+    items = []
+    seen = set()
+    for arc in series_arcs(series):
+        for ch in series['chapters']:
+            if ch['arc'] != arc['id']:
+                continue
+            item = progress_item(series, ch, entry_label(series, ch, pos), root_path)
+            if item['id'] in seen:
+                sys.exit('duplicate progress id %s in %s' % (item['id'], series.get('id')))
+            seen.add(item['id'])
+            items.append(item)
+    return items
+
+
+def progress_state(page, series_id, chapters, root_path, current=None):
+    state = {
+        'page': page,
+        'cookie': COOKIE_NAME,
+        'path': root_path,
+        'maxAge': COOKIE_MAX_AGE,
+        'series': series_id,
+        'chapters': chapters,
+    }
+    if page == 'chapter':
+        if not current:
+            sys.exit('chapter page has no progress id')
+        state['current'] = current
+    return state
+
+
+def progress_js_version():
+    path = os.path.join(ROOT, 'assets', 'progress.js')
+    if not os.path.isfile(path):
+        sys.exit('missing assets/progress.js')
+    return hashlib.sha1(open(path, 'rb').read()).hexdigest()[:10]
+
+
+def progress_tags(payload, depth):
+    raw = json.dumps(payload, ensure_ascii=True, separators=(',', ':'))
+    raw = raw.replace('<', '\\u003c')
+    src = ('../' * depth) + 'assets/progress.js?v=' + progress_js_version()
+    return (
+        '<script type="application/json" id="malfoid-progress">%s</script>\n'
+        '<script src="%s"></script>\n' % (raw, esc(src)))
+
+
+def attach_progress(html, payload, depth):
+    tags = progress_tags(payload, depth)
+    if '</body>' not in html:
+        sys.exit('page has no body for reading progress')
+    return html.replace('</body>', tags + '</body>', 1)
+
+
 def build(d):
     assert_no_removed_series(d)
     ensure_series_og(d, force=False)
     site = d.get('site') or {}
     root = site_root(site)
+    root_path = pages_path(site)
+    progress_blocks = []
     site_title = site.get('title', 'Malfoid story reader')
     image = root + 'assets/og-image.png'
     # The home page keeps assets/og-image.png and the frozen alt.
@@ -3352,6 +3497,8 @@ def build(d):
         name = series['author'].get('name') or handle
         prof = 'https://x.com/' + handle
         href = series_dir(series) + '/'
+        catalog = progress_chapters(series, root_path)
+        progress_blocks.append({'id': series['id'], 'chapters': catalog})
         label = count_label(series)
         nav, listing, shown = listing_html(series)
         uses_embed = series_uses_embed(series)
@@ -3377,9 +3524,10 @@ def build(d):
             '<li><h2><a href="%s">%s</a></h2>'
             '<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>'
             '<p class="sum">%s</p>'
+            '<p class="read-continue" data-for="%s" hidden></p>'
             '<p class="orig"><a class="btn go" href="%s">Open the series</a></p></li>'
             % (esc(href), esc(series['title']), esc(prof), esc(name), esc(handle),
-               esc(blurb_count), esc(href)))
+               esc(blurb_count), esc(series['id']), esc(href)))
         bits = []
         # The on-page line is the story blurb, the same sentence as the cards
         # and the link preview. page_credit is only a fallback.
@@ -3399,8 +3547,9 @@ def build(d):
             title='%s by @%s' % (series['title'], handle), desc=page_desc,
             canonical=root + href, image=series_image, image_alt=series_alt,
             kicker='<a href="../">%s</a>' % esc(site_title), heading=series['title'],
-            intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s%s'
-                  % (esc(prof), esc(name), esc(handle), ''.join(bits), nav),
+            intro='<p class="byline">by <a href="%s" target="_blank" rel="noopener"><b>%s (@%s)</b></a></p>%s'
+                  '<p class="read-continue" data-for="%s" hidden></p>%s'
+                  % (esc(prof), esc(name), esc(handle), ''.join(bits), esc(series['id']), nav),
             nav='', body=listing, footer=page_footer,
             script=EMBED_SCRIPT if uses_embed else '',
             meta=('In in-universe order, not posting order. Last checked %s.'
@@ -3410,6 +3559,7 @@ def build(d):
         page = page.replace('<header class="hero">', '<header class="hero" id="%s">' % esc(series['id']), 1)
         if paged:
             page = page.replace('</head>', entry_redirect_script(series) + '</head>', 1)
+        page = attach_progress(page, progress_state('series', series['id'], catalog, root_path), 1)
         if paged and ('platform.twitter.com/widgets.js' in page or '<blockquote' in page or 'tw-pending' in page
                       or '<div class="letter">' in page or '<div class="comic">' in page):
             sys.exit('series page must not embed an X post or carry the page body')
@@ -3460,6 +3610,10 @@ def build(d):
                         sys.exit('comic page is missing its panels or the original post')
                 elif '<div class="letter">' not in entry:
                     sys.exit('extracted entry page has no text')
+                entry = attach_progress(
+                    entry,
+                    progress_state('chapter', series['id'], catalog, root_path, progress_key(series, ch)),
+                    depth + 1)
                 dest = os.path.join(ROOT, series_dir(series), slug, 'index.html')
                 series_root = os.path.realpath(os.path.join(ROOT, series_dir(series)))
                 if not os.path.realpath(os.path.dirname(dest)).startswith(series_root + os.sep):
@@ -3511,6 +3665,13 @@ def build(d):
         footer=home_footer, script='',
         meta='Each series is in story order. Last checked %s.' % esc(updated))
     home = home.replace('</head>', home_hash_script(d['series']) + '\n</head>', 1)
+    home = attach_progress(home, {
+        'page': 'home',
+        'cookie': COOKIE_NAME,
+        'path': root_path,
+        'maxAge': COOKIE_MAX_AGE,
+        'series': progress_blocks,
+    }, 0)
     write_html(INDEX, home)
     prune_removed_pages()
     version = hashlib.sha1(json.dumps(d, sort_keys=True).encode()).hexdigest()[:10]
@@ -3518,14 +3679,15 @@ def build(d):
         len(d['series']), article_total, embed_total, extracted_total, version))
 
 
-def article_card_html(ch, label):
+def article_card_html(ch, label, read_id=None):
     aid = ch.get('article_id')
     article_url = ch.get('article_url') or (('https://x.com/i/article/%s' % aid) if aid else None)
     if not article_url:
         return '<p class="sum">No article id stored for this chapter yet.</p>'
     cover = ch.get('cover_url')
     atitle = ch.get('article_title') or ('Love at Second Sight Chapter %s' % label)
-    card = ['<a class="article-card" href="%s" target="_blank" rel="noopener">' % esc(article_url)]
+    read_attr = (' data-read="%s"' % esc(read_id)) if read_id else ''
+    card = ['<a class="article-card" href="%s" target="_blank" rel="noopener"%s>' % (esc(article_url), read_attr)]
     if cover:
         card.append('<img src="%s" alt="" width="1672" height="669">' % esc(cover))
     card.append('<span class="atitle">%s</span>' % esc(atitle))
@@ -4026,6 +4188,114 @@ def check_series_previews(d):
                     sys.exit('self-test: %s/%s still uses the site og-image' % (sid, slug))
     if len(seen) != len(d['series']):
         sys.exit('self-test: series og:image urls are not all distinct')
+
+
+def embedded_progress(path):
+    text = open(path, encoding='utf-8').read()
+    m = re.search(r'<script type="application/json" id="malfoid-progress">(.*?)</script>', text)
+    if not m:
+        sys.exit('self-test: %s has no reading progress catalog' % path)
+    return text, json.loads(m.group(1))
+
+
+def check_reading_progress(d):
+    """The built pages carry the ordered catalog, and anchor chapters stay anchors."""
+    js_path = os.path.join(ROOT, 'assets', 'progress.js')
+    js = open(js_path, encoding='utf-8').read()
+    for banned in ('widgets.js', 'twitter-tweet', 'blockquote', 'tw-pending', 'display:none', 'visibility:hidden'):
+        if banned in js:
+            sys.exit('self-test: progress script contains %s' % banned)
+    if re.search(r'=>|\bconst\b|\blet\b|`', js):
+        sys.exit('self-test: progress script is not ES5')
+    ver = progress_js_version()
+    root_path = pages_path(d.get('site') or {})
+    if root_path != '/malfoid-reader/':
+        sys.exit('self-test: cookie path is %s' % root_path)
+    fake = {
+        'id': 'example-embed',
+        'kind': 'embed',
+        'ingest': 'short',
+        'author': {'username': 'Ada'},
+        'arcs': [{'id': 'a', 'title': 'A'}],
+        'chapters': [
+            {'arc': 'a', 'title': 'One', 'post_ids': ['1'], 'chapter': 1},
+            {'arc': 'a', 'title': 'Two', 'post_ids': ['2'], 'chapter': 2},
+        ],
+    }
+    anchors = progress_chapters(fake, root_path)
+    if [c['where'] for c in anchors] != ['anchor', 'anchor']:
+        sys.exit('self-test: an embed series is not tracked by anchor')
+    if anchors[0]['id'] != 'c1' or anchors[0]['anchor'] != 'example-embed-c-1':
+        sys.exit('self-test: anchor progress id drifted (%s)' % anchors[0])
+    if anchors[0]['url'] != '/malfoid-reader/example-embed/#example-embed-c-1':
+        sys.exit('self-test: anchor url is %s' % anchors[0]['url'])
+    home_text, home = embedded_progress(INDEX)
+    if home.get('page') != 'home' or home.get('cookie') != COOKIE_NAME:
+        sys.exit('self-test: home progress catalog is wrong')
+    if home.get('path') != '/malfoid-reader/' or home.get('maxAge') != COOKIE_MAX_AGE:
+        sys.exit('self-test: home cookie settings are wrong')
+    if 'assets/progress.js?v=%s' % ver not in home_text or '../assets/progress.js' in home_text:
+        sys.exit('self-test: home progress script is not cache-busted')
+    blocks = {b['id']: b['chapters'] for b in home.get('series') or []}
+    if set(blocks) != set(s['id'] for s in d['series']):
+        sys.exit('self-test: home progress catalog is missing a series')
+    for series in d['series']:
+        fresh = progress_chapters(series, root_path)
+        if blocks[series['id']] != fresh:
+            sys.exit('self-test: %s progress catalog does not match chapters.json' % series['id'])
+        if 'data-for="%s"' % series['id'] not in home_text:
+            sys.exit('self-test: home has no continue slot for %s' % series['id'])
+    love = next(s for s in d['series'] if s['id'] == 'love-at-second-sight')
+    love_text, love_state = embedded_progress(os.path.join(ROOT, 'love-at-second-sight', 'index.html'))
+    if love_state.get('page') != 'series' or love_state.get('current'):
+        sys.exit('self-test: Love at Second Sight progress page kind is wrong')
+    if any(c['where'] != 'external' or not c['url'].startswith('https://x.com/i/article/') for c in love_state['chapters']):
+        sys.exit('self-test: Love at Second Sight chapters are not external articles')
+    if love_state['chapters'][0]['id'] != 'a' + str(love['chapters'][0]['article_id']):
+        sys.exit('self-test: article progress id is not the article id')
+    if love_text.count('data-read=') != 2 * len(love['chapters']):
+        sys.exit('self-test: each Love at Second Sight chapter needs the card and the article link')
+    if re.search(r'data-read="[^"]*"[^>]*>Announcement post', love_text):
+        sys.exit('self-test: an announcement post is tracked as reading')
+    if 'data-for="love-at-second-sight"' not in love_text:
+        sys.exit('self-test: Love at Second Sight has no continue slot')
+    silver_text, silver = embedded_progress(os.path.join(ROOT, 'silver-and-mud', 'part-4-5', 'index.html'))
+    if silver.get('page') != 'chapter' or silver.get('current') != 'p4.5' or silver.get('series') != 'silver-and-mud':
+        sys.exit('self-test: Part 4.5 is not the displayed chapter')
+    ids = [c['id'] for c in silver['chapters']]
+    i = ids.index('p4')
+    if ids[i:i + 3] != ['p4', 'p4.5', 'p5']:
+        sys.exit('self-test: Part 4.5 is not between Part 4 and Part 5 in the catalog')
+    if silver['chapters'][i]['url'] != '/malfoid-reader/silver-and-mud/part-4/' or silver['chapters'][i]['where'] != 'page':
+        sys.exit('self-test: Silver and Mud progress urls are wrong')
+    if '../../assets/progress.js?v=%s' % ver not in silver_text:
+        sys.exit('self-test: a part page does not load the cache-busted progress script')
+    if 'data-read=' in open(os.path.join(ROOT, 'silver-and-mud', 'index.html'), encoding='utf-8').read():
+        sys.exit('self-test: a contents link is tracked before the part page')
+    flirt_text, flirt = embedded_progress(os.path.join(ROOT, 'flirt', 'year-4', 'chapter-1', 'index.html'))
+    if flirt.get('current') != 'y4c1' or flirt['chapters'][-1]['id'] != 'y4c32':
+        sys.exit('self-test: Flirt progress ids are wrong')
+    if '../../../assets/progress.js?v=%s' % ver not in flirt_text:
+        sys.exit('self-test: a nested chapter page has the wrong script path')
+    _comic_text, comic = embedded_progress(os.path.join(
+        ROOT, 'harrydraconias-malfoid-comics', 'year-1', 'part-1', 'index.html'))
+    if comic.get('current') != 'y1p1' or comic['chapters'][-1]['id'] != 'y7c5':
+        sys.exit('self-test: comic progress ids are wrong')
+    if any(c['where'] != 'page' for c in comic['chapters']):
+        sys.exit('self-test: a comic page is not a chapter page')
+    for old in ('letters-to-my-cousin/index.html', 'letters-to-my-cousin/part-1/index.html',
+                'catholiccomedys-malfoid-stories/index.html'):
+        redir = open(os.path.join(ROOT, old), encoding='utf-8').read()
+        if 'malfoid-progress' in redir or 'progress.js' in redir:
+            sys.exit('self-test: redirect %s carries reading progress' % old)
+    for sid in ('aurondarklords-malfoid-fics', 'sanctuarium', 'boringbattlecrys-malfoid-stories'):
+        text, state = embedded_progress(os.path.join(ROOT, sid, 'index.html'))
+        if state.get('page') != 'series' or not state.get('chapters'):
+            sys.exit('self-test: %s has no series progress catalog' % sid)
+        if any(c['where'] != 'external' for c in state['chapters']):
+            sys.exit('self-test: %s is not tracked from its article links' % sid)
+        if 'platform.twitter.com/widgets.js' in text:
+            sys.exit('self-test: %s progress page loaded widgets.js' % sid)
 
 
 def self_test(d):
@@ -5654,6 +5924,7 @@ def self_test(d):
         sys.exit('self-test: the credit embed is hidden in a way widgets.js skips')
 
     check_series_previews(d)
+    check_reading_progress(d)
 
     print('self-test ok (%d parts, %d flirt chapters; chapter 1 %d chars, chapter 32 %d chars; %d part pages, %d chapter pages)'
           % (shown, len(flirt_rows), flirt_lengths[0], flirt_lengths[-1], len(letters_ordered), len(flirt_ordered)))
